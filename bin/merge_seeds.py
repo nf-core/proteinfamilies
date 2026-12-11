@@ -6,14 +6,18 @@
 Concatenates seed MSA files for a given list of family IDs into a single merged alignment
 file, used as the starting point for rebuilding a merged family HMM. The same membership
 is also written as a headerless representative<TAB>member TSV, the cluster format the
-iterative family-generation algorithm rebuilds families from.
+iterative family-generation algorithm rebuilds families from, each protein once.
 """
 
 import sys
 import os
+import re
 import gzip
 import argparse
 from typing import Sequence
+
+# mgnifam names the records of its seed MSAs <protein>/<start>-<end>
+RANGE = re.compile(r"/\d+-\d+$")
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -134,8 +138,9 @@ def merge_selected_alignments(family_ids: list[str], folder: str, out_file: str,
             # Literal concatenation of FASTA blocks — valid for any FASTA-format alignment.
             out.write("\n".join(merged_contents) + "\n")
         # The merged families become one cluster; its representative is the first member,
-        # which is itself listed as a member, as in MMseqs2 cluster output.
-        names = [record[1:].split()[0] for record in merged_contents]
+        # which is itself listed as a member, as in MMseqs2 cluster output. Each protein once,
+        # without its range: mgnifam skips names missing from the FASTA and aborts on duplicates.
+        names = list(dict.fromkeys(RANGE.sub("", record[1:].split()[0]) for record in merged_contents))
         with open(out_clusters, "w") as out:
             for name in names:
                 out.write(f"{names[0]}\t{name}\n")
