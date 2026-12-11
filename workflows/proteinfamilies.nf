@@ -158,7 +158,7 @@ workflow PROTEINFAMILIES {
             .map { meta, _chunk -> [ [id: meta.id], 1 ] }
             .groupTuple()
             .map { meta, ones -> [ meta, ones.size() ] }
-        // Successful families: their FASTA exists, while every cluster gets an HMM
+        // Successful families: a cluster whose HMM recruits nothing loses its FASTA and HMM, so the join keeps only families
         def ch_created = CHUNK_AND_GENERATE_FAMILIES.out.fasta
             .join( CHUNK_AND_GENERATE_FAMILIES.out.hmm )
             .map { meta, faa, model -> [ [id: meta.id], [faa, model] ] }
