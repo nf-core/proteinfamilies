@@ -65,7 +65,7 @@ nextflow_workflow {
                 input[2] = "famsa"   // alignment_tool
                 input[3] = false     // skip_seed_msa_trimming
                 input[4] = false     // skip_recruiting
-                input[5] = 100       // recruit_min_model_coverage: no hit can pass
+                input[5] = 100       // recruit_min_model_coverage: above the [0, 1] range, so no hit can pass (at 1.0 full-length hits still do)
                 """
             }
         }
