@@ -38,8 +38,8 @@ A file is published when it has content, so some are absent for some samples:
 - `<samplename>.lib.gz` needs at least one final family (every final family has an HMM). It is absent only for a sample with no final families (e.g. every cluster below `--clustering_min_cluster_size` and no families to update).
 - `<samplename>_full_msas.tar.gz` needs at least one final family with a full MSA; `<samplename>_seed_msas.tar.gz` at least one with a seed MSA.
 - `<samplename>_faa.tar.gz`, `<samplename>_members.tsv`, `<samplename>_reps.faa` and `<samplename>_meta_mqc.csv` need at least one final family with a FASTA (that is, with a full MSA). A sample whose only final families are HMM-only pass-throughs gets the library only and is not listed in `families/samplesheet.csv`.
-- `<samplename>_merged_families.tsv` is written only when a merge happened, `<samplename>_passed_through_existing_families.tsv` only for samples with families to update.
-- `redundancy/redundant_fam_ids.txt` and `redundancy/similar_fam_ids.txt` are written unless both `--family_redundancy_removal` and `--family_merging` are `none` (they may be empty); `redundancy/similarities.csv` only when similar family pairs are found; `redundancy/pooled_components.txt` when similar families are pooled for merging (it may be empty when every pool is dropped).
+- `<samplename>_merged_families.tsv` is written only when a merge produced a family, `<samplename>_passed_through_existing_families.tsv` only for samples with families to update.
+- `redundancy/redundant_fam_ids.txt` and `redundancy/similar_fam_ids.txt` are written unless both `--family_redundancy_removal` and `--family_merging` are `none` (they may be empty); `redundancy/similarities.csv` only when similar family pairs are found; `redundancy/pooled_components.txt` when similar families are pooled for merging (it may be empty when every pool is dropped). A pool whose merge produces no family is listed there only, and its families stay.
 
 The archives and the library have the shape of the samplesheet's `existing_hmms`, `existing_seed_msas` and `existing_full_msas` columns, so a later run can update these families with new sequences (see [Updating existing families](usage.md#updating-existing-families)). To browse an archive, extract it with `tar -xzf <archive>`.
 
@@ -382,8 +382,8 @@ The converged records indicate which of the families optimized their model withi
       - `redundant_fam_ids.txt`: redundant family identifiers that are being dropped
       - `similar_fam_ids.txt`: identifiers of families in similar pairs, the candidates for merging
       - `similarities.csv`: CSV file containing pairwise family similarities above user-defined threshold
-      - `pooled_components.txt`: comma separated clusters of similar family ids, each merged into one family
-    - `<samplename>_merged_families.tsv`: each merged family (`merged_family`) with the comma separated families it replaces (`members`); written for samples with merges. With `--family_generation_algorithm iterative`, the families built from a merge are named `<merged_family>_<n>`
+      - `pooled_components.txt`: comma separated clusters of similar family ids, each merged into one family if the merge produces one
+    - `<samplename>_merged_families.tsv`: each merged family (`merged_family`) with the comma separated families it replaces (`members`); written for samples with a merge that produced a family. With `--family_generation_algorithm iterative`, the families built from a merge are named `<merged_family>_<n>`
 - `intermediates/remove_redundancy/`
   - `hmmer/`
     - `concatenated/`
@@ -692,7 +692,7 @@ The pipeline's own sections follow the families through the run:
   - `--family_generation_algorithm standard`: the `Family generation` section, one sample per input (`<id>`).
   - Updated families (always the standard engine, with either algorithm): `Family generation`, one sample per updated input (`<id>_updated`). Family outcomes lists the existing families that passed through unchanged (`no hits`, `no recruits`).
   - With both algorithms in one report (iterative creation plus updates), the general statistics show each section's Families In and % Successful in its own column.
-- **Redundancy removal**: per sample, the families entering family redundancy removal and merging, split into final, removed as redundant and merged away (pooled families minus the merged families built from them).
+- **Redundancy removal**: per sample, the families entering family redundancy removal and merging, split into final, removed as redundant and merged away (the source families of the merges that produced a family, minus the merged families built from them).
 - **Family Metadata**: the final families, one row per family (`multiqc_data/multiqc_family_metadata.txt`): Sample, Family Id, Size, Representative Length, Representative Id, Region, Sequence. Region is the representative's `start-end` within its source sequence (`1-<length>` when the representative is a whole sequence).
 
 ### Pipeline information

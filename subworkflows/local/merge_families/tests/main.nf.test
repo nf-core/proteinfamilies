@@ -54,6 +54,48 @@ nextflow_workflow {
         }
     }
 
+    test("fasta - iterative") {
+        // mgnifam names the merged family <merged_id>_<n>: it must still replace both source families
+        config "./nextflow_iterative.config"
+
+        when {
+            workflow {
+                """
+                def similarities_file = file('similarities.csv')
+                similarities_file.text = "family_1,family_2,similarity_score\\nmgnifams_test_1,mgnifams_test_2,0.94\\n"
+
+                input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [] ]
+                input[1] = channel.of([
+                    [ id: 'mgnifams_test' ],
+                    [
+                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                    ]
+                ])
+                input[2] = channel.of([
+                    [ id: 'mgnifams_test', pool: 'create' ],
+                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                ])
+                input[3] = "iterative" // family_generation_algorithm
+                input[4] = "famsa"     // alignment_tool
+                input[5] = false       // skip_seed_msa_trimming
+                input[6] = false       // skip_recruiting
+                input[7] = 0.9         // recruit_min_model_coverage
+                input[8] = "existing"  // merged_family_name
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.hmm.collect { meta, model -> file(model).name } == ['mgnifams_test_1_2_1.hmm.gz'] },
+                { assert workflow.out.merged_families == [[[id: 'mgnifams_test'], [['mgnifams_test_1_2', 'mgnifams_test_1,mgnifams_test_2']]]] },
+                { assert workflow.out.pooled_ids.collect { meta, ids -> file(ids).readLines() } == [['mgnifams_test_1', 'mgnifams_test_2']] }
+            )
+        }
+    }
+
     test("pool with an updated family - existing name") {
         // 'fam_x' is an updated family (not named '<id>_<digit>...'): the merge recruits from the
         // update pool only, and keeps the updated family's name

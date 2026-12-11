@@ -76,6 +76,12 @@ output:
   - hmm:
       type: file
       description: Hidden Markov Model profile files of merged families
+  - pooled_ids:
+      type: file
+      description: Per sample, the source families replaced by a merge that produced a family, one per line
+  - merged_families:
+      type: list
+      description: Per sample, each merge that produced a family, as [merged_id, comma separated source families]
 authors:
   - "@vagkaratzas"
 maintainers:

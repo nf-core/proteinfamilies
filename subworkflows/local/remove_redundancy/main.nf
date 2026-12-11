@@ -138,14 +138,14 @@ workflow REMOVE_REDUNDANCY {
         // with --family_redundancy_removal none, redundant_ids is returned empty by the script
         ch_redundant_count = IDENTIFY_REDUNDANT_FAMS.out.redundant_ids
             .map { meta, ids -> [ meta, ids.readLines().findAll { line -> line.trim() }.size() ] }
-        // Merged away = pooled source families - merged families produced: an n-way merge
-        // replaces n families by one, a merge whose new model recruits nothing loses all n
+        // Merged away = source families replaced - merged families produced: an n-way merge
+        // replaces n families by one
         ch_pooled_count = ch_merged_families
             .map { meta, merges -> [ meta, merges.sum { merge -> merge[1].tokenize(',').size() } ] }
         ch_produced_count = countPerSample( ch_merged_fasta )
         ch_skip_ids = IDENTIFY_REDUNDANT_FAMS.out.redundant_ids
-        // similar families are only removed once pooled into a merge (e.g., _1 and _7 replaced by
-        // _1_7); a similar family left out of every pool (e.g. a second updated one) stays
+        // similar families are only removed once their merge produced a family (e.g., _1 and _7
+        // replaced by _1_7); the others stay
         ch_skip_ids = ch_skip_ids.concat( ch_pooled_ids ).groupTuple(by: 0)
 
         FIND_CONCATENATE_SKIP_IDS( ch_skip_ids )
