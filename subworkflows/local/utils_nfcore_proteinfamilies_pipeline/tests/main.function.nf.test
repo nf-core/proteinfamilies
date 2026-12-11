@@ -21,7 +21,7 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.failed },
-                { assert function.stdout.any { line -> line.contains("Sample ids a_updated clash") } }
+                { assert (function.stdout + function.stderr).any { line -> line.contains("Sample ids a_updated clash") } }
             )
         }
     }
