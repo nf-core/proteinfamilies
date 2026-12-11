@@ -199,7 +199,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.stdout.any { line -> line.contains("without an existing HMM of the same name: fam_a") } }
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("without an existing HMM of the same name: fam_a") } }
             )
         }
     }
@@ -238,7 +238,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.stdout.any { line -> line.contains("Existing families test_update_1 are named like families created for sample 'test_update'") } }
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Existing families test_update_1 are named like families created for sample 'test_update'") } }
             )
         }
     }
@@ -280,7 +280,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.stdout.any { line -> line.contains("without an existing HMM of the same name: other") } }
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("without an existing HMM of the same name: other") } }
             )
         }
     }
@@ -320,7 +320,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.stdout.any { line -> line.contains("fam_a each given by more than one file") } }
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("fam_a each given by more than one file") } }
             )
         }
     }

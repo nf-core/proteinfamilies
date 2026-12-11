@@ -44,6 +44,9 @@ nextflow_pipeline {
                 }
             }
             assert workflow.success
+            // REMOVE_REDUNDANCY only warns if generated != final + removed as redundant + merged away;
+            // nf-test runs Nextflow with -quiet, so the warning reaches only the log next to the output directory
+            assert file("$outputDir/../meta/nextflow.log").readLines().findAll { line -> line.contains("do not add up") } == []
 
             assertAll(
                 { assert snapshot(
