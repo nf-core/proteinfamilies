@@ -56,8 +56,6 @@ nextflow_workflow {
 
     test("fasta - iterative") {
         // mgnifam names the merged family <merged_id>_<n>: it must still replace both source families
-        config "./nextflow_iterative.config"
-
         when {
             workflow {
                 """
