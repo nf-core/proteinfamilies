@@ -121,6 +121,42 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - fas.gz - clusters - ranged and shared members") {
+        // Iterative seeds name records <protein>/<start>-<end> and share members across families
+        when {
+            process {
+                """
+                def fam1 = file('ranged_test_1.fas.gz')
+                new java.util.zip.GZIPOutputStream(fam1.newOutputStream()).withStream {
+                    it.write('>p1/1-14\\nMKVLATGGH--KLS\\n>p2/3-16\\nMKVLA-GGHRRKLS\\n'.bytes)
+                }
+
+                // p2/3-16 is shared with the first seed; p4 holds two slices
+                def fam2 = file('ranged_test_2.fas.gz')
+                new java.util.zip.GZIPOutputStream(fam2.newOutputStream()).withStream {
+                    it.write('>p2/3-16\\nMKVLA-GGHRRKLS\\n>p3/1-14\\nMKILATGGH--KLS\\n>p4/1-14\\nMKILATGGH--KLS\\n>p4/40-53\\nMKILATGGH--KLS\\n'.bytes)
+                }
+
+                input[0] = channel.of([
+                    [ id: 'test_similarities', merged_id: 'ranged_test_1_2' ],
+                    "ranged_test_1,ranged_test_2",
+                ])
+                input[1] = channel.of([ [ id: 'test_aln' ], [ fam1, fam2 ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // Each protein once, by its bare name, the representative included
+                { assert file(process.out.clusters[0][1]).text == "p1\tp1\np1\tp2\np1\tp3\np1\tp4\n" },
+                // The merged seed keeps every record as it is
+                { assert file(process.out.merged_seed_msa[0][1]).text.count('>') == 6 }
+            )
+        }
+    }
+
     test("proteinfamilies - aln - stub") {
 
         options "-stub"

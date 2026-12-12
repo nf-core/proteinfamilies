@@ -122,7 +122,7 @@ output:
       type: map
       description: |
         Per-sample family counts of the step: generated (entering), final_families, removed_redundant
-        and merged_away (pooled source families minus merged families produced)
+        and merged_away (source families of the merges that produced a family, minus those merged families)
 authors:
   - "@vagkaratzas"
 maintainers:

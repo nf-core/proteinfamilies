@@ -93,11 +93,33 @@ workflow MERGE_FAMILIES {
         ch_families = GENERATE_FAMILIES.out
     }
 
+    // Only a pool that produced a family replaces its source families. Standard names it exactly
+    // <merged_id> (so updated 'Ank' must not claim 'Ank_2'); iterative names it <merged_id>_<n>.
+    ch_merged_stems = ch_families.fasta
+        .map { meta, fasta -> [ [id: meta.id], fileStem(fasta) ] }
+        .groupTuple()
+
+    ch_merged_pools = ch_pooled_components
+        .map { meta, components -> [ [id: meta.id], meta.merged_id, components ] }
+        .combine(ch_merged_stems, by: 0)
+        .filter { _id, merged_id, _components, stems ->
+            family_generation_algorithm == 'iterative'
+                ? stems.any { stem -> stem.startsWith("${merged_id}_") && stem.substring(merged_id.length() + 1).isInteger() }
+                : merged_id in stems
+        }
+        .map { id, merged_id, components, _stems -> [ id, [ merged_id, components ] ] }
+        .groupTuple(sort: { a, b -> a[0] <=> b[0] })
+
+    // The source families each sample's merges replace, one per line
+    ch_merged_component_ids = ch_merged_pools
+        .collectFile { meta, merges -> [ "${meta.id}.merged_component_ids.txt", merges.collectMany { merge -> merge[1].tokenize(',') }.sort().join('\n') + '\n' ] }
+        .map { ids -> [ [id: ids.name - '.merged_component_ids.txt'], ids ] }
+
     emit:
     seed_msa        = ch_families.seed_msa
     full_msa        = ch_families.full_msa
     fasta           = ch_families.fasta
     hmm             = ch_families.hmm
-    pooled_ids      = POOL_SIMILAR_COMPONENTS.out.pooled_ids
-    merged_families = ch_pooled_components.map { meta, components -> [[id: meta.id], [meta.merged_id, components]] }.groupTuple() // [meta, [[merged_id, 'member,...'], ...]]
+    pooled_ids      = ch_merged_component_ids // [meta, txt], samples with a merge that produced a family only
+    merged_families = ch_merged_pools         // [meta, [[merged_id, 'member,...'], ...]], idem
 }

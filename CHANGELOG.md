@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#218](https://github.com/nf-core/proteinfamilies/pull/218)
+  - With `--family_generation_algorithm iterative`, merges no longer fail with exit 3 (`duplicate names in alignment sequences`) or come out empty: the merged cluster lists each member once, by protein, without the `/<start>-<end>` of its seed records ([#213](https://github.com/nf-core/proteinfamilies/issues/213), [#215](https://github.com/nf-core/proteinfamilies/issues/215)). (by @vagkaratzas)
+  - A merge that produces no family (its model recruits nothing, or mgnifam discards it) keeps its source families instead of dropping them; `<id>_merged_families.tsv` and the MultiQC `Merged away` count list only the merges that produced a family ([#214](https://github.com/nf-core/proteinfamilies/issues/214)). (by @vagkaratzas)
 - [#210](https://github.com/nf-core/proteinfamilies/pull/210) - The `test` profile's 2- and 3-minute task time limits are raised to 5 minutes, the smallest `test_full` limit: on the local executor the limit includes pulling the task's container image, so tasks were killed on a cold image cache, and Nextflow before 26.10.0 then aborts the whole run ([#209](https://github.com/nf-core/proteinfamilies/issues/209)). (by @danilomonge)
 - [#208](https://github.com/nf-core/proteinfamilies/pull/208) - A created cluster (or merged family) whose HMM recruits no sequence no longer leaves its HMM in `<id>.lib.gz` and its seed MSA in `<id>_seed_msas.tar.gz` without a family to match. (by @vagkaratzas)
 - [#198](https://github.com/nf-core/proteinfamilies/pull/198)
