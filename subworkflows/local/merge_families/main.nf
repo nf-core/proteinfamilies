@@ -93,8 +93,8 @@ workflow MERGE_FAMILIES {
         ch_families = GENERATE_FAMILIES.out
     }
 
-    // Only a pool that produced a family replaces its source families. That family is named
-    // <merged_id> (standard) or <merged_id>_<n> (iterative).
+    // Only a pool that produced a family replaces its source families. Standard names it exactly
+    // <merged_id> (so updated 'Ank' must not claim 'Ank_2'); iterative names it <merged_id>_<n>.
     ch_merged_stems = ch_families.fasta
         .map { meta, fasta -> [ [id: meta.id], fileStem(fasta) ] }
         .groupTuple()
@@ -103,7 +103,9 @@ workflow MERGE_FAMILIES {
         .map { meta, components -> [ [id: meta.id], meta.merged_id, components ] }
         .combine(ch_merged_stems, by: 0)
         .filter { _id, merged_id, _components, stems ->
-            stems.any { stem -> stem == merged_id || (stem.startsWith("${merged_id}_") && stem.substring(merged_id.length() + 1).isInteger()) }
+            family_generation_algorithm == 'iterative'
+                ? stems.any { stem -> stem.startsWith("${merged_id}_") && stem.substring(merged_id.length() + 1).isInteger() }
+                : merged_id in stems
         }
         .map { id, merged_id, components, _stems -> [ id, [ merged_id, components ] ] }
         .groupTuple(sort: { a, b -> a[0] <=> b[0] })

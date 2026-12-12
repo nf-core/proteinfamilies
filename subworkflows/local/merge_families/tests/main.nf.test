@@ -176,6 +176,49 @@ nextflow_workflow {
         }
     }
 
+    test("updated families sharing a name prefix - merge that produces no family") {
+        // Pools {fams_1, Ank} and {fams_2, Ank_2}: the update pool holds only Ank_2-like proteins,
+        // so the Ank merge recruits nothing, and family Ank_2 must not count as its output
+        when {
+            workflow {
+                """
+                def alns = [
+                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true).text,
+                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true).text
+                ]
+                def seed = { fam, n ->
+                    def f = file("\${fam}.aln")
+                    f.text = alns[n].replaceAll(/(?m)^>/, ">\${fam}_")
+                    f
+                }
+                def similarities_file = file('similarities_prefix.csv')
+                similarities_file.text = "family_1,family_2,similarity_score\\nfams_1,Ank,0.94\\nfams_2,Ank_2,0.94\\n"
+                def update_pool = file('update_pool.faa')
+                update_pool.text = alns[1].replaceAll('/[0-9]+-[0-9]+', '').replace('-', '') // ungapped seed rows
+
+                input[0] = channel.of([ [ id: 'fams' ], similarities_file, [ 'Ank', 'Ank_2' ] ])
+                input[1] = channel.of([ [ id: 'fams' ], [ seed.call('fams_1', 0), seed.call('Ank', 0), seed.call('fams_2', 1), seed.call('Ank_2', 1) ] ])
+                input[2] = channel.of([ [ id: 'fams', pool: 'update' ], update_pool ])
+                input[3] = "standard" // family_generation_algorithm
+                input[4] = "famsa"    // alignment_tool
+                input[5] = false      // skip_seed_msa_trimming
+                input[6] = false      // skip_recruiting
+                input[7] = 0.9        // recruit_min_model_coverage
+                input[8] = "existing" // merged_family_name
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fasta.collect { meta, fasta -> file(fasta).name } == [ 'Ank_2.faa.gz' ] },
+                { assert workflow.out.merged_families.collect { meta, merges -> merges.collect { merge -> merge[0] } } == [ [ 'Ank_2' ] ] },
+                { assert path(workflow.out.pooled_ids[0][1]).readLines() == [ 'Ank_2', 'fams_2' ] }
+            )
+        }
+    }
+
     test("two samples - each pool stages and merges only its own seeds") {
         // Regression tests in one run, each pool's seed headers prefixed with its family id:
         // - #191: each MERGE_SEEDS task stages only its own pool's seeds, not the whole sample
