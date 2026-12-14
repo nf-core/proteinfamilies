@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#220](https://github.com/nf-core/proteinfamilies/pull/220) - Updated nf-core modules and subworkflows to latest (tool versions in the table below). Software versions keep their trailing zeros (e.g. `sed: 4.10`). (by @vagkaratzas)
+- [#220](https://github.com/nf-core/proteinfamilies/pull/220) - Updated nf-core modules and subworkflows (tool versions in the table below). Software versions keep their trailing zeros (e.g. `sed: 4.10`). (by @vagkaratzas)
 - [#217](https://github.com/nf-core/proteinfamilies/pull/217) - nf-core tools template update to 4.2.2. (by @vagkaratzas)
 - [#211](https://github.com/nf-core/proteinfamilies/pull/211) - nf-core tools template update to 4.2.1. (by @vagkaratzas)
 - [#208](https://github.com/nf-core/proteinfamilies/pull/208)
