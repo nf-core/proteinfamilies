@@ -115,6 +115,7 @@ Here we provide guidance regarding some parameter choices.
   The pipeline keeps the previous algorithm until Linclust2 has been benchmarked for family generation; results are close to those of release 18, but not identical.
 - `clustering_cov_mode` [0, 1, 2]: The default bidirectional value for coverage mode (`clustering_cov_mode` = 0) automatically sets the MMseqs2 clustering mode to greedy cluster set.
   However, users can opt to override this parameter either indirectly, by changing the coverage mode, or directly, by setting the `--cluster-mode` argument in the modules configuration file.
+  A custom `ext.args` replaces the pipeline's whole argument string, so repeat the flags you want to keep: `--min-seq-id`, `-c`, `--cov-mode` and `--linclust-version 1`.
 - `alignment_tool` ["famsa", "mafft"]: Multiple Sequence Alignment (MSA) options.
   The `famsa` option is generally recommended as the best time-memory-accuracy combination.
   The `mafft` option offers various alignment strategies, but in general is slower and less sensitive than `famsa`.
