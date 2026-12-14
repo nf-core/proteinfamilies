@@ -1,7 +1,7 @@
 {
     "-profile test_update": {
         "content": [
-            519,
+            495,
             {
                 "CALCULATE_CLUSTER_DISTRIBUTION": {
                     "sed": 4.7
@@ -81,13 +81,13 @@
                     "python": "3.13.1"
                 },
                 "MMSEQS_CREATEDB": {
-                    "mmseqs": "18.8cc5c"
+                    "mmseqs": "20.ae60e"
                 },
                 "MMSEQS_CREATETSV": {
-                    "mmseqs": "18.8cc5c"
+                    "mmseqs": "20.ae60e"
                 },
                 "MMSEQS_LINCLUST": {
-                    "mmseqs": "18.8cc5c"
+                    "mmseqs": "20.ae60e"
                 },
                 "POOL_EXISTING_MEMBERS": {
                     "python": "3.13.1"
@@ -131,10 +131,10 @@
                     "tar": 1.34
                 },
                 "UNTAR_FULL_MSA": {
-                    "untar": 1.34
+                    "untar": 1.35
                 },
                 "UNTAR_SEED_MSA": {
-                    "untar": 1.34
+                    "untar": 1.35
                 },
                 "Workflow": {
                     "nf-core/proteinfamilies": "v3.0.0dev"
@@ -312,16 +312,16 @@
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "redundant_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "update_hmm_only_members.tsv:md5,d02a191a3d00aafb6f8006366920ee44",
-                "update_hmm_only_meta_mqc.csv:md5,ea5ff8c788978d0cff769314e00075cb",
+                "update_hmm_only_members.tsv:md5,adfc13f2fc32ed17e145cd27e18b2277",
+                "update_hmm_only_meta_mqc.csv:md5,ad3e1cc5af366bee29023ed470ed3e32",
                 "update_hmm_only_passed_through_existing_families.tsv:md5,919b67773a2f3ba80861a2aa7e7e2fda",
-                "update_hmm_only_reps.faa:md5,bd6cd368b361db71980c425def3a0d9b",
+                "update_hmm_only_reps.faa:md5,3e61b773641d4a0d04877397146cf563",
                 "redundant_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "update_hmm_seed_full_members.tsv:md5,e99f5b3ec5e574a18e9af15a807c3db7",
-                "update_hmm_seed_full_meta_mqc.csv:md5,01692280551c69cfacfb8901e4e1c1da",
+                "update_hmm_seed_full_members.tsv:md5,95dc48e5739962978bc936c703a42989",
+                "update_hmm_seed_full_meta_mqc.csv:md5,51b1f2964b3e880fa5da655e52c53d12",
                 "update_hmm_seed_full_passed_through_existing_families.tsv:md5,ea8f6f94940e6a23a3b92ddc9687f70f",
-                "update_hmm_seed_full_reps.faa:md5,d6ce995b8cb13315db31c1f654e9c57f",
+                "update_hmm_seed_full_reps.faa:md5,d0bd02cb63f9b7fa4dccbf38aa16084a",
                 "redundant_fam_ids.txt:md5,8fec934ad282894bc92c1466ca22f005",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "update_hmm_seed_gz_members.tsv:md5,dedb3f97ef6c17dc6a0474cca8dae06d",
@@ -329,18 +329,18 @@
                 "update_hmm_seed_gz_passed_through_existing_families.tsv:md5,919b67773a2f3ba80861a2aa7e7e2fda",
                 "update_hmm_seed_gz_reps.faa:md5,c0d384a6e2b1689f376b9f820111f325",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_create_only_cluster_distribution.txt:md5,9f310a12f74e4e64764f5831e5f8b02c",
-                "multiqc_family-generation-full-msa-size-plot.txt:md5,edb0e2102f0002743421d7bd4d7e2f42",
+                "multiqc_create_only_cluster_distribution.txt:md5,00b2f8c54d7f789dd6343af6408524c8",
+                "multiqc_family-generation-full-msa-size-plot.txt:md5,0332b7f3fa3a814b822f9f15030593eb",
                 "multiqc_family-generation-model-length-change-plot.txt:md5,9e9005748700c71890d22380b84882fb",
-                "multiqc_family-generation-model-length-plot.txt:md5,a6abc7d50bcec1f06508a0b25c1a7184",
-                "multiqc_family-generation-outcomes-plot.txt:md5,84e6c7139a25fa961ad9e04b2f34a41c",
-                "multiqc_family-redundancy-plot.txt:md5,7f21addafdaa3026395373d0d2ca0a72",
-                "multiqc_general_stats.txt:md5,2e7de867837dbe169128e18d68e45907",
+                "multiqc_family-generation-model-length-plot.txt:md5,9c7dad8e087df2919cf818a0e85449e7",
+                "multiqc_family-generation-outcomes-plot.txt:md5,37b6c3fcc6db75c49c61afb119731670",
+                "multiqc_family-redundancy-plot.txt:md5,fac18a6a3e0d6a19d70ee718ee51b112",
+                "multiqc_general_stats.txt:md5,51fb5114782215b502f58a3e87eea1fe",
                 "multiqc_seqfu_after.txt:md5,b073a3d11eace40955092c3cf6dff5fe",
                 "multiqc_seqfu_before.txt:md5,6867ff7303035e290498d7f00ed8f4bc",
-                "multiqc_update_hmm_only_cluster_distribution.txt:md5,3efb62c50b29e8a4d78ea84b827257cc",
-                "multiqc_update_hmm_seed_full_cluster_distribution.txt:md5,3efb62c50b29e8a4d78ea84b827257cc",
-                "multiqc_update_hmm_seed_gz_cluster_distribution.txt:md5,a4153fa14ff3c3659c6e04fa8edec6cf",
+                "multiqc_update_hmm_only_cluster_distribution.txt:md5,21833b40a57f7e7b792a395c7f85f7af",
+                "multiqc_update_hmm_seed_full_cluster_distribution.txt:md5,21833b40a57f7e7b792a395c7f85f7af",
+                "multiqc_update_hmm_seed_gz_cluster_distribution.txt:md5,f9313f383c372ac762a9e55dca0bbe4f",
                 "create_only.log:md5,a41135cfe024baaf42f135583fe73f0d",
                 "create_only_before.tsv:md5,eb88faa675b2d0c6a9ebbff1aecb33a3",
                 "create_only_before_mqc.txt:md5,45de3e3c31c354347494309581b9ad2a",
@@ -358,27 +358,27 @@
                 "create_only_faa.tar.gz: create_only_1.faa=f513b06991cd83c8ba1ff258923b05e4, create_only_2.faa=3b4179838de97782bbb00b3bf4e86e28, create_only_3.faa=01cc20f5ae52706f75dbcb47b71c0566, create_only_5.faa=72b685a8cb5902fbd4ec9aa0991bc949, create_only_7.faa=8fc317a7781199792228159343c653d8",
                 "create_only_full_msas.tar.gz: create_only_1.aln=f51fd1f5c8b4314f0faac1d749410d50, create_only_2.aln=303c6051b9cb6bdd3237562182189fe6, create_only_3.aln=ac351c5273cef6550cb2e399ec778b0b, create_only_5.aln=a49bdbb102e5d36a401558b84010c0f4, create_only_7.aln=a3fdfe5bca17bef9a86fd8cbe58b77bf",
                 "create_only_seed_msas.tar.gz: create_only_1.aln=7d087038c1e58c34bb5e28d236a33d28, create_only_2.aln=0e1524aebd12a97f1e428926008f7478, create_only_3.aln=a19a1dd17d357003f701ded33b83cbf6, create_only_5.aln=68adbd055b9ddca190001b020f306ad5, create_only_7.aln=207265361773b3a550927fad9528af7d",
-                "update_hmm_only_faa.tar.gz: existing_fam_1.faa=55e273c2ca7a6a15f979c9163d89a9bf, existing_fam_2.faa=f985db47cc8825c753a07d43be9dc85a, existing_fam_3.faa=59dcaedb81585210764f3d639032e881, existing_fam_4.faa=730d8bce6904f1cd7c4d877488cc7e71, update_hmm_only_1.faa=94c09306cc4456e1e66c79a631e378f8, update_hmm_only_2.faa=d9907011472bda8b425cc46f49efc6ef",
-                "update_hmm_only_full_msas.tar.gz: existing_fam_1.aln=2abb807c717335309740ad6ee22be76a, existing_fam_2.aln=c65ca4fea92158acbe78888a0019a25d, existing_fam_3.aln=6e1f3d1cce666836af1db8e9ae828eb2, existing_fam_4.aln=af4d7a45cf013f9f42a1f08283371994, update_hmm_only_1.aln=94c09306cc4456e1e66c79a631e378f8, update_hmm_only_2.aln=a685ce8f5c8fed7cbd1c10a06ffe2751",
-                "update_hmm_only_seed_msas.tar.gz: existing_fam_1.aln=dfa5c40157a56b8dcb25743b56194f68, existing_fam_2.aln=5e9bc15e7600132fc98c25d385f4fe3e, existing_fam_3.aln=ef03d86964c3b011e4e9de17d95eea37, existing_fam_4.aln=56e7a0c27513e42507e315bbbbdf042d, update_hmm_only_1.aln=a93bd912a642395fd71eaeadea47c9f3, update_hmm_only_2.aln=594618a4575bda2ccb49db615ac017ae",
-                "update_hmm_seed_full_faa.tar.gz: existing_fam_1.faa=5a9ed9b3a21d12b182295d517cb00f77, existing_fam_2.faa=f985db47cc8825c753a07d43be9dc85a, existing_fam_3.faa=59dcaedb81585210764f3d639032e881, existing_fam_4.faa=730d8bce6904f1cd7c4d877488cc7e71, existing_fam_zero_hits.faa=4c96555ff98bf686b56e2519a151e224, update_hmm_seed_full_1.faa=94c09306cc4456e1e66c79a631e378f8, update_hmm_seed_full_2.faa=d9907011472bda8b425cc46f49efc6ef",
-                "update_hmm_seed_full_full_msas.tar.gz: existing_fam_1.aln=cac8be6d6d01f7468b0ba81f76aaf0cc, existing_fam_2.aln=c65ca4fea92158acbe78888a0019a25d, existing_fam_3.aln=6e1f3d1cce666836af1db8e9ae828eb2, existing_fam_4.aln=af4d7a45cf013f9f42a1f08283371994, existing_fam_zero_hits.aln=f4f7a40f80043e84afc6fbdceec05901, update_hmm_seed_full_1.aln=94c09306cc4456e1e66c79a631e378f8, update_hmm_seed_full_2.aln=a685ce8f5c8fed7cbd1c10a06ffe2751",
-                "update_hmm_seed_full_seed_msas.tar.gz: existing_fam_1.aln=96c755f4e692e05eabd806269e9a0654, existing_fam_2.aln=5e9bc15e7600132fc98c25d385f4fe3e, existing_fam_3.aln=ef03d86964c3b011e4e9de17d95eea37, existing_fam_4.aln=56e7a0c27513e42507e315bbbbdf042d, existing_fam_zero_hits.aln=5b95acffcd6141546c3cd938a97a739a, update_hmm_seed_full_1.aln=a93bd912a642395fd71eaeadea47c9f3, update_hmm_seed_full_2.aln=594618a4575bda2ccb49db615ac017ae",
+                "update_hmm_only_faa.tar.gz: existing_fam_1.faa=55e273c2ca7a6a15f979c9163d89a9bf, existing_fam_2.faa=f985db47cc8825c753a07d43be9dc85a, existing_fam_3.faa=59dcaedb81585210764f3d639032e881, existing_fam_4.faa=730d8bce6904f1cd7c4d877488cc7e71, update_hmm_only_1.faa=d9907011472bda8b425cc46f49efc6ef",
+                "update_hmm_only_full_msas.tar.gz: existing_fam_1.aln=2abb807c717335309740ad6ee22be76a, existing_fam_2.aln=c65ca4fea92158acbe78888a0019a25d, existing_fam_3.aln=6e1f3d1cce666836af1db8e9ae828eb2, existing_fam_4.aln=af4d7a45cf013f9f42a1f08283371994, update_hmm_only_1.aln=a685ce8f5c8fed7cbd1c10a06ffe2751",
+                "update_hmm_only_seed_msas.tar.gz: existing_fam_1.aln=dfa5c40157a56b8dcb25743b56194f68, existing_fam_2.aln=5e9bc15e7600132fc98c25d385f4fe3e, existing_fam_3.aln=ef03d86964c3b011e4e9de17d95eea37, existing_fam_4.aln=56e7a0c27513e42507e315bbbbdf042d, update_hmm_only_1.aln=594618a4575bda2ccb49db615ac017ae",
+                "update_hmm_seed_full_faa.tar.gz: existing_fam_1.faa=cf56d47562db7070cc1a8af016b7a76d, existing_fam_2.faa=f985db47cc8825c753a07d43be9dc85a, existing_fam_3.faa=59dcaedb81585210764f3d639032e881, existing_fam_4.faa=730d8bce6904f1cd7c4d877488cc7e71, existing_fam_zero_hits.faa=4c96555ff98bf686b56e2519a151e224, update_hmm_seed_full_1.faa=d9907011472bda8b425cc46f49efc6ef",
+                "update_hmm_seed_full_full_msas.tar.gz: existing_fam_1.aln=cb65f8b2e905df36297c82e08026905d, existing_fam_2.aln=c65ca4fea92158acbe78888a0019a25d, existing_fam_3.aln=6e1f3d1cce666836af1db8e9ae828eb2, existing_fam_4.aln=af4d7a45cf013f9f42a1f08283371994, existing_fam_zero_hits.aln=f4f7a40f80043e84afc6fbdceec05901, update_hmm_seed_full_1.aln=a685ce8f5c8fed7cbd1c10a06ffe2751",
+                "update_hmm_seed_full_seed_msas.tar.gz: existing_fam_1.aln=659df84de609f66172c23d129a5e9105, existing_fam_2.aln=5e9bc15e7600132fc98c25d385f4fe3e, existing_fam_3.aln=ef03d86964c3b011e4e9de17d95eea37, existing_fam_4.aln=56e7a0c27513e42507e315bbbbdf042d, existing_fam_zero_hits.aln=5b95acffcd6141546c3cd938a97a739a, update_hmm_seed_full_1.aln=594618a4575bda2ccb49db615ac017ae",
                 "update_hmm_seed_gz_faa.tar.gz: existing_fam_1.faa=d528df9c4bbc173310e6cee26e6f0abc, existing_fam_2.faa=993c09eceff801ed4ab9d3a6c7bd29eb, existing_fam_3.faa=26b76507bc7a6fd5356065f45f53e2e2, existing_fam_4.faa=4cf1e4918975fddf1ce7f511080fae18, update_hmm_seed_gz_1.faa=01cc20f5ae52706f75dbcb47b71c0566, update_hmm_seed_gz_2.faa=7fae07100b07a1491eafe104b1d2290b, update_hmm_seed_gz_4.faa=72b685a8cb5902fbd4ec9aa0991bc949, update_hmm_seed_gz_6.faa=a4b182c2b6958ef5f85ec96d4cb22fe1",
                 "update_hmm_seed_gz_full_msas.tar.gz: existing_fam_1.aln=3f3bc9b7ebe9a012717a9885f412bfe3, existing_fam_2.aln=cfbd430150047cd31b7efa5da2aaa19a, existing_fam_3.aln=0f5745b3909f42987f4fb0ed147d88cb, existing_fam_4.aln=b17d35f0ecfb6952d142122c45291683, update_hmm_seed_gz_1.aln=ac351c5273cef6550cb2e399ec778b0b, update_hmm_seed_gz_2.aln=a1e5506e769f8755d5239f7024ec6d20, update_hmm_seed_gz_4.aln=a49bdbb102e5d36a401558b84010c0f4, update_hmm_seed_gz_6.aln=853f89215dd46ef51d03a7ccdec40c9d",
                 "update_hmm_seed_gz_seed_msas.tar.gz: existing_fam_1.aln=19ef12d2251f66492a50ab7bfd428e35, existing_fam_2.aln=526669b6b629bb4da3e08f222620b6b8, existing_fam_3.aln=05e5228b02aa884d514dc0a0ad2199ca, existing_fam_4.aln=4d73311e929e415aad24217545c333f6, existing_fam_zero_hits.aln=dc8a37fd9e29fe0d988cbb9e9cbc6a27, update_hmm_seed_gz_1.aln=a19a1dd17d357003f701ded33b83cbf6, update_hmm_seed_gz_2.aln=188e8baba37fe14a7c3e88182c5bdf80, update_hmm_seed_gz_4.aln=68adbd055b9ddca190001b020f306ad5, update_hmm_seed_gz_6.aln=3c45fc423ada4c3131fe5aca1241131d"
             ],
             [
                 "create_only.lib.gz: create_only_1=ba2daf68dc68e7740d3ece08f4963d90, create_only_2=a6df50c760a6b1166055485d16f991f7, create_only_3=3d710e738c820117759ddd20d88d9287, create_only_5=905d8570d4f2e28dd904df2cdad7f910, create_only_7=cc233ed149af86dca6742ee1aec6e909",
-                "update_hmm_only.lib.gz: existing_fam_1=9399c37b39367b32fbceb25665083cf8, existing_fam_2=842c217dbab33df293ef2f8e7e1ddc6e, existing_fam_3=879d8c6f570ab79c434de30b211fa7ae, existing_fam_4=6549e9f64b13c975ae120631e86ed997, existing_fam_zero_hits=312c4f6d02fa5050f6164e47ff1871eb, update_hmm_only_1=2d8f094c43f333667e89bafdb09e56c2, update_hmm_only_2=d96629e23ee9bfa72a3b993eff6aa921",
-                "update_hmm_seed_full.lib.gz: existing_fam_1=100eba2b1eab49ed632a175039077882, existing_fam_2=842c217dbab33df293ef2f8e7e1ddc6e, existing_fam_3=879d8c6f570ab79c434de30b211fa7ae, existing_fam_4=6549e9f64b13c975ae120631e86ed997, existing_fam_zero_hits=ffb30b3e87946c3109e5ba44e1bca6ca, update_hmm_seed_full_1=aad496f26bba29dcc01f76c94615cbf4, update_hmm_seed_full_2=dbcf7fb41b2560513989bc86f8786b13",
+                "update_hmm_only.lib.gz: existing_fam_1=9399c37b39367b32fbceb25665083cf8, existing_fam_2=842c217dbab33df293ef2f8e7e1ddc6e, existing_fam_3=879d8c6f570ab79c434de30b211fa7ae, existing_fam_4=6549e9f64b13c975ae120631e86ed997, existing_fam_zero_hits=312c4f6d02fa5050f6164e47ff1871eb, update_hmm_only_1=39cc968e56f0dd97c0779865aa384a78",
+                "update_hmm_seed_full.lib.gz: existing_fam_1=2f16fb3f0cb114c94a0ff768bc0b56c3, existing_fam_2=842c217dbab33df293ef2f8e7e1ddc6e, existing_fam_3=879d8c6f570ab79c434de30b211fa7ae, existing_fam_4=6549e9f64b13c975ae120631e86ed997, existing_fam_zero_hits=ffb30b3e87946c3109e5ba44e1bca6ca, update_hmm_seed_full_1=91509a196cd890e56e9ba671d40fec65",
                 "update_hmm_seed_gz.lib.gz: existing_fam_1=f33c561c9a74a934401aed748ce654f1, existing_fam_2=84e87c1bae8bd95ec60e7d76315f13a4, existing_fam_3=fcccb7ba7d4ce5c58b34c5520cfa1bb5, existing_fam_4=e013fc472ff12cdea0e5b10e533ed6cf, existing_fam_zero_hits=312c4f6d02fa5050f6164e47ff1871eb, update_hmm_seed_gz_1=184b0aa265af09066c77650fcfe679f2, update_hmm_seed_gz_2=d4710c4128145d99844a1ae5ddec36aa, update_hmm_seed_gz_4=9da256a3844f257ea1e8792d1a8fad3d, update_hmm_seed_gz_6=14873b12c8bfd044f5443956040d9c50"
             ]
         ],
-        "timestamp": "2026-10-11T11:01:34.518995351",
+        "timestamp": "2026-12-14T11:02:20.829932611",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

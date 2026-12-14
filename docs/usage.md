@@ -110,8 +110,12 @@ Here we provide guidance regarding some parameter choices.
   The `cluster` option is slower but more sensitive, and is recommended where there are sufficient compute resources available and a more sensitive search is called for.
   It tends to produce fewer and larger clusters than `linclust`.
   The `linclust` option is less sensitive, but extremely fast for clustering larger datasets.
+- MMseqs2 linclust version: all clustering steps run with `--linclust-version 1`, the linear-time algorithm of MMseqs2 up to release 18.
+  Since release 19, MMseqs2 defaults to Linclust2 (in both `linclust` and `cluster`), which gives different clusters, and so different families.
+  The pipeline keeps the previous algorithm until Linclust2 has been benchmarked for family generation; results are close to those of release 18, but not identical.
 - `clustering_cov_mode` [0, 1, 2]: The default bidirectional value for coverage mode (`clustering_cov_mode` = 0) automatically sets the MMseqs2 clustering mode to greedy cluster set.
   However, users can opt to override this parameter either indirectly, by changing the coverage mode, or directly, by setting the `--cluster-mode` argument in the modules configuration file.
+  A custom `ext.args` replaces the pipeline's whole argument string, so repeat the flags you want to keep: `--min-seq-id`, `-c`, `--cov-mode` and `--linclust-version 1`.
 - `alignment_tool` ["famsa", "mafft"]: Multiple Sequence Alignment (MSA) options.
   The `famsa` option is generally recommended as the best time-memory-accuracy combination.
   The `mafft` option offers various alignment strategies, but in general is slower and less sensitive than `famsa`.
