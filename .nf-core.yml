@@ -24,4 +24,4 @@ template:
   skip_features:
     - igenomes
     - fastqc
-  version: 3.0.0dev
+  version: 3.0.0
