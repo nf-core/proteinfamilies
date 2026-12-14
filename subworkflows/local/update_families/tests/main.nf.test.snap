@@ -75,22 +75,22 @@
                 ]
             ],
             [
-                "existing_fam_1.hmm.gz: NAME  existing_fam_1; LENG  126; NSEQ  60; CKSUM 4201024011",
-                "existing_fam_2.hmm.gz: NAME  existing_fam_2; LENG  148; NSEQ  5; CKSUM 735595637",
+                "existing_fam_1.hmm.gz: NAME  existing_fam_1; LENG  126; NSEQ  60; CKSUM 908478301",
+                "existing_fam_2.hmm.gz: NAME  existing_fam_2; LENG  148; NSEQ  6; CKSUM 2755080585",
                 "existing_fam_3.hmm.gz: NAME  existing_fam_3; LENG  172; NSEQ  15; CKSUM 815713389",
                 "existing_fam_4.hmm.gz: NAME  existing_fam_4; LENG  106; NSEQ  27; CKSUM 2275757557",
                 "existing_fam_zero_hits.hmm.gz: NAME  existing_fam_zero_hits; LENG  72; NSEQ  10; CKSUM 369861990"
             ],
             [
-                "existing_fam_1.aln: 0c3365df4113939c924d7495671e458e",
-                "existing_fam_2.aln: 6decb80123f299bb14a4f5fef1bade52",
+                "existing_fam_1.aln: ab0ee635ac0c4b9042cc0abf37a19c56",
+                "existing_fam_2.aln: 5e9bc15e7600132fc98c25d385f4fe3e",
                 "existing_fam_3.aln: ef03d86964c3b011e4e9de17d95eea37",
                 "existing_fam_4.aln: 56e7a0c27513e42507e315bbbbdf042d",
                 "existing_fam_zero_hits.aln: 5b95acffcd6141546c3cd938a97a739a"
             ],
             [
-                "existing_fam_1.sto.gz: 1c7626df88279b4e49bd67a1aa392829",
-                "existing_fam_2.sto.gz: 10b93315e41cffd27e1008935492071f",
+                "existing_fam_1.sto.gz: 543a38bf6f18164e1d7d0ebaa0ee20d0",
+                "existing_fam_2.sto.gz: 135083fe1a800dca04a8e4ecd08c3d12",
                 "existing_fam_3.sto.gz: 996e3efaa8e9de91bfb2e2396eea882d",
                 "existing_fam_4.sto.gz: 4ea96ceb49f0a7089311128c85524130",
                 "existing_fam_zero_hits.sto.gz: 85f25686f16da2d55a78e5784d07b460"
@@ -103,10 +103,10 @@
                 "existing_fam_zero_hits: 10"
             ]
         ],
-        "timestamp": "2026-10-09T09:52:12.235912762",
+        "timestamp": "2026-12-14T11:30:49.385448373",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "fasta.gz - hmm only": {
@@ -134,20 +134,20 @@
             ],
             [
                 "existing_fam_1.hmm.gz: NAME  existing_fam_1; LENG  126; NSEQ  31; CKSUM 1180971014",
-                "existing_fam_2.hmm.gz: NAME  existing_fam_2; LENG  148; NSEQ  5; CKSUM 735595637",
+                "existing_fam_2.hmm.gz: NAME  existing_fam_2; LENG  148; NSEQ  6; CKSUM 2755080585",
                 "existing_fam_3.hmm.gz: NAME  existing_fam_3; LENG  172; NSEQ  15; CKSUM 815713389",
                 "existing_fam_4.hmm.gz: NAME  existing_fam_4; LENG  106; NSEQ  27; CKSUM 2275757557",
                 "existing_fam_zero_hits.hmm.gz: NAME  existing_fam_zero_hits; LENG  72; NSEQ  5; CKSUM 2907342728"
             ],
             [
                 "existing_fam_1.aln: dfa5c40157a56b8dcb25743b56194f68",
-                "existing_fam_2.aln: 6decb80123f299bb14a4f5fef1bade52",
+                "existing_fam_2.aln: 5e9bc15e7600132fc98c25d385f4fe3e",
                 "existing_fam_3.aln: ef03d86964c3b011e4e9de17d95eea37",
                 "existing_fam_4.aln: 56e7a0c27513e42507e315bbbbdf042d"
             ],
             [
                 "existing_fam_1.sto.gz: 7bcbe4820db067f4ce455af31ceba2a2",
-                "existing_fam_2.sto.gz: 10b93315e41cffd27e1008935492071f",
+                "existing_fam_2.sto.gz: 135083fe1a800dca04a8e4ecd08c3d12",
                 "existing_fam_3.sto.gz: 996e3efaa8e9de91bfb2e2396eea882d",
                 "existing_fam_4.sto.gz: 4ea96ceb49f0a7089311128c85524130"
             ],
@@ -158,10 +158,10 @@
                 "existing_fam_4: 57"
             ]
         ],
-        "timestamp": "2026-10-09T09:53:18.007996292",
+        "timestamp": "2026-12-14T11:32:02.440647906",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }
