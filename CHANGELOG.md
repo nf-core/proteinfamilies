@@ -77,7 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | ------- | ---------------- | ----------- |
 | mgnifam | 4.0.0            | 4.1.0       |
 | mmseqs2 | 18.8cc5c         | 20.ae60e    |
-| tar     | 1.34             | 1.35        |
 
 ## v2.6.0 - [2026/10/01]
 
