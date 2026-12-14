@@ -67,23 +67,23 @@
                     },
                     "mmseqs/cluster": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "c578dba977c0ce72256de346cde6731045714313",
                         "installed_by": ["mmseqs_fasta_cluster"],
                         "patch": "modules/nf-core/mmseqs/cluster/mmseqs-cluster.diff"
                     },
                     "mmseqs/createdb": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "867d17300172a04a28e3efe1817ca7188f7c3ee2",
                         "installed_by": ["mmseqs_fasta_cluster"]
                     },
                     "mmseqs/createtsv": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "c578dba977c0ce72256de346cde6731045714313",
                         "installed_by": ["mmseqs_fasta_cluster"]
                     },
                     "mmseqs/linclust": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "c578dba977c0ce72256de346cde6731045714313",
                         "installed_by": ["mmseqs_fasta_cluster"],
                         "patch": "modules/nf-core/mmseqs/linclust/mmseqs-linclust.diff"
                     },
@@ -133,7 +133,7 @@
                     },
                     "mmseqs_fasta_cluster": {
                         "branch": "master",
-                        "git_sha": "6ef220fd9252b42fb3c50348bbdbcb6246730686",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["subworkflows"]
                     },
                     "utils_nextflow_pipeline": {

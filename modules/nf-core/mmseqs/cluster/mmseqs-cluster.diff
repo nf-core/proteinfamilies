@@ -1,11 +1,10 @@
 Changes in component 'nf-core/mmseqs/cluster'
 'modules/nf-core/mmseqs/cluster/meta.yml' is unchanged
-'modules/nf-core/mmseqs/cluster/environment.yml' is unchanged
 Changes in 'mmseqs/cluster/main.nf':
 --- modules/nf-core/mmseqs/cluster/main.nf
 +++ modules/nf-core/mmseqs/cluster/main.nf
-@@ -8,7 +8,7 @@
-         : 'community.wave.seqera.io/library/mmseqs2:18.8cc5c--af05c9a98d9f6139'}"
+@@ -11,7 +11,7 @@
+         : 'community.wave.seqera.io/library/mmseqs2:20.ae60e--0746edfc81192f32'}"
  
      input:
 -    tuple val(meta), path(db_input)
@@ -14,7 +13,10 @@ Changes in 'mmseqs/cluster/main.nf':
      output:
      tuple val(meta), path("${prefix}/"), emit: db_cluster
 
+'modules/nf-core/mmseqs/cluster/environment.yml' is unchanged
+'modules/nf-core/mmseqs/cluster/.conda-lock/linux_arm64-bd-1a2ed8d09d2e9938_1.txt' is unchanged
+'modules/nf-core/mmseqs/cluster/.conda-lock/linux_amd64-bd-0746edfc81192f32_1.txt' is unchanged
+'modules/nf-core/mmseqs/cluster/tests/main.nf.test' is unchanged
 'modules/nf-core/mmseqs/cluster/tests/main.nf.test.snap' is unchanged
 'modules/nf-core/mmseqs/cluster/tests/nextflow.config' is unchanged
-'modules/nf-core/mmseqs/cluster/tests/main.nf.test' is unchanged
 ************************************************************
