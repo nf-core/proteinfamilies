@@ -7,32 +7,32 @@
                 "nf-core": {
                     "clipkit": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "00fdf569ffa4f4157e6a93317032d0acf1cbdd93",
                         "installed_by": ["modules"]
                     },
                     "cmaple": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "famsa/align": {
                         "branch": "master",
-                        "git_sha": "3e3c4b8c6ed921a2d0409c988815d34ed6012ba9",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "find/concatenate": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "gunzip": {
                         "branch": "master",
-                        "git_sha": "0902eac3012baaf4f9ab6513c8c55acc9353c96c",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "hhsuite/reformat": {
                         "branch": "master",
-                        "git_sha": "0a0d038765a622ae970b3eb08c6fa0be48c7d24d",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "hmmer/eslsfetchindex": {
@@ -89,7 +89,7 @@
                     },
                     "multiqc": {
                         "branch": "master",
-                        "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",
+                        "git_sha": "772fed86c946e28a6cbf34c5c97967f01250a6d1",
                         "installed_by": ["modules"]
                     },
                     "seqfu/stats": {
