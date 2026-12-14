@@ -27,7 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
-- [#220](https://github.com/nf-core/proteinfamilies/pull/220) - Updated nf-core modules and subworkflows (tool versions in the table below). (by @vagkaratzas)
+- [#220](https://github.com/nf-core/proteinfamilies/pull/220)
+  - Updated nf-core modules and subworkflows (tool versions in the table below). (by @vagkaratzas)
+  - MMseqs2 20 clusters with `--linclust-version 1`: its new default, Linclust2, gives different families and has not been benchmarked here. Clusters are close to those of MMseqs2 18 but not identical, so clusters near the size threshold can come or go (on the `test_update` profile, two update samples create one family instead of two). (by @vagkaratzas)
 - [#217](https://github.com/nf-core/proteinfamilies/pull/217) - nf-core tools template update to 4.2.2. (by @vagkaratzas)
 - [#211](https://github.com/nf-core/proteinfamilies/pull/211) - nf-core tools template update to 4.2.1. (by @vagkaratzas)
 - [#208](https://github.com/nf-core/proteinfamilies/pull/208)
@@ -74,6 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | Tool    | Previous version | New version |
 | ------- | ---------------- | ----------- |
 | mgnifam | 4.0.0            | 4.1.0       |
+| mmseqs2 | 18.8cc5c         | 20.ae60e    |
 | tar     | 1.34             | 1.35        |
 
 ## v2.6.0 - [2026/10/01]
