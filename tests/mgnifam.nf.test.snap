@@ -68,7 +68,7 @@
                     "python": "3.13.1"
                 },
                 "MGNIFAM_GENERATEFAMILIES": {
-                    "mgnifam": "4.0.0"
+                    "mgnifam": "4.1.0"
                 },
                 "MMSEQS_CREATEDB": {
                     "mmseqs": "18.8cc5c"
@@ -402,7 +402,7 @@
                 "mgnifams_test.lib.gz: mgnifams_test_1_1, mgnifams_test_1_2, mgnifams_test_2_1, mgnifams_test_2_2, mgnifams_test_3_1, mgnifams_test_4_1"
             ]
         ],
-        "timestamp": "2026-12-11T18:21:18.48792841",
+        "timestamp": "2026-12-14T10:16:27.750146064",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
