@@ -137,7 +137,7 @@
                     "untar": 1.35
                 },
                 "Workflow": {
-                    "nf-core/proteinfamilies": "v3.0.0dev"
+                    "nf-core/proteinfamilies": "v3.0.0"
                 }
             },
             [
