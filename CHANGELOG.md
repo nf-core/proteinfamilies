@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- [#220](https://github.com/nf-core/proteinfamilies/pull/220) - Updated nf-core modules and subworkflows to latest (tool versions in the table below). Software versions keep their trailing zeros (e.g. `sed: 4.10`). (by @vagkaratzas)
+- [#217](https://github.com/nf-core/proteinfamilies/pull/217) - nf-core tools template update to 4.2.2. (by @vagkaratzas)
 - [#211](https://github.com/nf-core/proteinfamilies/pull/211) - nf-core tools template update to 4.2.1. (by @vagkaratzas)
 - [#208](https://github.com/nf-core/proteinfamilies/pull/208)
   - SeqFu stats in the MultiQC report: one section per preprocessing stage (`Before preprocessing`, `After preprocessing`) with one row per sample id, instead of one `SeqFu stats` section per sample and stage named after the FASTA file. (by @vagkaratzas)
@@ -66,6 +68,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Input sequences already named `<sequence>/<start>-<end>` give family members, when creating and when updating families, named in the parent sequence's coordinates (`seqA/10-200` hit on 3-180 → `seqA/12-189`) instead of nested ranges (`seqA/10-200/3-180`); overlapping slices of one protein hit on shared residues give that member once (merging such slices is tracked in [#201](https://github.com/nf-core/proteinfamilies/issues/201)). During updates, such a sequence was also written to the unassigned sequences despite its hit. (by @vagkaratzas)
   - Fixed updates silently searching only the first existing family when the sample FASTA is gzipped: HMMER cannot rewind a gzip stream between query HMMs, so the FASTA is now decompressed before `hmmsearch`. (by @vagkaratzas)
 - [#197](https://github.com/nf-core/proteinfamilies/pull/197) - Trimmed MSA rows that lost residues are renamed `<sequence>/<start>-<end>` to the residues they still hold; untouched rows keep their name ([#119](https://github.com/nf-core/proteinfamilies/issues/119)). (by @vagkaratzas)
+
+### `Dependencies`
+
+| Tool    | Previous version | New version |
+| ------- | ---------------- | ----------- |
+| mgnifam | 4.0.0            | 4.1.0       |
+| tar     | 1.34             | 1.35        |
 
 ## v2.6.0 - [2026/10/01]
 
