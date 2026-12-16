@@ -10,6 +10,8 @@
 It takes a protein fasta file as input, clusters the sequences and then generates protein family Hidden Markov Models (HMMs) along with their multiple sequence alignments (MSAs).
 Optionally, existing family HMMs (and their seed and/or full MSAs) can be given in order to update those families with new sequences in case of matching hits.
 
+Coming from v2? The renamed samplesheet columns, parameters and output paths are listed in the v3.0.0 section of the [CHANGELOG](../CHANGELOG.md).
+
 ## Samplesheet input
 
 You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 2 mandatory and 3 optional columns, and a header row as shown in the examples below.
@@ -90,51 +92,6 @@ Every run writes each sample's final families to `families/<id>/`: the HMM libra
 id,fasta,existing_hmms,existing_seed_msas,existing_full_msas
 s1_r2,new_sequences.faa.gz,results/families/s1/s1.lib.gz,results/families/s1/s1_seed_msas.tar.gz,results/families/s1/s1_full_msas.tar.gz
 ```
-
-### Migrating from v2 to v3
-
-- **Samplesheet:** rename the columns `sample` → `id`, `existing_hmms_to_update` → `existing_hmms` and `existing_msas_to_update` → `existing_full_msas`, and add an `existing_seed_msas` column (may be left empty). MSA archives are now optional; a row with MSAs but no HMMs is rejected.
-- **Existing HMMs** may be a `.tar.gz` archive or one HMM library; families are identified by HMM `NAME`, and MSA files must be named after it (see [Updating existing families](#updating-existing-families)).
-- **Parameters:** `--skip_msa_trimming` is now `--skip_seed_msa_trimming`; `--clipkit_out_format`, `--save_update_families_pre_clipped_fasta` and `--save_update_families_clipped_fasta` are removed; `--skip_update_refinement` is new. Other removed or renamed parameters are in the table below.
-- **MultiQC report:** SeqFu stats are one section per preprocessing stage with one row per sample (was one section per sample and stage). New sections report family generation for both algorithms and for updates, and redundancy removal; the family table has a `Region` column (see [MultiQC](output.md#multiqc)). A sample may not be named `<id>_updated` after an update-routed sample `<id>`, the report name of its updated families.
-- **Outputs:** each sample's final families (created, updated and passed through) are in `families/<id>/`, as an HMM library and seed MSA, full MSA and FASTA archives, next to their members, representatives and reports; every other file is an intermediate, published under `intermediates/` (same sub-paths as before) only with `--save_intermediates`. The paths that moved:
-
-| v2                                                                                                     | v3                                                                                    |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `hmm/library/<id>.lib.gz`, `archives/<id>/<id>_hmms.tar.gz`                                            | `families/<id>/<id>.lib.gz` (also usable as `existing_hmms`)                          |
-| `seed_msa/filtered/`, `hmm/filtered/`, `full_msa/filtered/`, `fasta/non_redundant_sequences_filtered/` | `families/<id>/<id>_{seed_msas,full_msas,faa}.tar.gz` (loose files: `intermediates/`) |
-| `family_reps/<id>/<id>.tsv`, `<id>_reps.faa`, `<id>_meta_mqc.csv`                                      | `families/<id>/<id>_members.tsv`, `<id>_reps.faa`, `<id>_meta_mqc.csv`                |
-| `remove_redundancy/<id>/`, `remove_redundancy/merge_families/<id>/pooled_components.txt`               | `families/<id>/redundancy/`                                                           |
-| `remove_redundancy/merged_families/`, `update_families/passed_through_families/`                       | `families/<id>/`                                                                      |
-| `proteinfold/`, `proteinannotator/` (samplesheet and copies of the reps FASTA)                         | `families/samplesheet.csv`                                                            |
-| `mmseqs/initial_clustering/mmseqs_createtsv/<id>.tsv`, `<id>_clustering_distribution_mqc.csv`          | `clustering/<id>/`                                                                    |
-| `phylogeny/cmaple/<id>/`                                                                               | `phylogeny/<id>/`                                                                     |
-
-Other parameters removed or renamed in v3 (an old name on a v2 command line is ignored with a warning, and the run uses the default):
-
-| v2                                                                                                                                                                                                                  | v3                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `--hmmsearch_write_target`, `--hmmsearch_write_domain`                                                                                                                                                              | Removed: the per-domain table is always written, the per-target table was never used      |
-| `--cluster_seq_identity`                                                                                                                                                                                            | `--clustering_min_seq_identity`                                                           |
-| `--cluster_coverage`                                                                                                                                                                                                | `--clustering_min_coverage`                                                               |
-| `--cluster_cov_mode`                                                                                                                                                                                                | `--clustering_cov_mode`                                                                   |
-| `--cluster_size_threshold`                                                                                                                                                                                          | `--clustering_min_cluster_size`                                                           |
-| `--clusters_per_chunk`                                                                                                                                                                                              | `--iterative_clusters_per_chunk`                                                          |
-| `--trim_ends_only`                                                                                                                                                                                                  | `--seed_msa_trimming_ends_only`                                                           |
-| `--gap_threshold`                                                                                                                                                                                                   | `--seed_msa_trimming_max_gap_fraction`                                                    |
-| `--skip_additional_sequence_recruiting`                                                                                                                                                                             | `--skip_recruiting`                                                                       |
-| `--hmmsearch_evalue_cutoff`                                                                                                                                                                                         | `--search_evalue_cutoff`                                                                  |
-| `--hmmsearch_query_length_threshold`                                                                                                                                                                                | `--recruit_min_model_coverage`                                                            |
-| `--hmmsearch_family_redundancy_length_threshold`                                                                                                                                                                    | `--family_redundancy_min_model_coverage`                                                  |
-| `--hmmsearch_family_similarity_length_threshold`                                                                                                                                                                    | `--family_similarity_min_model_coverage`                                                  |
-| `--cluster_seq_identity_for_redundancy`                                                                                                                                                                             | `--seq_redundancy_min_seq_identity`                                                       |
-| `--cluster_coverage_for_redundancy`                                                                                                                                                                                 | `--seq_redundancy_min_coverage`                                                           |
-| `--cluster_cov_mode_for_redundancy`                                                                                                                                                                                 | `--seq_redundancy_cov_mode`                                                               |
-| `--save_mmseqs_db`, `--save_mmseqs_clustering`, `--save_mmseqs_chunked_fasta`, `--save_hmmsearch_results`, `--save_hmmsearch_filtered_fasta`, `--save_iterative_family_metadata`, `--save_non_redundant_fams_fasta` | `--save_intermediates` (publishes every intermediate file)                                |
-| `--save_non_redundant_seqs_fasta`                                                                                                                                                                                   | Removed: the final family FASTA is always published, in `families/<id>/<id>_faa.tar.gz`   |
-| `--skip_proteinfold_samplesheet`, `--skip_proteinannotator_samplesheet`                                                                                                                                             | Removed: one samplesheet for both pipelines is always written, `families/samplesheet.csv` |
-| `--remove_duplicates_on_sequence`                                                                                                                                                                                   | `--deduplicate_by sequence` (default `name`)                                              |
-| `--skip_phylogenetic_inference false`                                                                                                                                                                               | `--run_phylogenetic_inference` (off by default, as before)                                |
 
 ## Parameter specifications
 
