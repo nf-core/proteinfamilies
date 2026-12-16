@@ -37,18 +37,52 @@ Input sequences named `<sequence>/<start>-<end>` (Pfam convention) are treated a
 
 ### Updating existing families
 
-Each model in `existing_hmms` is an existing family, identified by its `NAME` (case-sensitive; letters, digits, `.`, `_` and `-` only, as in Pfam); HMM files may hold one or more models, and their file names do not matter. Seed and full MSAs must be named after that `NAME`, without extensions (e.g. `fam_1.aln` for `NAME  fam_1`). Not every family needs an MSA, but every MSA file needs a family.
+#### Naming rules
+
+- Each model in `existing_hmms` is an existing family, identified by its `NAME`: case-sensitive, with letters, digits, `.`, `_` and `-` only, as in Pfam.
+- HMM files may hold one or more models, and their file names do not matter.
+- Seed and full MSAs must be named after that `NAME`, without extensions (e.g. `fam_1.aln` for `NAME  fam_1`).
+- Not every family needs an MSA, but every MSA file needs a family.
 
 > [!WARNING]
 > hmmsearch reports hits by HMM `NAME`, while MSAs are matched to their family by file name. The pipeline stops if two models share a `NAME`, if two MSA files give the same family, or if an MSA file is not named after an existing HMM `NAME`. It also stops if an existing family is named like the families this run creates for the sample (`<id>_<number>...`, e.g. after a previous run with the same `id`): use a new `id` for the update run, such as `<id>_r2`.
 > HMM and MSA archives written by nf-core/proteinfamilies already follow these rules and can be used as they are.
 
-The input sequences, together with the members of any `existing_full_msas` (gaps removed; a member `seq/<start>-<end>` is skipped if its region lies inside an input sequence of the same protein `seq`, where a name without a range is the whole protein, or inside another member; partial overlaps are kept), are searched against the existing HMMs.
-Each family's hits are then rebuilt like a newly created family: optionally made non-redundant, aligned and trimmed into a new seed MSA, built into a new HMM, and used to recruit the new full MSA from the same pool (the new seed MSA serves as the full MSA with `--skip_recruiting`).
-With `--skip_update_refinement`, the existing HMMs are kept instead: each one aligns its hits into the new full MSA (hmmalign), and its `existing_seed_msas` file, if given, passes through unchanged. Seed MSAs are never searched, so sequences only found in a seed MSA must also be in the `fasta` or in a full MSA to stay in their family.
-Families without any hit, or whose rebuilt HMM recruits nothing, pass through as given (their existing HMM, seed and full MSA) and are listed with the reason in `families/<id>/<id>_passed_through_existing_families.tsv`.
-Input sequences that end up in no updated family go to family creation (a sample without any hit sends all of them); members of existing full MSAs that no family holds anymore are dropped and never create new families.
-Updated families then go through redundancy removal together with the families created for the sample. An updated family is never removed: a created family redundant with it is, and two redundant updated families are both kept. The removed created family's sequences are dropped whatever its size, as in any redundant pair: an update keeps the existing families and adds to them. To keep every sequence instead, pool the old and new sequences and create the families anew. With `--family_redundancy_removal created_only`, updated families bypass this check, so created families may duplicate them. Similar families can be merged, but never two updated families: a merge holds at most one, so curated families keep their identity (to combine existing families, pool their sequences and create the families anew). When a pool links several updated families, directly or through created families, those updated families stay unmerged and only the pool's created families are merged. A merge holding an updated family recruits from the update pool (input sequences plus existing full MSA members) and keeps that family's name (`--merged_family_name new` names it like other merges instead). With `--family_merging created_only`, updated families are left out of merging (`none` turns redundancy removal or merging off for every family). With `--skip_update_refinement`, updated families are never merged (as with `--family_merging created_only`), since a merge rebuilds the family's HMM. Like created families, updated families then lose their redundant members (sequence redundancy removal, off with `--skip_sequence_redundancy_removal`), and their full MSAs are re-aligned from the remaining members (`--alignment_tool`). Passed-through families skip both: their members and full MSA stay as given.
+#### How an update runs
+
+1. **Search.** The input sequences are pooled with the members of any `existing_full_msas` (gaps removed), and the pool is searched against the existing HMMs.
+   - A member `seq/<start>-<end>` is skipped if its region lies inside an input sequence of the same protein `seq` (a name without a range is the whole protein), or inside another member.
+   - Partially overlapping members are kept.
+   - Seed MSAs are never searched, so sequences only found in a seed MSA must also be in the `fasta` or in a full MSA to stay in their family.
+2. **Rebuild.** Each family with hits is rebuilt like a newly created family:
+   - its hits are optionally made non-redundant, aligned and trimmed into a new seed MSA;
+   - the seed MSA is built into a new HMM;
+   - the new HMM recruits the new full MSA from the same pool (with `--skip_recruiting`, the new seed MSA serves as the full MSA).
+3. **Pass through.** Families without any hit, or whose rebuilt HMM recruits nothing, pass through as given (their existing HMM, seed and full MSA). They are listed with the reason in `families/<id>/<id>_passed_through_existing_families.tsv`.
+4. **Create.** Input sequences that end up in no updated family go to family creation (a sample without any hit sends all of them). Members of existing full MSAs that no family holds anymore are dropped and never create new families.
+
+With `--skip_update_refinement`, families are not rebuilt in step 2. The existing HMMs are kept instead: each one aligns its hits into the new full MSA (hmmalign), and its `existing_seed_msas` file, if given, passes through unchanged.
+
+#### Redundancy removal and merging
+
+Updated families go through redundancy removal together with the families created for the sample:
+
+- **Redundancy.** An updated family is never removed.
+  - A created family redundant with an updated family is removed, whatever its size, and its sequences are dropped: an update keeps the existing families and adds to them.
+  - Two redundant updated families are both kept.
+  - With `--family_redundancy_removal created_only`, updated families bypass this check, so created families may duplicate them.
+- **Merging.** Similar families can be merged, but a merge holds at most one updated family, so curated families keep their identity.
+  - When a pool links several updated families, directly or through created families, those updated families stay unmerged and only the pool's created families are merged.
+  - A merge holding an updated family recruits from the update pool (input sequences plus existing full MSA members) and keeps that family's name. `--merged_family_name new` names it like other merges instead.
+  - With `--family_merging created_only`, updated families are left out of merging; `none` turns merging off for every family (as `--family_redundancy_removal none` does for redundancy removal).
+  - With `--skip_update_refinement`, updated families are never merged, since a merge rebuilds the family's HMM.
+- **Sequence redundancy.** Like created families, updated families then lose their redundant members (off with `--skip_sequence_redundancy_removal`), and their full MSAs are re-aligned from the remaining members (`--alignment_tool`).
+- **Passed-through families** skip all of the above: their members and full MSA stay as given.
+
+> [!TIP]
+> To keep every sequence, or to combine existing families, pool the old and new sequences and create the families anew instead of updating them.
+
+#### Updating the families of a previous run
 
 Every run writes each sample's final families to `families/<id>/`: the HMM library `<id>.lib.gz` and the archives `<id>_{seed_msas,full_msas,faa}.tar.gz` (see [output](output.md#final-families)). To update them later, give the library and the two MSA archives in the existing columns (the FASTA archive is not needed, as the full MSAs hold the same members), with the new sequences in `fasta` and a new `id` (the families created for `<id>` are named `<id>_<number>`, so reusing it would clash):
 
