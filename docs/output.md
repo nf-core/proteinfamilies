@@ -386,18 +386,20 @@ The converged records indicate which of the families optimized their model withi
 
 </details>
 
-Unless both `--family_redundancy_removal` and `--family_merging` are set to `none`, the `hmmer/hmmsearch` module is used
-to identify family representative sequences that are identical or similar (respectively) to other family HMMs.
-In case of redundancy, the smaller sized families are flagged for removal.
-Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families and keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families.
-An updated family is never flagged: a created family redundant with it is, and two redundant updated families are both kept. With `--family_redundancy_removal created_only`, updated families bypass the redundancy check.
-With `--family_merging created_only`, updated families are left out of merging. With `--skip_update_refinement`, updated families are never merged either, as merging rebuilds a family's HMM from its seed MSA.
-A merged family recruits from the sequences its families were built from: the update pool (input sequences plus existing full MSA members) when it holds an updated family, otherwise the sequences the created families came from.
-A merge holds at most one updated family: two updated families are never pooled together, and when created families link several of them, those updated families are left out and the created families are pooled among themselves. Pooled families are replaced by their merged family; similar families left out of every pool are kept.
-A merged family holding an updated family keeps its name, so it keeps its identity across updates; with `--merged_family_name new` (and always with `--family_generation_algorithm iterative`) it is named like other merges, after the sample and its created families' numbers, followed by the updated family's name.
-Unless `--family_merging none` is set, and if `family_similarity_min_model_coverage` is correctly set
-lower than `family_redundancy_min_model_coverage` (or `--family_redundancy_removal none` is set), then similar family seed alignments can be merged
-and go through the `generate_families` subworkflow once more.
+Unless both `--family_redundancy_removal` and `--family_merging` are set to `none`, `hmmer/hmmsearch` matches each family representative sequence against the other family HMMs:
+
+- **Redundant** families (representative hits another family's HMM above `--family_redundancy_min_model_coverage`): the smaller family is removed.
+- **Similar** families (above `--family_similarity_min_model_coverage`, which must be lower than the redundancy threshold, unless `--family_redundancy_removal none`): their seed alignments are pooled, and each pool is rebuilt into one merged family by the family generation step once more (unless `--family_merging none`).
+  - Pooled families are replaced by their merged family; similar families left out of every pool are kept.
+  - A merged family recruits from the sequences its families were built from.
+
+Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families. They keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families.
+
+- An updated family is never flagged as redundant: a created family redundant with it is removed, and two redundant updated families are both kept. With `--family_redundancy_removal created_only`, updated families bypass the redundancy check.
+- A merge holds at most one updated family. When created families link several updated families, those updated families are left out and the created families are pooled among themselves.
+- A merge holding an updated family recruits from the update pool (input sequences plus existing full MSA members) and keeps the updated family's name, so it keeps its identity across updates. With `--merged_family_name new` (and always with `--family_generation_algorithm iterative`), it is named like other merges: after the sample and its created families' numbers, followed by the updated family's name.
+- With `--family_merging created_only`, updated families are left out of merging. With `--skip_update_refinement`, they are never merged either, as merging rebuilds a family's HMM from its seed MSA.
+
 The hmmsearch results of this step and the pooled seed MSAs of merges are not published; the rebuilt merged families' intermediates are, under `intermediates/remove_redundancy/merge_families/` with `--save_intermediates`.
 
 [hmmer](https://github.com/EddyRivasLab/hmmer) is a suite of tools for searching sequence databases for homologs with profile hidden Markov models.
