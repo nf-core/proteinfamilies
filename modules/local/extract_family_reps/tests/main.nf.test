@@ -81,6 +81,9 @@ nextflow_process {
     test("proteinfamilies - faa - name_by_family") {
         // Two families with the same representative get one FASTA record each, named after the family
         when {
+            params {
+                module_args = '--name_by_family'
+            }
             process {
                 """
                 def fams = ['fam_1', 'fam_2'].collect { fam ->
@@ -88,7 +91,7 @@ nextflow_process {
                     f.text = ">seq_x\\nMKTAYIAK\\n>seq_\${fam}\\nMKVLL\\n"
                     f
                 }
-                input[0] = channel.of([ [ id: 'by_family' ], fams ])
+                input[0] = channel.of([ [ id: 'extract_family_reps' ], fams ])
                 """
             }
         }
