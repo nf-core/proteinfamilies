@@ -164,7 +164,7 @@ These chunks act as input to produce downstream families in the next steps of th
 The original mmseqs db and the clustered mmseqs db are intermediates, not further utilised in this pipeline.
 
 [MMseqs2](https://github.com/soedinglab/MMseqs2) clusters amino acid fasta files via either the 'cluster' or the 'linclust' algorithms.
-Both run with `--linclust-version 1` (see [usage](usage.md#parameter-specifications)).
+Both run with `--linclust-version 1` (see the `--clustering_tool` parameter help).
 
 ### FAMSA aligner
 
@@ -427,7 +427,7 @@ and `--seq_redundancy_cov_mode 0`, i.e. coverage of both the query and the targe
 before recalculating the family MSAs.
 
 [MMseqs2](https://github.com/soedinglab/MMseqs2) clusters amino acid fasta files via either the 'cluster' or the 'linclust' algorithms.
-Both run with `--linclust-version 1` (see [usage](usage.md#parameter-specifications)).
+Both run with `--linclust-version 1` (see the `--clustering_tool` parameter help).
 
 ### FAMSA for redundancy removal
 
@@ -529,7 +529,7 @@ Families with hits are rebuilt (see [Rebuilding updated families](#rebuilding-up
 If `--skip_sequence_redundancy_removal` is set to `false`, the mmseqs suite strictly clusters each family's hits, keeping a non redundant set to build the new seed MSA from.
 
 [MMseqs2](https://github.com/soedinglab/MMseqs2) clusters amino acid fasta files via either the 'cluster' or the 'linclust' algorithms.
-Both run with `--linclust-version 1` (see [usage](usage.md#parameter-specifications)).
+Both run with `--linclust-version 1` (see the `--clustering_tool` parameter help).
 
 ### Rebuilding updated families
 

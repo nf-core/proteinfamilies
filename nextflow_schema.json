@@ -253,7 +253,7 @@
                     "type": "string",
                     "default": "cluster",
                     "description": "Choose clustering algorithm. Either simple 'cluster' for medium size inputs, or 'linclust' for less sensitive clustering of larger datasets.",
-                    "help_text": "mmseqs algorithms available: 'cluster' or 'linclust'.",
+                    "help_text": "mmseqs algorithms available: 'cluster' or 'linclust'. `cluster` is slower but more sensitive, and tends to produce fewer and larger clusters: use it where there are enough compute resources and a more sensitive search is needed. `linclust` is less sensitive, but extremely fast for clustering larger datasets. Every clustering step (both algorithms, also for sequence redundancy removal) runs with `--linclust-version 1`, the algorithm of MMseqs2 up to release 18: since release 19, MMseqs2 defaults to Linclust2, which gives different clusters, and so different families, and has not been benchmarked for family generation yet. To use Linclust2, set a custom `ext.args` for the `MMSEQS_LINCLUST` or `MMSEQS_CLUSTER` processes without that flag (see `clustering_cov_mode` for which flags to repeat).",
                     "enum": ["linclust", "cluster"],
                     "fa_icon": "fas fa-tools"
                 },
@@ -279,7 +279,7 @@
                     "type": "integer",
                     "default": 0,
                     "description": "mmseqs parameter for coverage mode: 0 for both, 1 for target and 2 for query sequence",
-                    "help_text": "Defined by the number of aligned residue pairs divided by 0: the maximum of the length of query/centre and target/non-centre sequences, 1: the length of the target/non-centre sequence, 2: the length of the query/centre",
+                    "help_text": "Defined by the number of aligned residue pairs divided by 0: the maximum of the length of query/centre and target/non-centre sequences, 1: the length of the target/non-centre sequence, 2: the length of the query/centre. The default (0, both) also sets the MMseqs2 cluster mode to greedy set cover. To use another cluster mode, set `--cluster-mode` in a custom `ext.args` for the MMseqs2 clustering processes: it replaces the pipeline's whole argument string, so repeat the flags to keep (`--min-seq-id`, `-c`, `--cov-mode` and `--linclust-version 1`).",
                     "fa_icon": "fas fa-sliders-h"
                 },
                 "clustering_min_cluster_size": {
@@ -315,7 +315,7 @@
                 "alignment_tool": {
                     "type": "string",
                     "description": "Choose alignment tool. FAMSA is recommended as best time-memory-accuracy combination option.",
-                    "help_text": "Available tools: 'famsa' or 'mafft'.",
+                    "help_text": "Available tools: 'famsa' or 'mafft'. `famsa` is generally recommended as the best time-memory-accuracy combination. `mafft` offers various alignment strategies, but is in general slower and less sensitive.",
                     "enum": ["famsa", "mafft"],
                     "fa_icon": "fas fa-align-left",
                     "default": "famsa"
