@@ -35,6 +35,36 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - family redundancy - families sharing a representative") {
+        // famA and famB share their representative seqX, both contained in the larger famC: hits named by
+        // family keep them apart, so both are redundant (by representative ID, famA was missed)
+        when {
+            process {
+                """
+                def mapping = file("shared_rep_meta_mqc.csv")
+                mapping.text = '"Sample Name","Family Id","Size","Representative Length","Representative Id","Region","Sequence"\\n' +
+                    [['famA', 10, 'seqX'], ['famB', 5, 'seqX'], ['famC', 20, 'seqC']].collect { fam, size, rep -> "\\"\${fam}\\",\\"\${fam}\\",\${size},100,\\"\${rep}\\",\\"1-100\\",\\"M\\"\\n" }.join()
+                def domtbl = file("shared_rep.domtbl")
+                domtbl.text = [['famA', 'famC'], ['famB', 'famC'], ['famC', 'famC'], ['famA', 'famA'], ['famB', 'famA'], ['famA', 'famB'], ['famB', 'famB']].collect { target, query ->
+                    [target, '-', 100, query, '-', 100, '1e-30', 100, 0, 1, 1, '1e-30', '1e-30', 100, 0, 1, 100, 1, 100, 1, 100, 0.99, '-'].join(' ') + '\\n'
+                }.join()
+                input[0] = channel.of([ [ id: 'mqc' ], mapping ])
+                input[1] = channel.of([ [ id: 'domtbl' ], domtbl ])
+                input[2] = channel.of([ [ id: 'roles' ], [] ])
+                input[3] = 0.95
+                input[4] = 0.9
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.redundant_ids[0][1]).readLines() == [ 'famA', 'famB' ] }
+            )
+        }
+    }
+
     test("proteinfamilies - family redundancy - updated families") {
         // Updated families are never redundant: 5 goes instead of the updated 6, and the
         // updated 1 and 7 are both kept

@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process EXTRACT_FAMILY_REPS"
     script "../main.nf"
     process "EXTRACT_FAMILY_REPS"
+    config "./nextflow.config"
 
     test("proteinfamilies - faa") {
 
@@ -73,6 +74,30 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.map[0][1]).readLines().findAll { l -> !l.startsWith('#') }.drop(1).collect { l -> l.tokenize(',')[5].replace('"', '') } == ['5-12', '1-8'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - faa - name_by_family") {
+        // Two families with the same representative get one FASTA record each, named after the family
+        when {
+            process {
+                """
+                def fams = ['fam_1', 'fam_2'].collect { fam ->
+                    def f = file("\${fam}.faa")
+                    f.text = ">seq_x\\nMKTAYIAK\\n>seq_\${fam}\\nMKVLL\\n"
+                    f
+                }
+                input[0] = channel.of([ [ id: 'by_family' ], fams ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.fasta[0][1]).readLines().findAll { l -> l.startsWith('>') } == [ '>fam_1', '>fam_2' ] },
+                { assert path(process.out.map[0][1]).readLines().findAll { l -> !l.startsWith('#') }.drop(1).collect { l -> l.tokenize(',')[4].replace('"', '') } == [ 'seq_x', 'seq_x' ] }
             )
         }
     }
