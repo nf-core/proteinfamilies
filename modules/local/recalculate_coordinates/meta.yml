@@ -9,9 +9,9 @@ keywords:
 tools:
   - "recalculate_coordinates":
       description: "Recalculate the coordinates of trimmed MSA rows."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/recalculate_coordinates/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/recalculate_coordinates/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/recalculate_coordinates/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

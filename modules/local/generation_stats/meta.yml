@@ -9,9 +9,9 @@ keywords:
 tools:
   - "generation_stats":
       description: "Summarise the families the standard algorithm built or updated for one sample into MultiQC custom content mirroring the MultiQC mgnifam module's sections."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/generation_stats/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/generation_stats/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/generation_stats/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

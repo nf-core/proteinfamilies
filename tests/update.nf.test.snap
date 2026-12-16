@@ -1,7 +1,7 @@
 {
     "-profile test_update": {
         "content": [
-            495,
+            519,
             {
                 "CALCULATE_CLUSTER_DISTRIBUTION": {
                     "sed": 4.7
@@ -17,6 +17,9 @@
                 },
                 "CLIPKIT": {
                     "clipkit": "2.11.4"
+                },
+                "CMAPLE": {
+                    "cmaple": "1.1.0"
                 },
                 "EXTRACT_FAMILY_MEMBERS": {
                     "python": "3.13.1"
@@ -272,6 +275,59 @@
                 "multiqc/multiqc_plots/svg/update_hmm_seed_full_cluster_distribution.svg",
                 "multiqc/multiqc_plots/svg/update_hmm_seed_gz_cluster_distribution.svg",
                 "multiqc/multiqc_report.html",
+                "phylogeny",
+                "phylogeny/create_only",
+                "phylogeny/create_only/create_only_1.log",
+                "phylogeny/create_only/create_only_1.treefile",
+                "phylogeny/create_only/create_only_2.log",
+                "phylogeny/create_only/create_only_2.treefile",
+                "phylogeny/create_only/create_only_3.log",
+                "phylogeny/create_only/create_only_3.treefile",
+                "phylogeny/create_only/create_only_5.log",
+                "phylogeny/create_only/create_only_5.treefile",
+                "phylogeny/create_only/create_only_7.log",
+                "phylogeny/create_only/create_only_7.treefile",
+                "phylogeny/update_hmm_only",
+                "phylogeny/update_hmm_only/existing_fam_1.log",
+                "phylogeny/update_hmm_only/existing_fam_1.treefile",
+                "phylogeny/update_hmm_only/existing_fam_2.log",
+                "phylogeny/update_hmm_only/existing_fam_2.treefile",
+                "phylogeny/update_hmm_only/existing_fam_3.log",
+                "phylogeny/update_hmm_only/existing_fam_3.treefile",
+                "phylogeny/update_hmm_only/existing_fam_4.log",
+                "phylogeny/update_hmm_only/existing_fam_4.treefile",
+                "phylogeny/update_hmm_only/update_hmm_only_1.log",
+                "phylogeny/update_hmm_only/update_hmm_only_1.treefile",
+                "phylogeny/update_hmm_seed_full",
+                "phylogeny/update_hmm_seed_full/existing_fam_1.log",
+                "phylogeny/update_hmm_seed_full/existing_fam_1.treefile",
+                "phylogeny/update_hmm_seed_full/existing_fam_2.log",
+                "phylogeny/update_hmm_seed_full/existing_fam_2.treefile",
+                "phylogeny/update_hmm_seed_full/existing_fam_3.log",
+                "phylogeny/update_hmm_seed_full/existing_fam_3.treefile",
+                "phylogeny/update_hmm_seed_full/existing_fam_4.log",
+                "phylogeny/update_hmm_seed_full/existing_fam_4.treefile",
+                "phylogeny/update_hmm_seed_full/existing_fam_zero_hits.log",
+                "phylogeny/update_hmm_seed_full/existing_fam_zero_hits.treefile",
+                "phylogeny/update_hmm_seed_full/update_hmm_seed_full_1.log",
+                "phylogeny/update_hmm_seed_full/update_hmm_seed_full_1.treefile",
+                "phylogeny/update_hmm_seed_gz",
+                "phylogeny/update_hmm_seed_gz/existing_fam_1.log",
+                "phylogeny/update_hmm_seed_gz/existing_fam_1.treefile",
+                "phylogeny/update_hmm_seed_gz/existing_fam_2.log",
+                "phylogeny/update_hmm_seed_gz/existing_fam_2.treefile",
+                "phylogeny/update_hmm_seed_gz/existing_fam_3.log",
+                "phylogeny/update_hmm_seed_gz/existing_fam_3.treefile",
+                "phylogeny/update_hmm_seed_gz/existing_fam_4.log",
+                "phylogeny/update_hmm_seed_gz/existing_fam_4.treefile",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_1.log",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_1.treefile",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_2.log",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_2.treefile",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_4.log",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_4.treefile",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_6.log",
+                "phylogeny/update_hmm_seed_gz/update_hmm_seed_gz_6.treefile",
                 "pipeline_info",
                 "pipeline_info/nf_core_proteinfamilies_software_mqc_versions.yml",
                 "qc",
@@ -375,7 +431,7 @@
                 "update_hmm_seed_gz.lib.gz: existing_fam_1=f33c561c9a74a934401aed748ce654f1, existing_fam_2=84e87c1bae8bd95ec60e7d76315f13a4, existing_fam_3=fcccb7ba7d4ce5c58b34c5520cfa1bb5, existing_fam_4=e013fc472ff12cdea0e5b10e533ed6cf, existing_fam_zero_hits=312c4f6d02fa5050f6164e47ff1871eb, update_hmm_seed_gz_1=184b0aa265af09066c77650fcfe679f2, update_hmm_seed_gz_2=d4710c4128145d99844a1ae5ddec36aa, update_hmm_seed_gz_4=9da256a3844f257ea1e8792d1a8fad3d, update_hmm_seed_gz_6=14873b12c8bfd044f5443956040d9c50"
             ]
         ],
-        "timestamp": "2026-12-14T11:02:20.829932611",
+        "timestamp": "2026-12-16T10:11:52.048219524",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

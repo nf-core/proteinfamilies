@@ -99,21 +99,26 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def remove_self_hits(
-    domtbl_df: pd.DataFrame, representative_to_family: dict[str, str]
+    domtbl_df: pd.DataFrame, representative_to_family: dict[str, str], families: set[str]
 ) -> pd.DataFrame:
     """
     Map target sequence IDs to their family IDs, then drop rows where a family's HMM
     found its own representative — these self-hits would otherwise be flagged as redundant.
+    Targets that already are family IDs (representatives named by family, as the pipeline
+    writes them so that families sharing a representative stay apart) are kept as they are.
 
     Args:
         domtbl_df (pandas.DataFrame): Parsed hmmsearch domain hits.
         representative_to_family (dict[str, str]): Mapping from representative ID to
             family ID.
+        families (set[str]): All family IDs.
 
     Returns:
         pandas.DataFrame: Filtered hit table with self-hits removed.
     """
-    domtbl_df["target name"] = domtbl_df["target name"].map(representative_to_family)
+    domtbl_df["target name"] = domtbl_df["target name"].map(
+        lambda target: target if target in families else representative_to_family.get(target)
+    )
     domtbl_df = domtbl_df[domtbl_df["target name"] != domtbl_df["query name"]]
 
     return domtbl_df
@@ -335,7 +340,7 @@ def process_family_similarity(
     )
     family_to_size = dict(zip(mapping_df["Family Id"], mapping_df["Size"]))
 
-    domtbl_df = remove_self_hits(domtbl_df, representative_to_family)
+    domtbl_df = remove_self_hits(domtbl_df, representative_to_family, set(family_to_size))
 
     redundant_df, similar_df = filter_and_label_similar(domtbl_df, redundancy_length_threshold, similarity_length_threshold, skip_family_redundancy_removal)
 

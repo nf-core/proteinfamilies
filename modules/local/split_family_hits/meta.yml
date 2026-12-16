@@ -9,9 +9,9 @@ keywords:
 tools:
   - "split_family_hits":
       description: "Assign the searched sequences with hmmsearch hits to per-family fasta files, cut to their hit envelope."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/split_family_hits/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/split_family_hits/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/split_family_hits/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

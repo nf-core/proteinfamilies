@@ -9,9 +9,9 @@ keywords:
 tools:
   - "extract_family_reps":
       description: "From a list of alignment files (Stockholm or fasta format) extract a fasta file with the first sequences of each file, as well as a MultiQC CSV with metadata."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/extract_family_reps/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/extract_family_reps/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/extract_family_reps/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

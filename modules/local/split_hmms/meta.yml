@@ -9,9 +9,9 @@ keywords:
 tools:
   - "split_hmms":
       description: "Split existing family HMMs, given as a .tar.gz archive of HMM files or as one HMM library, into one gzipped file per model named after its NAME."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/split_hmms/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/split_hmms/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/split_hmms/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

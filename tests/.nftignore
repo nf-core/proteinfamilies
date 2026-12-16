@@ -17,4 +17,5 @@ clustering/*/*_clustering_distribution_mqc.csv
 families/*/*.lib.gz
 families/*/*.tar.gz
 families/samplesheet.csv
+phylogeny/*/*.{treefile,log}
 intermediates/**/*

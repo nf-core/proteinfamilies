@@ -10,21 +10,22 @@ include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pi
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { fileStem               } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 
-include { FAA_SEQFU_SEQKIT                                 } from '../subworkflows/nf-core/faa_seqfu_seqkit/main'
-include { UPDATE_FAMILIES                                  } from '../subworkflows/local/update_families'
-include { MMSEQS_FASTA_CLUSTER                             } from '../subworkflows/nf-core/mmseqs_fasta_cluster'
-include { CALCULATE_CLUSTER_DISTRIBUTION                   } from '../modules/local/calculate_cluster_distribution/main'
-include { CHUNK_AND_GENERATE_FAMILIES                      } from '../subworkflows/local/chunk_and_generate_families'
-include { REMOVE_REDUNDANCY                                } from '../subworkflows/local/remove_redundancy'
-include { FIND_CONCATENATE as FIND_CONCATENATE_HMM_LIBRARY } from '../modules/nf-core/find/concatenate'
-include { TAR as TAR_SEED_MSAS                             } from '../modules/nf-core/tar/main'
-include { TAR as TAR_FULL_MSAS                             } from '../modules/nf-core/tar/main'
-include { TAR as TAR_FASTA                                 } from '../modules/nf-core/tar/main'
-include { CMAPLE                                           } from '../modules/nf-core/cmaple/main'
-include { EXTRACT_FAMILY_MEMBERS                           } from '../modules/local/extract_family_members/main'
-include { EXTRACT_FAMILY_REPS                              } from '../modules/local/extract_family_reps/main'
-include { GENERATION_STATS as GENERATION_STATS_CREATE      } from '../modules/local/generation_stats/main'
-include { GENERATION_STATS as GENERATION_STATS_UPDATE      } from '../modules/local/generation_stats/main'
+include { FAA_SEQFU_SEQKIT                                    } from '../subworkflows/nf-core/faa_seqfu_seqkit/main'
+include { UPDATE_FAMILIES                                     } from '../subworkflows/local/update_families'
+include { MMSEQS_FASTA_CLUSTER                                } from '../subworkflows/nf-core/mmseqs_fasta_cluster'
+include { CALCULATE_CLUSTER_DISTRIBUTION                      } from '../modules/local/calculate_cluster_distribution/main'
+include { CHUNK_AND_GENERATE_FAMILIES                         } from '../subworkflows/local/chunk_and_generate_families'
+include { REMOVE_REDUNDANCY                                   } from '../subworkflows/local/remove_redundancy'
+include { FIND_CONCATENATE as FIND_CONCATENATE_HMM_LIBRARY    } from '../modules/nf-core/find/concatenate'
+include { TAR as TAR_SEED_MSAS                                } from '../modules/nf-core/tar/main'
+include { TAR as TAR_FULL_MSAS                                } from '../modules/nf-core/tar/main'
+include { TAR as TAR_FASTA                                    } from '../modules/nf-core/tar/main'
+include { CMAPLE                                              } from '../modules/nf-core/cmaple/main'
+include { HHSUITE_REFORMAT as HHSUITE_REFORMAT_PASSED_THROUGH } from '../modules/nf-core/hhsuite/reformat/main'
+include { EXTRACT_FAMILY_MEMBERS                              } from '../modules/local/extract_family_members/main'
+include { EXTRACT_FAMILY_REPS                                 } from '../modules/local/extract_family_reps/main'
+include { GENERATION_STATS as GENERATION_STATS_CREATE         } from '../modules/local/generation_stats/main'
+include { GENERATION_STATS as GENERATION_STATS_UPDATE         } from '../modules/local/generation_stats/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -216,8 +217,17 @@ workflow PROTEINFAMILIES {
 
     // Infer Phylogenetic relations of full MSAs
     if (params.run_phylogenetic_inference) {
+        // Passed-through full MSAs are the user's own, so may be Stockholm, which CMAPLE cannot read
+        ch_passed_through_full_msa = UPDATE_FAMILIES.out.passed_through_full_msa
+            .branch { _meta, msa ->
+                stockholm: isStockholm(msa)
+                fasta: true
+            }
+        HHSUITE_REFORMAT_PASSED_THROUGH( ch_passed_through_full_msa.stockholm, "sto", "fas" )
+
         CMAPLE (
             REMOVE_REDUNDANCY.out.full_msa
+                .mix( ch_passed_through_full_msa.fasta, HHSUITE_REFORMAT_PASSED_THROUGH.out.msa )
                 .map { meta, file -> [ meta, file, [] ] }
         )
     }
@@ -311,6 +321,14 @@ def finalFilesPerSample(ch_passed_through, ch_families) {
         .mix(ch_families)
         .map { meta, file -> [ [id: meta.id], file ] }
         .groupTuple()
+}
+
+// An MSA is Stockholm by its header line, since existing MSAs may have any file name
+def isStockholm(msa) {
+    msa.withInputStream { stream ->
+        def input = msa.extension == 'gz' ? new java.util.zip.GZIPInputStream(stream) : stream
+        input.newReader().readLine()?.trim()?.startsWith('# STOCKHOLM')
+    }
 }
 
 // One stacked bar per sample: the families entering redundancy removal split into those kept
