@@ -9,9 +9,9 @@ keywords:
 tools:
   - "pool_existing_members":
       description: "Pool existing family MSA members with input sequences."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/pool_existing_members/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/pool_existing_members/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/pool_existing_members/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

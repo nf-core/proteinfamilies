@@ -9,9 +9,9 @@ keywords:
 tools:
   - "extract_unassigned_seqs":
       description: "Write the input sequences that no updated family holds, to go through family creation."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/extract_unassigned_seqs/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/extract_unassigned_seqs/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/extract_unassigned_seqs/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

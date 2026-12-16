@@ -10,9 +10,9 @@ keywords:
 tools:
   - "merge_seeds":
       description: "Merge seed MSA files based on similarity information."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/merge_seeds/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/merge_seeds/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/merge_seeds/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""

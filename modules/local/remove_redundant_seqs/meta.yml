@@ -9,9 +9,9 @@ keywords:
 tools:
   - "remove_redundant_seqs":
       description: "Keep a fasta with non-redundant amino acid sequences of a family."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/remove_redundant_seqs/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/remove_redundant_seqs/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/remove_redundant_seqs/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""
