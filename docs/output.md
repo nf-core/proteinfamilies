@@ -12,22 +12,22 @@ Final results are published at the same paths whatever the parameters; files of 
 
 ```
 <outdir>/
-├── qc/<samplename>/            SeqFu statistics before/after preprocessing, preprocessed input FASTA, duplicate log
-├── clustering/<samplename>/    initial cluster membership TSV, cluster size distribution
+├── qc/<id>/                    SeqFu statistics before/after preprocessing, preprocessed input FASTA, duplicate log
+├── clustering/<id>/            initial cluster membership TSV, cluster size distribution
 ├── families/
 │   ├── samplesheet.csv         id,fasta of each sample's family representatives (input for nf-core/proteinfold and nf-core/proteinannotator)
-│   └── <samplename>/           the sample's final families (created, updated and passed through)
-│       ├── <samplename>.lib.gz                HMM library
-│       ├── <samplename>_seed_msas.tar.gz      seed MSAs
-│       ├── <samplename>_full_msas.tar.gz      full MSAs (aligned FASTA)
-│       ├── <samplename>_faa.tar.gz            member sequences (FASTA)
-│       ├── <samplename>_members.tsv           family members
-│       ├── <samplename>_reps.faa              family representatives
-│       ├── <samplename>_meta_mqc.csv          family metadata for MultiQC
-│       ├── <samplename>_merged_families.tsv
-│       ├── <samplename>_passed_through_existing_families.tsv
-│       └── redundancy/                        redundant and similar family ids, similarities, merge pools
-├── phylogeny/<samplename>/     family trees (with --run_phylogenetic_inference)
+│   └── <id>/                   the sample's final families (created, updated and passed through)
+│       ├── <id>.lib.gz                         HMM library
+│       ├── <id>_seed_msas.tar.gz               seed MSAs
+│       ├── <id>_full_msas.tar.gz               full MSAs (aligned FASTA)
+│       ├── <id>_faa.tar.gz                     member sequences (FASTA)
+│       ├── <id>_members.tsv                    family members
+│       ├── <id>_reps.faa                       family representatives
+│       ├── <id>_meta_mqc.csv                   family metadata for MultiQC
+│       ├── <id>_merged_families.tsv
+│       ├── <id>_passed_through_existing_families.tsv
+│       └── redundancy/                         redundant and similar family ids, similarities, merge pools
+├── phylogeny/<id>/             family trees (with --run_phylogenetic_inference)
 ├── intermediates/              intermediate files (with --save_intermediates)
 ├── multiqc/
 └── pipeline_info/
@@ -35,10 +35,10 @@ Final results are published at the same paths whatever the parameters; files of 
 
 A file is published when it has content, so some are absent for some samples:
 
-- `<samplename>.lib.gz` needs at least one final family (every final family has an HMM). It is absent only for a sample with no final families (e.g. every cluster below `--clustering_min_cluster_size` and no families to update).
-- `<samplename>_full_msas.tar.gz` needs at least one final family with a full MSA; `<samplename>_seed_msas.tar.gz` at least one with a seed MSA.
-- `<samplename>_faa.tar.gz`, `<samplename>_members.tsv`, `<samplename>_reps.faa` and `<samplename>_meta_mqc.csv` need at least one final family with a FASTA (that is, with a full MSA). A sample whose only final families are HMM-only pass-throughs gets the library only and is not listed in `families/samplesheet.csv`.
-- `<samplename>_merged_families.tsv` is written only when a merge produced a family, `<samplename>_passed_through_existing_families.tsv` only for samples with families to update.
+- `<id>.lib.gz` needs at least one final family (every final family has an HMM). It is absent only for a sample with no final families (e.g. every cluster below `--clustering_min_cluster_size` and no families to update).
+- `<id>_full_msas.tar.gz` needs at least one final family with a full MSA; `<id>_seed_msas.tar.gz` at least one with a seed MSA.
+- `<id>_faa.tar.gz`, `<id>_members.tsv`, `<id>_reps.faa` and `<id>_meta_mqc.csv` need at least one final family with a FASTA (that is, with a full MSA). A sample whose only final families are HMM-only pass-throughs gets the library only and is not listed in `families/samplesheet.csv`.
+- `<id>_merged_families.tsv` is written only when a merge produced a family, `<id>_passed_through_existing_families.tsv` only for samples with families to update.
 - `redundancy/redundant_fam_ids.txt` and `redundancy/similar_fam_ids.txt` are written unless both `--family_redundancy_removal` and `--family_merging` are `none` (they may be empty); `redundancy/similarities.csv` only when similar family pairs are found; `redundancy/pooled_components.txt` when similar families are pooled for merging (it may be empty when every pool is dropped). A pool whose merge produces no family is listed there only, and its families stay.
 
 The archives and the library have the shape of the samplesheet's `existing_hmms`, `existing_seed_msas` and `existing_full_msas` columns, so a later run can update these families with new sequences (see [Updating existing families](usage.md#updating-existing-families)). To browse an archive, extract it with `tar -xzf <archive>`.
@@ -73,7 +73,7 @@ Removing redundancy:
 - [MMseqs2](#mmseqs2-for-redundancy-removal) to strictly cluster the sequences within each of the remaining families, in order to still capture the evolutionary diversity within a family, but without keeping all the almost identical sequences
 - [FAMSA](#famsa-for-redundancy-removal) aligner option. Re-align full MSA with final set of sequences
 - [mafft](#mafft-for-redundancy-removal) aligner option. Re-align full MSA with final set of sequences
-- [HH-suite3](#hh-suite3) to reformat raw full `.sto` MSAs to `.fas`, in case the user did not select to remove in-family sequence redundancy, that automatically re-aligns sequences with either FAMSA or mafft
+- [HH-suite3](#hh-suite3) to reformat the recruited `.sto` full MSAs to `.fas` when in-family sequence redundancy removal is skipped (`--skip_sequence_redundancy_removal`); otherwise FAMSA or mafft re-align the full MSAs
 
 Updating families:
 
@@ -104,12 +104,12 @@ Downstream pipelines:
 <summary>Output files</summary>
 
 - `qc/`
-  - `<samplename>/`
-    - `<samplename>_before.tsv`: Statistics for the input amino acid sequences before preprocessing
-    - `<samplename>_before_mqc.txt`: Statistics for the input amino acid sequences in MultiQC-ready format before preprocessing
-    - `<samplename>_after.tsv`: (optional) Statistics for the input amino acid sequences after preprocessing
-    - `<samplename>_after_mqc.txt`: (optional) Statistics for the input amino acid sequences in MultiQC-ready format after preprocessing
-    - `<samplename>.log`: (optional) Output file with count of duplicate sequences that were found and removed
+  - `<id>/`
+    - `<id>_before.tsv`: Statistics for the input amino acid sequences before preprocessing
+    - `<id>_before_mqc.txt`: Statistics for the input amino acid sequences in MultiQC-ready format before preprocessing
+    - `<id>_after.tsv`: (optional) Statistics for the input amino acid sequences after preprocessing
+    - `<id>_after_mqc.txt`: (optional) Statistics for the input amino acid sequences in MultiQC-ready format after preprocessing
+    - `<id>.log`: (optional) Output file with count of duplicate sequences that were found and removed
 
 </details>
 
@@ -123,8 +123,8 @@ The `seqfu` module is used for statistics generation of input amino acid sequenc
 <summary>Output files</summary>
 
 - `qc/`
-  - `<samplename>/`
-    - `<samplename>.faa`: preprocessed input sequences, the curated set the families are built from (not written with `--skip_preprocessing`)
+  - `<id>/`
+    - `<id>.faa`: preprocessed input sequences, the curated set the families are built from (not written with `--skip_preprocessing`)
 
 </details>
 
@@ -138,9 +138,9 @@ The `seqkit` module is used for initial preprocessing of the input amino acid se
 <summary>Output files</summary>
 
 - `clustering/`
-  - `<samplename>/`
-    - `<samplename>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
-    - `<samplename>_clustering_distribution_mqc.csv`: CSV file with initial clustering metadata, from each sample, to print with MultiQC (column headers: Id,Cluster Size,Number of Clusters)
+  - `<id>/`
+    - `<id>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+    - `<id>_clustering_distribution_mqc.csv`: CSV file with initial clustering metadata, from each sample, to print with MultiQC (column headers: Id,Cluster Size,Number of Clusters)
 - `intermediates/mmseqs/initial_clustering/`
   - `mmseqs_createdb/`
     - `*`: (optional) mmseqs format db of fasta sequences
@@ -150,15 +150,17 @@ The `seqkit` module is used for initial preprocessing of the input amino acid se
     - `*`: (optional) mmseqs format clustered db
 - `intermediates/fasta/`
   - `mmseqs_initial_clustering_filtered/`
-    - `<samplename>/`
+    - `<id>/`
       - `chunked_fasta/`
-        - `*.faa`: (optional) fasta files with amino acid sequences of each cluster above the membership threshold
+        - `*.faa`: (optional) fasta files with amino acid sequences of each cluster above the membership threshold (`--family_generation_algorithm standard`)
+      - `chunked_tsv/`
+        - `<id>_*.tsv`: (optional) chunks of up to `--iterative_clusters_per_chunk` clusters above the membership threshold, as representative-member tables (`--family_generation_algorithm iterative`)
 
 </details>
 
-The `clustering/<samplename>/<samplename>.tsv` contains the mmseqs clustering of sequences, which will then be filtered by size and split into chunks for further parallel processing.
-The `chunked_fasta` intermediate folder contains these fasta files of sequences for each cluster.
-These per cluster fasta files act as input to produce downstream families in the next steps of the pipeline.
+The `clustering/<id>/<id>.tsv` contains the mmseqs clustering of sequences, which will then be filtered by size and split into chunks for further parallel processing.
+The `chunked_fasta` intermediate folder contains these fasta files of sequences for each cluster (`chunked_tsv` holds the cluster chunks of the iterative algorithm instead).
+These chunks act as input to produce downstream families in the next steps of the pipeline.
 The original mmseqs db and the clustered mmseqs db are intermediates, not further utilised in this pipeline.
 
 [MMseqs2](https://github.com/soedinglab/MMseqs2) clusters amino acid fasta files via either the 'cluster' or the 'linclust' algorithms.
@@ -172,18 +174,18 @@ Both run with `--linclust-version 1` (see [usage](usage.md#parameter-specificati
 - `intermediates/seed_msa/`
   - `raw/`
     - `famsa_align/`
-      - `<samplename>/`
-        - `<samplename>_*.aln`: fasta files with aligned amino acid sequences
+      - `<id>/`
+        - `<id>_*.aln`: fasta files with aligned amino acid sequences
   - `filtered/`
-    - `<samplename>/`
-      - `<samplename>_*.*`: filtered seed alignments after family redundancy removal
+    - `<id>/`
+      - `<id>_*.*`: filtered seed alignments after family redundancy removal
 - `intermediates/remove_redundancy/`
   - `merge_families/`
     - `seed_msa/`
       - `raw/`
         - `famsa_align/`
-          - `<samplename>/`
-            - `<samplename>_*.aln`: fasta files with aligned amino acid sequences from merged families
+          - `<id>/`
+            - `<id>_*.aln`: fasta files with aligned amino acid sequences from merged families
 
 </details>
 
@@ -200,18 +202,18 @@ These MSA files only contain the original sequences of each cluster as calculate
 - `intermediates/seed_msa/`
   - `raw/`
     - `mafft_align/`
-      - `<samplename>/`
-        - `<samplename>_*.fas`: fasta files with aligned amino acid sequences
+      - `<id>/`
+        - `<id>_*.fas`: fasta files with aligned amino acid sequences
   - `filtered/`
-    - `<samplename>/`
-      - `<samplename>_*.*`: filtered seed alignments after family redundancy removal
+    - `<id>/`
+      - `<id>_*.*`: filtered seed alignments after family redundancy removal
 - `intermediates/remove_redundancy/`
   - `merge_families/`
     - `seed_msa/`
       - `raw/`
         - `mafft_align/`
-          - `<samplename>/`
-            - `<samplename>_*.*`: fasta files with aligned amino acid sequences from merged families
+          - `<id>/`
+            - `<id>_*.*`: fasta files with aligned amino acid sequences from merged families
 
 </details>
 
@@ -228,18 +230,18 @@ These MSA files only contain the original sequences of each cluster as calculate
 - `intermediates/seed_msa/`
   - `raw/`
     - `trimmed/`
-      - `<samplename>/`
-        - `<samplename>_*.aln`: gap-clipped seed MSAs (FASTA format), rows that lost residues renamed `<sequence>/<start>-<end>` to the residues they hold
+      - `<id>/`
+        - `<id>_*.aln`: gap-clipped seed MSAs (FASTA format), rows that lost residues renamed `<sequence>/<start>-<end>` to the residues they hold
   - `filtered/`
-    - `<samplename>/`
-      - `<samplename>_*.*`: filtered seed alignments after family redundancy removal
+    - `<id>/`
+      - `<id>_*.*`: filtered seed alignments after family redundancy removal
 - `intermediates/remove_redundancy/`
   - `merge_families/`
     - `seed_msa/`
       - `raw/`
         - `trimmed/`
-          - `<samplename>/`
-            - `<samplename>_*.aln`: gap-clipped seed MSAs (FASTA format) of merged families, rows that lost residues renamed `<sequence>/<start>-<end>` to the residues they hold
+          - `<id>/`
+            - `<id>_*.aln`: gap-clipped seed MSAs (FASTA format) of merged families, rows that lost residues renamed `<sequence>/<start>-<end>` to the residues they hold
 
 </details>
 
@@ -257,56 +259,52 @@ Results are stored in the `intermediates/seed_msa/raw` folder. Full MSAs are nev
 
 - `intermediates/hmmer/`
   - `hmmsearch/`
-    - `<samplename>/`
-      - `<samplename>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
-      - `<samplename>_*.txt.gz`: (optional) hmmsearch execution log
+    - `<id>/`
+      - `<id>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
+      - `<id>_*.txt.gz`: (optional) hmmsearch execution log
 - `intermediates/hmm/`
   - `filtered/`
-    - `<samplename>/`
-      - `<samplename>_*.hmm.gz`: filtered non-redundant compressed hmm model for the family
+    - `<id>/`
+      - `<id>_*.hmm.gz`: filtered non-redundant compressed hmm model for the family
   - `raw/`
     - `hmmer_hmmbuild/`
-      - `<samplename>/`
-        - `<samplename>_*.hmm.gz`: compressed hmm model for the family
-        - `<samplename>_*.hmmbuild.txt`: (optional) hmmbuild execution log
+      - `<id>/`
+        - `<id>_*.hmm.gz`: compressed hmm model for the family
+        - `<id>_*.hmmbuild.txt`: (optional) hmmbuild execution log
 - `intermediates/full_msa/`
   - `raw/`
     - `hmmer_hmmalign/`
-      - `<samplename>/`
-        - `<samplename>_*.sto.gz`: compressed family full MSA produced by hmmalign (before checking for redundancy)
-  - `filtered/`
-    - `hmmsearch/`
-      - `<samplename>/`
-        - `<samplename>_*.*`: filtered full alignments after family redundancy removal
+      - `<id>/`
+        - `<id>_*.sto.gz`: compressed family full MSA produced by hmmalign (before checking for redundancy)
 - `intermediates/fasta/`
   - `hmmsearch_filtered_recruited/`
-    - `<samplename>/`
-      - `<samplename>_*.faa.gz`: (optional) filtered fasta sequences after hmmsearch and applied thresholds
+    - `<id>/`
+      - `<id>_*.faa.gz`: (optional) filtered fasta sequences after hmmsearch and applied thresholds
   - `non_redundant_family_filtered/`
-    - `<samplename>/`
-      - `<samplename>_*.faa.gz`: (optional) filtered full alignment sequences after family redundancy removal in fasta format (`.fasta.gz` with `--family_generation_algorithm iterative`)
+    - `<id>/`
+      - `<id>_*.faa.gz`: (optional) filtered full alignment sequences after family redundancy removal in fasta format (`.fasta.gz` with `--family_generation_algorithm iterative`)
 - `intermediates/remove_redundancy/`
   - `merge_families/`
     - `hmmer/`
       - `hmmsearch/`
-        - `<samplename>/`
-          - `<samplename>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
-          - `<samplename>_*.txt.gz`: (optional) hmmsearch execution log
+        - `<id>/`
+          - `<id>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
+          - `<id>_*.txt.gz`: (optional) hmmsearch execution log
     - `hmm/`
       - `raw/`
         - `hmmer_hmmbuild/`
-          - `<samplename>/`
-            - `<samplename>_*.hmm.gz`: compressed hmm model for the merged family
-            - `<samplename>_*.hmmbuild.txt`: (optional) hmmbuild execution log
+          - `<id>/`
+            - `<id>_*.hmm.gz`: compressed hmm model for the merged family
+            - `<id>_*.hmmbuild.txt`: (optional) hmmbuild execution log
     - `full_msa/`
       - `raw/`
         - `hmmer_hmmalign/`
-          - `<samplename>/`
-            - `<samplename>_*.sto.gz`: compressed merged family full MSA produced by hmmalign (after checking for redundancy)
+          - `<id>/`
+            - `<id>_*.sto.gz`: compressed merged family full MSA produced by hmmalign (after checking for redundancy)
     - `fasta/`
       - `hmmsearch_filtered_recruited/`
-        - `<samplename>/`
-          - `<samplename>_*.faa.gz`: (optional) filtered fasta sequences of merged families after hmmsearch and applied thresholds
+        - `<id>/`
+          - `<id>_*.faa.gz`: (optional) filtered fasta sequences of merged families after hmmsearch and applied thresholds
 
 </details>
 
@@ -317,7 +315,7 @@ Unless both `--family_redundancy_removal` and `--family_merging` are set to `non
 The final HMMs of each sample are in its HMM library (see [Final families](#final-families)), which can be given as `existing_hmms`,
 optionally along with the families' seed and full MSA archives, to recruit sequences from a new input fasta file into the families, rebuilding their seed MSA, HMM and full MSA.
 
-[hmmer](https://github.com/EddyRivasLab/hmmer) is a fast and flexible alignment trimming tool that keeps phylogenetically informative sites and removes others.
+[hmmer](https://github.com/EddyRivasLab/hmmer) is a suite of tools for searching sequence databases for homologs with profile hidden Markov models.
 
 ### mgnifam
 
@@ -329,42 +327,42 @@ Only produced when `--family_generation_algorithm iterative` is set, in place of
 - `intermediates/seed_msa/`
   - `raw/`
     - `mgnifam/`
-      - `<samplename>/`
-        - `<samplename>_*.fas.gz`: compressed family seed MSA, reformatted from Stockholm to aligned fasta
+      - `<id>/`
+        - `<id>_*.fas.gz`: compressed family seed MSA, reformatted from Stockholm to aligned fasta
 - `intermediates/full_msa/`
   - `raw/`
     - `mgnifam/`
-      - `<samplename>/`
-        - `<samplename>_*.sto.gz`: compressed family full MSA, including the recruited members (before checking for redundancy)
+      - `<id>/`
+        - `<id>_*.sto.gz`: compressed family full MSA, including the recruited members (before checking for redundancy)
 - `intermediates/hmm/`
   - `raw/`
     - `mgnifam/`
-      - `<samplename>/`
-        - `<samplename>_*.hmm.gz`: compressed hmm model for the family
+      - `<id>/`
+        - `<id>_*.hmm.gz`: compressed hmm model for the family
 - `intermediates/fasta/`
   - `mgnifam_family_members/`
-    - `<samplename>/`
-      - `<samplename>_*.fasta.gz`: (optional) family member sequences, taken from the full MSA with the gaps removed
+    - `<id>/`
+      - `<id>_*.fasta.gz`: (optional) family member sequences, taken from the full MSA with the gaps removed
 - `intermediates/generate_families_iteratively/`
-  - `<samplename>/`
-    - `<samplename>_*/`: one directory per cluster chunk
-      - `<samplename>_*_families.tsv`: (optional) roster of the families generated from the cluster chunk
-      - `<samplename>_*_metadata.csv`: (optional) metadata describing the generated families
-      - `<samplename>_*_reps.fasta.gz`: (optional) compressed representative sequences of the generated families
-      - `<samplename>_*_successful.txt`: (optional) clusters that successfully converged into families
-      - `<samplename>_*_converged.txt`: (optional) clusters that converged during family generation
-      - `<samplename>_*_discarded.csv`: (optional) clusters discarded during family generation, with the reason for each
-      - `<samplename>_*.log`: (optional) diagnostic log of the family generation run
-      - `<samplename>_*_mgnifam_stats.json`: (optional) MultiQC-ready run summary: family counts, discard reasons, and histograms of seed and full MSA size, model length and representative length
+  - `<id>/`
+    - `<id>_*/`: one directory per cluster chunk
+      - `<id>_*_families.tsv`: (optional) roster of the families generated from the cluster chunk
+      - `<id>_*_metadata.csv`: (optional) metadata describing the generated families
+      - `<id>_*_reps.fasta.gz`: (optional) compressed representative sequences of the generated families
+      - `<id>_*_successful.txt`: (optional) clusters that successfully converged into families
+      - `<id>_*_converged.txt`: (optional) clusters that converged during family generation
+      - `<id>_*_discarded.csv`: (optional) clusters discarded during family generation, with the reason for each
+      - `<id>_*.log`: (optional) diagnostic log of the family generation run
+      - `<id>_*_mgnifam_stats.json`: (optional) MultiQC-ready run summary: family counts, discard reasons, and histograms of seed and full MSA size, model length and representative length
       - `rf/`
-        - `<samplename>_*.txt`: (optional) per-family reference annotation (RF) line, marking the match-state columns of the seed alignment
+        - `<id>_*.txt`: (optional) per-family reference annotation (RF) line, marking the match-state columns of the seed alignment
 - `intermediates/remove_redundancy/`
   - `merge_families/`
     - `hmm/raw/mgnifam/`, `full_msa/raw/mgnifam/`, `generate_families_iteratively/`: the same outputs for the families rebuilt after merging
 
 </details>
 
-Each file is named after the chunk of clusters it came from and the family's position within it, so `<samplename>_2_5` is the fifth family of the sample's second chunk.
+Each file is named after the chunk of clusters it came from and the family's position within it, so `<id>_2_5` is the fifth family of the sample's second chunk.
 
 The discarded records are the main way to tell why a cluster produced no family: mgnifam drops clusters whose representative falls outside the length bounds, or whose starting membership does not survive recruitment.
 
@@ -378,36 +376,20 @@ The converged records indicate which of the families optimized their model withi
 <summary>Output files</summary>
 
 - `families/`
-  - `<samplename>/`
+  - `<id>/`
     - `redundancy/`
       - `redundant_fam_ids.txt`: redundant family identifiers that are being dropped
       - `similar_fam_ids.txt`: identifiers of families in similar pairs, the candidates for merging
       - `similarities.csv`: CSV file containing pairwise family similarities above user-defined threshold
       - `pooled_components.txt`: comma separated clusters of similar family ids, each merged into one family if the merge produces one
-    - `<samplename>_merged_families.tsv`: each merged family (`merged_family`) with the comma separated families it replaces (`members`); written for samples with a merge that produced a family. With `--family_generation_algorithm iterative`, the families built from a merge are named `<merged_family>_<n>`
-- `intermediates/remove_redundancy/`
-  - `hmmer/`
-    - `concatenated/`
-      - `<samplename>.hmm.gz`: (optional) concatenated compressed hmm model for all families in a given sample (pre redundancy removal)
-    - `hmmsearch/`
-      - `<samplename>/`
-        - `<samplename>_*.domtbl.gz`: (optional) hmmsearch results of family reps against families' HMMs
-  - `family_reps/`
-    - `<samplename>/`
-      - `<samplename>_meta_mqc.csv`: (optional) CSV file with metadata (column headers: Sample Name,Family Id,Size,Representative Length,Representative Id,Region,Sequence)
-      - `<samplename>_reps.faa`: (optional) fasta file of all family representative sequences (one sequence per family)
-  - `merge_families/`
-    - `<samplename>/`
-      - `<merged_id>.fas`: (optional) merged seed alignment of each pooled component
-  - `skipped_ids/`
-    - `<samplename>.txt`: (optional) concatenated redundant and similar (single) family ids that are filtered out
+    - `<id>_merged_families.tsv`: each merged family (`merged_family`) with the comma separated families it replaces (`members`); written for samples with a merge that produced a family. With `--family_generation_algorithm iterative`, the families built from a merge are named `<merged_family>_<n>`
 
 </details>
 
 Unless both `--family_redundancy_removal` and `--family_merging` are set to `none`, the `hmmer/hmmsearch` module is used
 to identify family representative sequences that are identical or similar (respectively) to other family HMMs.
 In case of redundancy, the smaller sized families are flagged for removal.
-Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families and keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<samplename>_*` families.
+Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families and keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families.
 An updated family is never flagged: a created family redundant with it is, and two redundant updated families are both kept. With `--family_redundancy_removal created_only`, updated families bypass the redundancy check.
 With `--family_merging created_only`, updated families are left out of merging. With `--skip_update_refinement`, updated families are never merged either, as merging rebuilds a family's HMM from its seed MSA.
 A merged family recruits from the sequences its families were built from: the update pool (input sequences plus existing full MSA members) when it holds an updated family, otherwise the sequences the created families came from.
@@ -416,9 +398,9 @@ A merged family holding an updated family keeps its name, so it keeps its identi
 Unless `--family_merging none` is set, and if `family_similarity_min_model_coverage` is correctly set
 lower than `family_redundancy_min_model_coverage` (or `--family_redundancy_removal none` is set), then similar family seed alignments can be merged
 and go through the `generate_families` subworkflow once more.
-The `remove_redundancy` folders hold intermediate results, published under `intermediates/` with `--save_intermediates`.
+The hmmsearch results of this step and the pooled seed MSAs of merges are not published; the rebuilt merged families' intermediates are, under `intermediates/remove_redundancy/merge_families/` with `--save_intermediates`.
 
-[hmmer](https://github.com/EddyRivasLab/hmmer) is a fast and flexible alignment trimming tool that keeps phylogenetically informative sites and removes others.
+[hmmer](https://github.com/EddyRivasLab/hmmer) is a suite of tools for searching sequence databases for homologs with profile hidden Markov models.
 
 ### MMseqs2 for redundancy removal
 
@@ -428,21 +410,12 @@ The `remove_redundancy` folders hold intermediate results, published under `inte
 - `intermediates/mmseqs/`
   - `redundancy_clustering/`
     - `mmseqs_createtsv/`
-      - `<samplename>/`
-        - `<samplename>_*.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
-    - `mmseqs_createdb/`
-      - `<samplename>/`
-        - `*`: (optional) mmseqs format db of fasta sequences
-    - `mmseqs_linclust/`
-      - `<samplename>/`
-        - `*`: (optional) mmseqs format clustered db
-    - `mmseqs_cluster/`
-      - `<samplename>/`
-        - `*`: (optional) mmseqs format clustered db
+      - `<id>/`
+        - `<id>_*.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
 - `intermediates/fasta/`
   - `non_redundant_sequences_filtered/`
-    - `<samplename>/`
-      - `<samplename>_reps.faa`: (optional) fasta file of all family representative sequences (one sequence per family)
+    - `<id>/`
+      - `<id>_*.faa`: (optional) one fasta file per family, with the non redundant sequences (the cluster representatives) the full MSA is re-aligned from
 
 </details>
 
@@ -462,8 +435,8 @@ Both run with `--linclust-version 1` (see [usage](usage.md#parameter-specificati
 - `intermediates/full_msa/`
   - `filtered/`
     - `famsa_align/`
-      - `<samplename>/`
-        - `<samplename>_*.aln`: family full MSA (after checking for sequence redundancy)
+      - `<id>/`
+        - `<id>_*.aln`: family full MSA (after checking for sequence redundancy)
 
 </details>
 
@@ -480,8 +453,8 @@ If the `--alignment_tool` is `famsa`, then this `famsa_align` intermediate folde
 - `intermediates/full_msa/`
   - `filtered/`
     - `mafft_align/`
-      - `<samplename>/`
-        - `<samplename>_*.fas`: family full MSA (after checking for sequence redundancy)
+      - `<id>/`
+        - `<id>_*.fas`: family full MSA (after checking for sequence redundancy)
 
 </details>
 
@@ -498,12 +471,12 @@ If the `--alignment_tool` is `mafft`, then this `mafft_align` intermediate folde
 - `intermediates/full_msa/`
   - `filtered/`
     - `hhsuite_reformat/`
-      - `<samplename>/`
-        - `<samplename>_*.fas.gz`: reformatted filtered full MSA files
+      - `<id>/`
+        - `<id>_*.fas.gz`: reformatted filtered full MSA files
   - `raw/`
     - `hhsuite_reformat/`
-      - `<samplename>/`
-        - `<samplename>_*.fas.gz`: reformatted raw full MSA files
+      - `<id>/`
+        - `<id>_*.fas.gz`: reformatted raw full MSA files
 
 </details>
 
@@ -513,15 +486,7 @@ If `--skip_sequence_redundancy_removal` is set to `true`, then either the raw (i
 
 ### untar
 
-<details markdown="1">
-<summary>Output files</summary>
-
-- `intermediates/untar/`
-  - `msa/`
-    - `<samplename>/`
-      - `<family_id>.*`: (optional) decompressed input seed or full MSA tarball
-
-</details>
+The `existing_seed_msas` and `existing_full_msas` archives are decompressed into intermediate files, which are not published.
 
 ### Pool existing members
 
@@ -534,27 +499,15 @@ Pooled members that no family hits again are dropped; only input sequences witho
 <details markdown="1">
 <summary>Output files</summary>
 
-- `intermediates/update_families/`
-  - `hmmer/`
-    - `concatenated/`
-      - `<samplename>.hmm.gz`: (optional) concatenated compressed HMM models for all families in a given sample, to be used as input for hmmsearch, to determine which families will be updated with new sequences
-    - `hmmsearch/`
-      - `<samplename>/`
-        - `<samplename>.domtbl.gz`: (optional) hmmsearch results of the pooled sequences against existing families' HMMs
-  - `split_family_hits/`
-    - `hits/`
-      - `<family_id>.faa`: (optional) hit sequences for each existing family, cut to the hit envelope
-  - `unassigned/`
-    - `<samplename>_unassigned.faa.gz`: (optional) input sequences in no updated family, which will be passed to normal execution mode to create new families
 - `families/`
-  - `<samplename>/`
-    - `<samplename>_passed_through_existing_families.tsv`: existing families passed through as given, with the reason (`no hits`, or `no recruits` when the rebuilt HMM recruited nothing); header only if every family was updated
+  - `<id>/`
+    - `<id>_passed_through_existing_families.tsv`: existing families passed through as given, with the reason (`no hits`, or `no recruits` when the rebuilt HMM recruited nothing); header only if every family was updated
 
 </details>
 
 The `update_families` execution mode is run for samples with `existing_hmms` in the input samplesheet.
-The `hmmer/hmmsearch` module is used to match the pooled sequences against the existing family models.
-Families with hits are rebuilt (see [Rebuilding updated families](#rebuilding-updated-families)); families without hits, or whose rebuilt HMM recruits nothing, pass through as given (existing HMM into the sample's HMM library, existing seed and full MSA) and are listed in `families/<samplename>/<samplename>_passed_through_existing_families.tsv`. An input sequence is unassigned unless an updated family holds a member cut from it, so sequences only the rebuilt HMMs recruit stay in their family instead of also creating new ones.
+The `hmmer/hmmsearch` module is used to match the pooled sequences against the existing family models (its results, the per-family hits and the unassigned input sequences are intermediates and not published).
+Families with hits are rebuilt (see [Rebuilding updated families](#rebuilding-updated-families)); families without hits, or whose rebuilt HMM recruits nothing, pass through as given (existing HMM into the sample's HMM library, existing seed and full MSA) and are listed in `families/<id>/<id>_passed_through_existing_families.tsv`. An input sequence is unassigned unless an updated family holds a member cut from it, so sequences only the rebuilt HMMs recruit stay in their family instead of also creating new ones.
 
 [hmmer](https://github.com/EddyRivasLab/hmmer) is a suite of tools for searching sequence databases for homologs with profile hidden Markov models.
 
@@ -566,20 +519,8 @@ Families with hits are rebuilt (see [Rebuilding updated families](#rebuilding-up
 - `intermediates/mmseqs/`
   - `update_families/`
     - `mmseqs_createtsv/`
-      - `<samplename>/`
-        - `<family_id>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
-    - `mmseqs_createdb/`
-      - `<samplename>/`
-        - `<family_id>/`
-          - `*`: (optional) mmseqs format db of fasta sequences
-    - `mmseqs_linclust/`
-      - `<samplename>/`
-        - `<family_id>/`
-          - `*`: (optional) mmseqs format clustered db
-    - `mmseqs_cluster/`
-      - `<samplename>/`
-        - `<family_id>/`
-          - `*`: (optional) mmseqs format clustered db
+      - `<id>/`
+        - `<family_id>.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
 
 </details>
 
@@ -597,28 +538,28 @@ Both run with `--linclust-version 1` (see [usage](usage.md#parameter-specificati
   - `seed_msa/`
     - `raw/`
       - `famsa_align/` or `mafft_align/`
-        - `<samplename>/`
+        - `<id>/`
           - `<family_id>.{aln,fas}`: new family seed MSA
       - `trimmed/`
-        - `<samplename>/`
+        - `<id>/`
           - `<family_id>.aln`: gap-clipped new seed MSA (FASTA format), rows that lost residues renamed `<sequence>/<start>-<end>` to the residues they hold. Not written when `--skip_seed_msa_trimming` is set
   - `hmm/`
     - `raw/`
       - `hmmer_hmmbuild/`
-        - `<samplename>/`
+        - `<id>/`
           - `<family_id>.hmm.gz`: compressed new family HMM
   - `hmmer/`
     - `hmmsearch/`
-      - `<samplename>/`
+      - `<id>/`
         - `<family_id>.domtbl.gz`: (optional) recruiting hmmsearch results of the new HMM against the pool
   - `fasta/`
     - `hmmsearch_filtered_recruited/`
-      - `<samplename>/`
+      - `<id>/`
         - `<family_id>.faa.gz`: (optional) recruited sequences of the new full MSA
   - `full_msa/`
     - `raw/`
       - `hmmer_hmmalign/`
-        - `<samplename>/`
+        - `<id>/`
           - `<family_id>.sto.gz`: compressed new family full MSA produced by hmmalign
 
 </details>
@@ -636,13 +577,13 @@ Hits on sequences already named `<sequence>/<start>-<end>` (e.g. pooled existing
 <summary>Output files</summary>
 
 - `phylogeny/`
-  - `<samplename>/`
+  - `<id>/`
     - `<family_name>.treefile`: the maximum parsimonious likelihood estimation phylogenetic tree of full MSA family sequences in Newick format.
     - `<family_name>.log`: a log file containing detailed information about the tree reconstruction process.
 
 </details>
 
-[CMAPLE](https://github.com/iqtree/cmaple) MAximum Parsimonious Likelihood Estimation in C/C++.
+[CMAPLE](https://github.com/iqtree/cmaple) (MAximum Parsimonious Likelihood Estimation) infers phylogenetic trees from multiple sequence alignments, in C/C++.
 
 With `--run_phylogenetic_inference`, the full MSA treefiles will be calculated for the final protein families.
 The generated treefiles can be visualized externally with any Newick phylogenetic tree viewer.
@@ -653,16 +594,16 @@ The generated treefiles can be visualized externally with any Newick phylogeneti
 <summary>Output files</summary>
 
 - `families/`
-  - `samplesheet.csv`: `id,fasta` of each sample's `<samplename>_reps.faa` (see [Downstream samplesheet](#downstream-samplesheet))
-  - `<samplename>/`
-    - `<samplename>.lib.gz`: compressed HMM library of every final family of the sample (created after redundancy removal, updated, and passed through)
-    - `<samplename>_seed_msas.tar.gz`: their seed MSAs (families without one, e.g. updated with `--skip_update_refinement` and no provided seed, are absent)
-    - `<samplename>_full_msas.tar.gz`: their full MSAs (aligned FASTA)
-    - `<samplename>_faa.tar.gz`: their member sequences (FASTA)
-    - `<samplename>_members.tsv`: 2-column TSV file with family ids and all sequence member ids
-    - `<samplename>_reps.faa`: fasta file of all family representative sequences (one sequence per family)
-    - `<samplename>_meta_mqc.csv`: CSV file with metadata to print with MultiQC (column headers: Sample Name,Family Id,Size,Representative Length,Representative Id,Region,Sequence)
-    - `<samplename>_merged_families.tsv`, `<samplename>_passed_through_existing_families.tsv`, `redundancy/`: see [hmmer for redundancy removal](#hmmer-for-redundancy-removal) and [hmmer for updating families](#hmmer-for-updating-families)
+  - `samplesheet.csv`: `id,fasta` of each sample's `<id>_reps.faa` (see [Downstream samplesheet](#downstream-samplesheet))
+  - `<id>/`
+    - `<id>.lib.gz`: compressed HMM library of every final family of the sample (created after redundancy removal, updated, and passed through)
+    - `<id>_seed_msas.tar.gz`: their seed MSAs (families without one, e.g. updated with `--skip_update_refinement` and no provided seed, are absent)
+    - `<id>_full_msas.tar.gz`: their full MSAs (aligned FASTA)
+    - `<id>_faa.tar.gz`: their member sequences (FASTA)
+    - `<id>_members.tsv`: 2-column TSV file with family ids and all sequence member ids
+    - `<id>_reps.faa`: fasta file of all family representative sequences (one sequence per family)
+    - `<id>_meta_mqc.csv`: CSV file with metadata to print with MultiQC (column headers: Sample Name,Family Id,Size,Representative Length,Representative Id,Region,Sequence)
+    - `<id>_merged_families.tsv`, `<id>_passed_through_existing_families.tsv`, `redundancy/`: see [hmmer for redundancy removal](#hmmer-for-redundancy-removal) and [hmmer for updating families](#hmmer-for-updating-families)
 
 </details>
 
@@ -704,10 +645,10 @@ The pipeline's own sections follow the families through the run:
 <summary>Output files</summary>
 
 - `pipeline_info/`
-  - Reports generated by Nextflow: `execution_report.html`, `execution_timeline.html`, `execution_trace.txt` and `pipeline_dag.dot`/`pipeline_dag.svg`.
-  - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `software_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameter's are used when running the pipeline.
-  - Reformatted samplesheet files used as input to the pipeline: `samplesheet.valid.csv`.
-  - Parameters used by the pipeline run: `params.json`.
+  - Reports generated by Nextflow: `execution_report_<timestamp>.html`, `execution_timeline_<timestamp>.html`, `execution_trace_<timestamp>.txt` and `pipeline_dag_<timestamp>.html` (the suffix is set by `--trace_report_suffix`, by default the run's start time).
+  - Software versions of the run: `nf_core_proteinfamilies_software_mqc_versions.yml`.
+  - Reports generated by the pipeline: `pipeline_report.html` and `pipeline_report.txt`, only present if the `--email` / `--email_on_fail` parameters are used when running the pipeline.
+  - Parameters used by the pipeline run: `params_<timestamp>.json`.
 
 </details>
 
@@ -719,7 +660,7 @@ The pipeline's own sections follow the families through the run:
 <summary>Output files</summary>
 
 - `families/`
-  - `samplesheet.csv`: samplesheet with two columns, `id` (the sample name) and `fasta` (the path to the sample's `<samplename>_reps.faa`), to be used as the input of `nf-core/proteinfold` or `nf-core/proteinannotator`
+  - `samplesheet.csv`: samplesheet with two columns, `id` (the sample name) and `fasta` (the path to the sample's `<id>_reps.faa`), to be used as the input of `nf-core/proteinfold` or `nf-core/proteinannotator`
 
 </details>
 

@@ -34,7 +34,7 @@ Optionally, existing family HMMs (and their seed and/or full MSAs) can be given 
 
 ### Check quality and pre-process
 
-Generate input amino acid sequence statistics with ([`SeqFu`](https://github.com/telatin/seqfu2/)) and pre-process them (i.e., gap removal, convert to upper case, validate, filter by length, replace special characters such as `/`, and remove duplicate sequences) with ([`SeqKit`](https://github.com/shenwei356/seqkit/))
+Generate input amino acid sequence statistics with [`SeqFu`](https://github.com/telatin/seqfu2/) and pre-process them with [`SeqKit`](https://github.com/shenwei356/seqkit/): remove gaps, convert to upper case, validate, filter by length, replace special characters such as `/`, and remove duplicate sequences.
 
 ### Create families
 
@@ -42,26 +42,27 @@ Generate input amino acid sequence statistics with ([`SeqFu`](https://github.com
 2. Perform multiple sequence alignment (MSA) ([`FAMSA`](https://github.com/refresh-bio/FAMSA/) or [`mafft`](https://github.com/GSLBiotech/mafft/))
 3. Optionally, clip gap parts of the seed MSA ([`ClipKIT`](https://github.com/JLSteenwyk/ClipKIT/)), recalculating the sequence coordinates
 4. Generate family HMMs and fish additional sequences into the family ([`hmmer`](https://github.com/EddyRivasLab/hmmer/))
-5. Optionally, remove redundant and/or merge similar families by comparing family representative sequences against family models with ([`hmmer`](https://github.com/EddyRivasLab/hmmer/))
-6. Optionally, from the remaining families, remove in-family redundant sequences by strictly clustering with ([`MMseqs2`](https://github.com/soedinglab/MMseqs2/)) and discarding non-cluster representatives
-7. If in-family redundancy was not removed, reformat the `.sto` full MSAs to `.fas`, for downstream analyses compatibility, with ([`HH-suite3`](https://github.com/soedinglab/hh-suite))
-8. Optionally, infer sequence phylogeny, by calculating the maximum parsimonious likelihood estimation trees for the final full MSAs with ([`CMAPLE`](https://github.com/iqtree/cmaple))
+5. Optionally, remove redundant and/or merge similar families by comparing family representative sequences against family models with [`hmmer`](https://github.com/EddyRivasLab/hmmer/)
+6. Optionally (on by default), from the remaining families, remove in-family redundant sequences by strictly clustering with [`MMseqs2`](https://github.com/soedinglab/MMseqs2/), and re-align the cluster representatives into the final full MSAs with [`FAMSA`](https://github.com/refresh-bio/FAMSA/) or [`mafft`](https://github.com/GSLBiotech/mafft/)
+7. If in-family redundancy removal is skipped, reformat the `.sto` full MSAs to `.fas`, for downstream analyses compatibility, with [`HH-suite3`](https://github.com/soedinglab/hh-suite)
+8. Optionally, infer sequence phylogeny, by calculating the maximum parsimonious likelihood estimation trees for the final full MSAs with [`CMAPLE`](https://github.com/iqtree/cmaple)
 9. Present family generation statistics (the same sections for both algorithms and for updates), redundancy removal counts, and the final families with their representatives ([`MultiQC`](http://multiqc.info/))
 
-The new `iterative` family generation algorithm (i.e., `mgnifam`), can now be used in place of steps 2-4.
+The `iterative` family generation algorithm (`mgnifam`) can be used in place of steps 2-4 (alignment, trimming, model building and recruitment).
 In a nutshell, `mgnifam` iterates through these steps to refine the protein family alignments and models,
-for up to three rounds, or until the family model has converged. For more information, see [usage.md](docs/usage.md#iterative)
+for up to three rounds, or until the family model has converged. For more information, see [usage.md](docs/usage.md#iterative).
 
 ### Update families
 
-1. Pool the input sequences with the members of existing full MSAs, if given, and find which families to update by comparing them against existing family models with ([`hmmer`](https://github.com/EddyRivasLab/hmmer/))
-2. Optionally, remove in-family redundant hits by strictly clustering with ([`MMseqs2`](https://github.com/soedinglab/MMseqs2/)) and keeping cluster representatives
-3. Rebuild each hit family like a new one, following steps 2-4 of [`Create families`](#create-families) with the `standard` algorithm (always used for updates): new seed MSA and HMM, and new full MSA recruited from the same pool, reformatted to `.fas` ([`HH-suite3`](https://github.com/soedinglab/hh-suite))
-4. Input fasta sequences that no updated family holds (including those recruited by a rebuilt HMM) continue in the [`Create families`](#create-families) paragraph above; members of existing full MSAs never do
+1. Pool the input sequences with the members of existing full MSAs, if given, and find which families to update by comparing them against existing family models with [`hmmer`](https://github.com/EddyRivasLab/hmmer/)
+2. Optionally, remove in-family redundant hits by strictly clustering with [`MMseqs2`](https://github.com/soedinglab/MMseqs2/) and keeping cluster representatives
+3. Rebuild each hit family like a new one, following steps 2-4 of [`Create families`](#create-families) with the `standard` algorithm (always used for updates): new seed MSA and HMM, and new full MSA recruited from the same pool. With `--skip_update_refinement`, the existing HMMs are kept and only align their hits into the new full MSAs
+4. Continue with the created families through steps 5-8 of [`Create families`](#create-families); existing families without hits, or whose rebuilt HMM recruits nothing, pass through unchanged
+5. Input fasta sequences that no updated family holds (including those recruited by a rebuilt HMM) continue in the [`Create families`](#create-families) paragraph above; members of existing full MSAs never do
 
 ### Prepare downstream samplesheet
 
-Write a samplesheet of the family representatives (`families/samplesheet.csv`), the input for the downstream `nf-core/proteinfold` and `nf-core/proteinannotator` pipelines.
+Write a samplesheet of the family representatives (`families/samplesheet.csv`), the input for the downstream [nf-core/proteinfold](https://nf-co.re/proteinfold) and [nf-core/proteinannotator](https://nf-co.re/proteinannotator) pipelines.
 
 ## Usage
 
