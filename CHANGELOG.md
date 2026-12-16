@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- [#225](https://github.com/nf-core/proteinfamilies/pull/225) - Release review: docs fixed and restructured, v2 to v3 migration tables moved here from `docs/usage.md`, parameter guidance moved into the schema help, `iterative` marked experimental, local module `meta.yml` links no longer point to a branch, and `awsfulltest` pins nf-schema 2.7.3. (by @vagkaratzas)
 - [#220](https://github.com/nf-core/proteinfamilies/pull/220)
   - Updated nf-core modules and subworkflows (tool versions in the table below). (by @vagkaratzas)
   - MMseqs2 20 clusters with `--linclust-version 1`: its new default, Linclust2, gives different families and has not been benchmarked here. Clusters are close to those of MMseqs2 18 but not identical, so clusters near the size threshold can come or go (on the `test_update` profile, two update samples create one family instead of two). (by @vagkaratzas)
@@ -69,6 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#225](https://github.com/nf-core/proteinfamilies/pull/225)
+  - With `--run_phylogenetic_inference`, existing families passed through an update with a full MSA get a tree too; Stockholm full MSAs are reformatted to aligned FASTA for CMAPLE first. `test_update` now runs CMAPLE. (by @vagkaratzas)
+  - Redundancy removal keeps two families apart when they share a representative sequence: a larger family's hits on it counted for one of them only, so only that one was flagged redundant. (by @vagkaratzas)
 - [#218](https://github.com/nf-core/proteinfamilies/pull/218)
   - With `--family_generation_algorithm iterative`, merges no longer fail with exit 3 (`duplicate names in alignment sequences`) or come out empty: the merged cluster lists each member once, by protein, without the `/<start>-<end>` of its seed records ([#213](https://github.com/nf-core/proteinfamilies/issues/213), [#215](https://github.com/nf-core/proteinfamilies/issues/215)). (by @vagkaratzas)
   - A merge that produces no family (its model recruits nothing, or mgnifam discards it) keeps its source families instead of dropping them; `<id>_merged_families.tsv` and the MultiQC `Merged away` count list only the merges that produced a family ([#214](https://github.com/nf-core/proteinfamilies/issues/214)). (by @vagkaratzas)
