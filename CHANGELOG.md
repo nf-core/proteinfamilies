@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### :warning: Major enhancements
 
+- The `iterative` algorithm (`--family_generation_algorithm iterative`) is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2); `standard` stays the default.
 - Updates rebuild each family with hits (new seed MSA, HMM and full MSA) from the new sequences plus the old members, and updated families go through redundancy removal and merging with the new ones.
 - Every run writes each sample's final families to `families/<id>/`: an HMM library and seed MSA, full MSA and FASTA archives, ready to update in a later run.
 - The MultiQC report shows family generation (both algorithms and updates) and redundancy removal for each sample.

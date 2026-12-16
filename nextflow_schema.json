@@ -301,7 +301,7 @@
                     "type": "string",
                     "default": "standard",
                     "description": "Choose the algorithm that turns clusters into family models. Either 'standard', aligning each cluster and building one HMM per task, or 'iterative', letting mgnifam loop HMM building, recruitment and realignment per cluster.",
-                    "help_text": "The 'standard' algorithm chains FAMSA/MAFFT, ClipKIT, hmmbuild, hmmsearch and hmmalign, and recruits members in a single pass. The 'iterative' algorithm runs mgnifam, which uses pyfamsa, pytrimal and pyhmmer internally and repeats recruitment and realignment up to 3 iterations, or until each family converges or is discarded. Not all alignment and recruitment parameters of the standard algorithm apply to the iterative one; see the usage documentation for the full mapping.",
+                    "help_text": "The 'standard' algorithm chains FAMSA/MAFFT, ClipKIT, hmmbuild, hmmsearch and hmmalign, and recruits members in a single pass. The 'iterative' algorithm runs mgnifam, which uses pyfamsa, pytrimal and pyhmmer internally and repeats recruitment and realignment up to 3 iterations, or until each family converges or is discarded. Not all alignment and recruitment parameters of the standard algorithm apply to the iterative one; see the usage documentation for the full mapping. `iterative` is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2).",
                     "fa_icon": "fas fa-code-branch",
                     "enum": ["standard", "iterative"]
                 },
