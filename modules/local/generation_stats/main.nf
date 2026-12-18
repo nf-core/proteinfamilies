@@ -9,7 +9,7 @@ process GENERATION_STATS {
 
     input:
     tuple val(meta), val(families_in), val(discards), path(fasta, stageAs: "fasta/*"), path(hmm, stageAs: "hmm/*"), path(existing_hmm, stageAs: "existing_hmm/*")
-    val(remainder_reason)
+    val(default_discard_reason)
 
     output:
     tuple val(meta), path("${prefix}_*_mqc.json"), emit: multiqc
@@ -29,7 +29,7 @@ process GENERATION_STATS {
         --hmm_folder hmm \\
         ${existing_hmm ? '--existing_hmm_folder existing_hmm' : ''} \\
         ${discard_args} \\
-        ${remainder_reason ? "--remainder_reason '${remainder_reason}'" : ''} \\
+        ${default_discard_reason ? "--default_discard_reason '${default_discard_reason}'" : ''} \\
         --prefix ${prefix}
     """
 
