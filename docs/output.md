@@ -58,8 +58,8 @@ Initial clustering:
 
 Multiple sequence alignment:
 
-- [FAMSA](#famsa) aligner option. Best speed and sensitivity option to build seed multiple sequence alignment for the families
-- [mafft](#mafft) aligner option. Fast but not as sensitive as FAMSA to build seed multiple sequence alignment for the families
+- [FAMSA](#famsa-aligner) aligner option. Best speed and sensitivity option to build seed multiple sequence alignment for the families
+- [mafft](#mafft-aligner) aligner option. Fast but not as sensitive as FAMSA to build seed multiple sequence alignment for the families
 - [ClipKIT](#clipkit) to optionally clip gapped portions of the seed multiple sequence alignment (MSA), recalculating each row's `/start-end` coordinates
 
 Generating family models:

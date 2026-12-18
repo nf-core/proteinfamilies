@@ -10,7 +10,7 @@
 It takes a protein fasta file as input, clusters the sequences and then generates protein family Hidden Markov Models (HMMs) along with their multiple sequence alignments (MSAs).
 Optionally, existing family HMMs (and their seed and/or full MSAs) can be given in order to update those families with new sequences in case of matching hits.
 
-Upgrading from pipeline version 2.x? The renamed samplesheet columns, parameters and output paths are listed in the v3.0.0 section of the [CHANGELOG](../CHANGELOG.md).
+Upgrading from pipeline version 2.x? The renamed samplesheet columns, parameters and output paths are listed in the v3.0.0 section of the [CHANGELOG](https://github.com/nf-core/proteinfamilies/blob/main/CHANGELOG.md).
 
 ## Samplesheet input
 
