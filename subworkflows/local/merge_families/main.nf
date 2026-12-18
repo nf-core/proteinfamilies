@@ -69,15 +69,19 @@ workflow MERGE_FAMILIES {
     ch_input_for_merge_seeds = ch_pooled_components
         .map { meta, components -> [ [id: meta.id], meta, components ] }
         .combine(seed_msa.map { id, seeds -> [ id, seeds.collectEntries { seed -> [ fileStem(seed), seed ] } ] }, by: 0)
-        .multiMap { id, meta, components, seedsByFamily ->
+        .map { _id, meta, components, seedsByFamily -> [ meta.subMap('id', 'pool'), meta, components, seedsByFamily ] }
+        .combine(sequences, by: 0)
+        .multiMap { key, meta, components, seedsByFamily, fasta ->
             components: [ meta, components ]
-            seed_msa  : [ id, seedsByFamily.subMap(components.split(',')).values() as List ]
+            seed_msa  : [ [id: key.id], seedsByFamily.subMap(components.split(',')).values() as List ]
+            sequences : family_generation_algorithm == 'iterative' ? fasta : []
         }
 
-    MERGE_SEEDS( ch_input_for_merge_seeds.components, ch_input_for_merge_seeds.seed_msa )
+    MERGE_SEEDS( ch_input_for_merge_seeds.components, ch_input_for_merge_seeds.seed_msa, ch_input_for_merge_seeds.sequences )
 
     // The iterative algorithm rebuilds a family from a cluster rather than from a seed
-    // alignment, so it takes the merged membership MERGE_SEEDS writes alongside the seed.
+    // alignment, so it takes the merged membership MERGE_SEEDS writes alongside the seed,
+    // under the names the members' sequences have in the recruited pool.
     if (family_generation_algorithm == 'iterative') {
         GENERATE_FAMILIES_ITERATIVELY( sequences, MERGE_SEEDS.out.clusters )
         ch_families = GENERATE_FAMILIES_ITERATIVELY.out

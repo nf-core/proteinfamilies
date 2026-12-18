@@ -10,7 +10,7 @@
 It takes a protein fasta file as input, clusters the sequences and then generates protein family Hidden Markov Models (HMMs) along with their multiple sequence alignments (MSAs).
 Optionally, existing family HMMs (and their seed and/or full MSAs) can be given in order to update those families with new sequences in case of matching hits.
 
-Coming from v2? The renamed samplesheet columns, parameters and output paths are listed in the v3.0.0 section of the [CHANGELOG](../CHANGELOG.md).
+Upgrading from pipeline version 2.x? The renamed samplesheet columns, parameters and output paths are listed in the v3.0.0 section of the [CHANGELOG](../CHANGELOG.md).
 
 ## Samplesheet input
 
@@ -35,7 +35,7 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 | `existing_seed_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with seed MSAs (aligned FASTA, as this pipeline writes them; optionally gzipped), each named after its family's HMM `NAME` (as file name stem).                                                                                                                  |
 | `existing_full_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with full MSAs (aligned FASTA, as this pipeline writes them, or Stockholm; optionally gzipped), each named after its family's HMM `NAME`. Their members are pooled with the input sequences and searched again, so families keep the old members that still hit. |
 
-Input sequences named `<sequence>/<start>-<end>` (Pfam convention) are treated as slices of `<sequence>`: family members cut from them are named in the parent sequence's coordinates (a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`). Any other name is taken as a full protein.
+Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences.
 
 ### Updating existing families
 

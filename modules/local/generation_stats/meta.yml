@@ -39,7 +39,7 @@ input:
         type: file
         description: Update only, else empty; the existing HMMs, named like the updated families, for the model length change
         pattern: "*.{hmm,hmm.gz}"
-  - remainder_reason:
+  - default_discard_reason:
       type: string
       description: Reason for every input family neither successful nor in `discards` (e.g. 'no recruits'); empty for 'Unaccounted'
 output:

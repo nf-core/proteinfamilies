@@ -65,7 +65,7 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "-r",
-        "--remainder_reason",
+        "--default_discard_reason",
         help="Reason for every input family that was neither successful nor given with --discard.",
     )
     parser.add_argument("-o", "--prefix", required=True, help="Output file prefix.")
@@ -151,7 +151,7 @@ def main(args: Sequence[str] | None = None) -> None:
     # Keep the bar summing to the input count, so a discard without a reason stays visible
     remainder = args.families_in - sum(outcomes.values())
     if remainder > 0:
-        outcomes[capitalise(args.remainder_reason or "unaccounted")] += remainder
+        outcomes[capitalise(args.default_discard_reason or "unaccounted")] += remainder
 
     general = {"families_input": args.families_in}
     # No input families: leave the percentage out rather than divide by zero
