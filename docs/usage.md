@@ -35,10 +35,7 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 | `existing_seed_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with seed MSAs (aligned FASTA, as this pipeline writes them; optionally gzipped), each named after its family's HMM `NAME` (as file name stem).                                                                                                                  |
 | `existing_full_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with full MSAs (aligned FASTA, as this pipeline writes them, or Stockholm; optionally gzipped), each named after its family's HMM `NAME`. Their members are pooled with the input sequences and searched again, so families keep the old members that still hit. |
 
-Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). Input sequences that already have such a name are handled in one of two ways:
-
-- By default, preprocessing replaces every `/` in sequence names with `_`. `seqA/10-200` becomes `seqA_10-200` and is taken as a full protein, so a hit on its residues 3-180 is named `seqA_10-200/3-180`.
-- With `--skip_preprocessing`, names are kept. `seqA/10-200` is taken as a slice of `seqA`, so the same hit is named in the coordinates of `seqA`: `seqA/12-189`.
+Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences.
 
 ### Updating existing families
 
@@ -58,7 +55,6 @@ Family members cut from an input sequence are named `<sequence>/<start>-<end>` (
 1. **Search.** The input sequences are pooled with the members of any `existing_full_msas` (gaps removed), and the pool is searched against the existing HMMs.
    - A member `seq/<start>-<end>` is skipped if its region lies inside an input sequence of the same protein `seq` (a name without a range is the whole protein), or inside another member.
    - Partially overlapping members are kept.
-   - Names are compared after preprocessing. An input sequence with a `/` in its name (e.g. `seqA/10-200`) therefore no longer matches members of `seqA` in the full MSAs, and a family can hold the same residues twice. Use `--skip_preprocessing` for such inputs; it also skips gap removal, length filtering, validation and duplicate removal.
    - Seed MSAs are never searched, so sequences only found in a seed MSA must also be in the `fasta` or in a full MSA to stay in their family.
 2. **Rebuild.** Each family with hits is rebuilt like a newly created family:
    - its hits are optionally made non-redundant, aligned and trimmed into a new seed MSA;

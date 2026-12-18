@@ -34,7 +34,7 @@ Optionally, existing family HMMs (and their seed and/or full MSAs) can be given 
 
 ### Check quality and pre-process
 
-Generate input amino acid sequence statistics with [`SeqFu`](https://github.com/telatin/seqfu2/) and pre-process them with [`SeqKit`](https://github.com/shenwei356/seqkit/): remove gaps, convert to upper case, validate, filter by length, replace special characters such as `/`, and remove duplicate sequences.
+Generate input amino acid sequence statistics with [`SeqFu`](https://github.com/telatin/seqfu2/) and pre-process them with [`SeqKit`](https://github.com/shenwei356/seqkit/): remove gaps, convert to upper case, validate, filter by length, and remove duplicate sequences.
 
 ### Create families
 
