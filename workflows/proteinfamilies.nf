@@ -181,10 +181,10 @@ workflow PROTEINFAMILIES {
     REMOVE_REDUNDANCY (
         ch_samplesheet_for_create,
         UPDATE_FAMILIES.out.pool,
-        familyFiles( CHUNK_AND_GENERATE_FAMILIES.out.seed_msa ).mix( UPDATE_FAMILIES.out.seed_msa ),
-        familyFiles( CHUNK_AND_GENERATE_FAMILIES.out.full_msa ).mix( UPDATE_FAMILIES.out.full_msa ),
-        familyFiles( CHUNK_AND_GENERATE_FAMILIES.out.fasta ).mix( UPDATE_FAMILIES.out.fasta ),
-        familyFiles( CHUNK_AND_GENERATE_FAMILIES.out.hmm ).mix( UPDATE_FAMILIES.out.hmm ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.seed_msa ).mix( UPDATE_FAMILIES.out.seed_msa ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.full_msa ).mix( UPDATE_FAMILIES.out.full_msa ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.fasta ).mix( UPDATE_FAMILIES.out.fasta ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.hmm ).mix( UPDATE_FAMILIES.out.hmm ),
         params.family_redundancy_removal,
         params.family_merging,
         params.family_redundancy_min_model_coverage,
@@ -379,7 +379,7 @@ def seqfuStageSections(ch_seqfu_mqc) {
 }
 
 // [id, family] meta from a family file's stem, as updated families have
-def familyFiles(ch_files) {
+def addFamilyMeta(ch_files) {
     ch_files.map { meta, file -> [ [id: meta.id, family: fileStem(file)], file ] }
 }
 
