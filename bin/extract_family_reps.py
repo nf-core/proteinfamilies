@@ -12,6 +12,7 @@ import os
 import gzip
 import argparse
 import csv
+import re
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from typing import Sequence
@@ -50,7 +51,25 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         type=str,
         help="Output FASTA file with representative sequences.",
     )
+    parser.add_argument(
+        "--name_by_family",
+        action="store_true",
+        help="Name each representative in the output FASTA after its family, so families sharing a representative stay apart.",
+    )
     return parser.parse_args(args)
+
+
+# A representative cut from a longer sequence is named '<name>/<start>-<end>' (1-based, inclusive)
+SLICE_PATTERN = re.compile(r"/(\d+)-(\d+)$")
+
+
+def representative_region(header: str, length: int) -> str:
+    """
+    Region of the representative within its source sequence: the slice coordinates in its name,
+    or the whole sequence ('1-<length>') when it is not a slice.
+    """
+    match = SLICE_PATTERN.search(header)
+    return f"{match.group(1)}-{match.group(2)}" if match else f"1-{length}"
 
 
 def extract_data(filepath: str) -> tuple[str | None, str | None, int]:
@@ -96,7 +115,7 @@ def extract_data(filepath: str) -> tuple[str | None, str | None, int]:
 
 def process_fasta_file(
     filename: str, fasta_folder: str
-) -> tuple[str, str, int, int, str, str] | None:
+) -> tuple[str, str, int, int, str, str, str] | None:
     """
     Process a single FASTA file to extract family and representative sequence info.
 
@@ -111,6 +130,7 @@ def process_fasta_file(
             family size (int),
             representative length (int),
             representative ID (str),
+            representative region (str),
             representative sequence (str)
         ), or None if data is incomplete.
     """
@@ -126,13 +146,14 @@ def process_fasta_file(
             size,                  # Family size
             len(sequence),         # Representative Length
             header,                # Representative ID
+            representative_region(header, len(sequence)),  # Region
             sequence               # Sequence
         )
     return None
 
 
 def parse_family_metadata(
-    fasta_folder: str, num_threads: int, metadata_file: str, out_fasta: str
+    fasta_folder: str, num_threads: int, metadata_file: str, out_fasta: str, name_by_family: bool = False
 ) -> None:
     """
     Process all FASTA files in a folder, in parallel, and write metadata and representative sequences.
@@ -142,6 +163,7 @@ def parse_family_metadata(
         num_threads (int): Number of threads for parallel processing.
         metadata_file (str): Path to the output CSV metadata file.
         out_fasta (str): Path to the output FASTA file of representative sequences.
+        name_by_family (bool): Name each FASTA record after its family instead of the representative.
     """
     all_files = sorted(os.listdir(fasta_folder))
 
@@ -153,7 +175,7 @@ def parse_family_metadata(
         csv_out.write(
             '# id: "family_metadata"\n'
             '# section_name: "Family Metadata"\n'
-            '# description: "Family metadata table containing family ids and sizes along with representative sequences, ids and lengths."\n'
+            '# description: "Family metadata table containing family ids and sizes along with representative sequences, ids, lengths and regions (start-end within the source sequence)."\n'
             '# format: "csv"\n'
             '# plot_type: "table"\n'
         )
@@ -164,19 +186,20 @@ def parse_family_metadata(
             "Size",
             "Representative Length",
             "Representative Id",
+            "Region",
             "Sequence",
         ])
 
         for res in results:
             if res:
-                sample, fam_id, size, length, rep_id, seq = res
-                csv_writer.writerow([sample, fam_id, size, length, rep_id, seq])
-                fasta_out.write(f">{rep_id}\n{seq}\n")
+                sample, fam_id, size, length, rep_id, region, seq = res
+                csv_writer.writerow([sample, fam_id, size, length, rep_id, region, seq])
+                fasta_out.write(f">{fam_id if name_by_family else rep_id}\n{seq}\n")
 
 
 def main(args: Sequence[str] | None = None) -> None:
     args = parse_args(args)
-    parse_family_metadata(args.fasta_folder, args.num_threads, args.metadata, args.out_fasta)
+    parse_family_metadata(args.fasta_folder, args.num_threads, args.metadata, args.out_fasta, args.name_by_family)
 
 
 if __name__ == "__main__":

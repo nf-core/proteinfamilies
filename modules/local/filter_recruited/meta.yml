@@ -9,9 +9,9 @@ keywords:
 tools:
   - "filter_recruited":
       description: "Keep the hit sequences from the input fasta file. Use a threshold in [0, 1] to filter the hits."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/filter_recruited/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/filter_recruited/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/filter_recruited/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""
@@ -39,10 +39,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-    - ${prefix}.fasta.gz:
+    - ${prefix}.faa.gz:
         type: file
         description: a filtered fasta file
-        pattern: "*.fasta.gz"
+        pattern: "*.faa.gz"
   versions_python:
     - - ${task.process}:
           type: string

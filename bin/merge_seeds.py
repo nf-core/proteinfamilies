@@ -4,16 +4,22 @@
 ## See git repository (https://github.com/nf-core/proteinfamilies) for full license text.
 """
 Concatenates seed MSA files for a given list of family IDs into a single merged alignment
-file, used as the starting point for rebuilding a merged family HMM. The same membership
-is also written as a headerless representative<TAB>member TSV, the cluster format the
-iterative family-generation algorithm rebuilds families from.
+file, used as the starting point for rebuilding a merged family HMM. With --sequences, the
+same membership is also written as a headerless representative<TAB>member TSV, the cluster
+format the iterative family-generation algorithm rebuilds families from. Its members are the
+searched sequences the seed records were cut from, each once.
 """
 
 import sys
 import os
+import re
 import gzip
+import math
 import argparse
 from typing import Sequence
+
+# A name `seq/start-end` is the slice start..end of protein `seq`
+RANGE = re.compile(r"^(.+)/(\d+)-(\d+)$")
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -47,10 +53,16 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "-c",
         "--out_clusters",
-        required=True,
         metavar="FILE",
         type=str,
-        help="Path to output headerless representative<TAB>member TSV of the merged membership.",
+        help="Path to output headerless representative<TAB>member TSV of the merged membership (needs --sequences).",
+    )
+    parser.add_argument(
+        "-s",
+        "--sequences",
+        metavar="FILE",
+        type=str,
+        help="FASTA the families were recruited from, plain or gzipped; the clusters list its sequence names.",
     )
     return parser.parse_args(args)
 
@@ -97,7 +109,59 @@ def keep_non_empty_records(content: str) -> list[str]:
     return kept
 
 
-def merge_selected_alignments(family_ids: list[str], folder: str, out_file: str, out_clusters: str) -> None:
+def region(name: str) -> tuple[str, int, float]:
+    """The protein a name belongs to and the residue range it covers (whole protein if no range)."""
+    match = RANGE.match(name)
+    return (match[1], int(match[2]), int(match[3])) if match else (name, 1, math.inf)
+
+
+def source_sequences(members: list[str], sequences: str) -> list[str]:
+    """
+    Names of the searched sequences that the members were cut from, each once, in member order.
+
+    A member `seq/12-189` comes from the sequence of that very name, from `seq`, or from a slice
+    of `seq` that contains it (`seq/10-200`). A member without a source is listed as `seq`: mgnifam
+    counts it as missing, and discards the merge if too many are.
+    """
+    proteins = {region(member)[0] for member in members}
+    wanted = proteins.union(members)
+    names = set()
+    slices: dict[str, list[tuple[int, float, str]]] = {}
+    # Streamed: the sequences can be far larger than memory
+    with (gzip.open if sequences.endswith(".gz") else open)(sequences, "rt") as f:
+        for line in f:
+            if line.startswith(">"):
+                name = line[1:].split(maxsplit=1)[0]
+                protein, start, end = region(name)
+                if name in wanted:
+                    names.add(name)
+                if protein in proteins:
+                    slices.setdefault(protein, []).append((start, end, name))
+
+    sources = {}
+    missing = []
+    for member in members:
+        protein, start, end = region(member)
+        if member in names:
+            source = member
+        elif protein in names:
+            source = protein
+        else:
+            source = next((name for s, e, name in slices.get(protein, []) if s <= start and end <= e), None)
+        if not source:
+            missing.append(member)
+        sources[source or protein] = True
+    if missing:
+        print(
+            f"[WARNING] {len(missing)} of {len(members)} members are not in {sequences}, e.g. {missing[0]}",
+            file=sys.stderr,
+        )
+    return list(sources)
+
+
+def merge_selected_alignments(
+    family_ids: list[str], folder: str, out_file: str, out_clusters: str | None = None, sequences: str | None = None
+) -> None:
     """
     Merge seed alignments whose basename matches one of the requested family IDs.
 
@@ -106,6 +170,7 @@ def merge_selected_alignments(family_ids: list[str], folder: str, out_file: str,
         folder (str): Directory containing per-family seed alignments.
         out_file (str): Output path for the merged alignment file.
         out_clusters (str): Output path for the representative<TAB>member TSV.
+        sequences (str): FASTA the families were recruited from, needed for out_clusters.
     """
     merged_contents = []
     merged_files = 0
@@ -134,11 +199,14 @@ def merge_selected_alignments(family_ids: list[str], folder: str, out_file: str,
             # Literal concatenation of FASTA blocks — valid for any FASTA-format alignment.
             out.write("\n".join(merged_contents) + "\n")
         # The merged families become one cluster; its representative is the first member,
-        # which is itself listed as a member, as in MMseqs2 cluster output.
-        names = [record[1:].split()[0] for record in merged_contents]
-        with open(out_clusters, "w") as out:
-            for name in names:
-                out.write(f"{names[0]}\t{name}\n")
+        # which is itself listed as a member, as in MMseqs2 cluster output. Names as in the
+        # FASTA and each once: mgnifam skips names missing from it and aborts on duplicates.
+        if out_clusters and sequences:
+            members = list(dict.fromkeys(record[1:].split()[0] for record in merged_contents))
+            names = source_sequences(members, sequences)
+            with open(out_clusters, "w") as out:
+                for name in names:
+                    out.write(f"{names[0]}\t{name}\n")
         print(f"[INFO] Merged {merged_files} files into {out_file}")
     else:
         print("[WARNING] No files merged (none matched the provided list).", file=sys.stderr)
@@ -149,7 +217,7 @@ def main(args: Sequence[str] | None = None) -> None:
 
     family_ids = [x.strip() for x in args.list.split(",") if x.strip()]
 
-    merge_selected_alignments(family_ids, args.folder, args.out_file, args.out_clusters)
+    merge_selected_alignments(family_ids, args.folder, args.out_file, args.out_clusters, args.sequences)
 
 
 if __name__ == "__main__":

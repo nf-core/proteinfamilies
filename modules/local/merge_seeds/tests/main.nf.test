@@ -20,6 +20,7 @@ nextflow_process {
                         file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
+                input[2] = []
                 """
             }
         }
@@ -65,6 +66,7 @@ nextflow_process {
                     "all_gap_test_1,all_gap_test_2",
                 ])
                 input[1] = channel.of([ [ id: 'test_aln' ], [ fam1, fam2 ] ])
+                input[2] = []
                 """
             }
         }
@@ -105,6 +107,9 @@ nextflow_process {
                     "gz_test_1,gz_test_2",
                 ])
                 input[1] = channel.of([ [ id: 'test_aln' ], [ fam1, fam2 ] ])
+                def sequences = file('sequences.faa')
+                sequences.text = '>seq_1\\nMKVLATGGHKLS\\n>seq_2\\nMKVLAGGHRRKLS\\n>seq_3\\nMKILATGGHKLS\\n>seq_4\\nMKV\\n'
+                input[2] = sequences
                 """
             }
         }
@@ -117,6 +122,81 @@ nextflow_process {
                 // name is kept — the description after the first space is not part of it
                 { assert clusters == "seq_1\tseq_1\nseq_1\tseq_2\nseq_1\tseq_3\n" },
                 { assert snapshot(process.out.merged_seed_msa, process.out.clusters).match() }
+            )
+        }
+    }
+
+    test("proteinfamilies - fas.gz - clusters - ranged and shared members") {
+        // Iterative seeds name records <protein>/<start>-<end> and share members across families
+        when {
+            process {
+                """
+                def fam1 = file('ranged_test_1.fas.gz')
+                new java.util.zip.GZIPOutputStream(fam1.newOutputStream()).withStream {
+                    it.write('>p1/1-14\\nMKVLATGGH--KLS\\n>p2/3-16\\nMKVLA-GGHRRKLS\\n'.bytes)
+                }
+
+                // p2/3-16 is shared with the first seed; p4 holds two slices
+                def fam2 = file('ranged_test_2.fas.gz')
+                new java.util.zip.GZIPOutputStream(fam2.newOutputStream()).withStream {
+                    it.write('>p2/3-16\\nMKVLA-GGHRRKLS\\n>p3/1-14\\nMKILATGGH--KLS\\n>p4/1-14\\nMKILATGGH--KLS\\n>p4/40-53\\nMKILATGGH--KLS\\n'.bytes)
+                }
+
+                input[0] = channel.of([
+                    [ id: 'test_similarities', merged_id: 'ranged_test_1_2' ],
+                    "ranged_test_1,ranged_test_2",
+                ])
+                input[1] = channel.of([ [ id: 'test_aln' ], [ fam1, fam2 ] ])
+                def sequences = file('sequences.faa')
+                sequences.text = (1..5).collect { n -> ">p\${n}\\nMKVLATGGHKLS\\n" }.join()
+                input[2] = sequences
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // Each protein once, by its bare name, the representative included
+                { assert file(process.out.clusters[0][1]).text == "p1\tp1\np1\tp2\np1\tp3\np1\tp4\n" },
+                // The merged seed keeps every record as it is
+                { assert file(process.out.merged_seed_msa[0][1]).text.count('>') == 6 }
+            )
+        }
+    }
+
+    test("proteinfamilies - aln - clusters - sliced sequences") {
+        // Searched sequences can be slices themselves: members in the protein's coordinates are
+        // listed under the name of the slice they were cut from
+        when {
+            process {
+                """
+                def fam1 = file('sliced_test_1.aln')
+                fam1.text = '>p1/12-25\\nMKVLATGGH--KLS\\n>p1/30-43\\nMKVLATGGH--KLS\\n>p2/4-76\\nMKVLA-GGHRRKLS\\n'
+                def fam2 = file('sliced_test_2.aln')
+                fam2.text = '>p1/310-323\\nMKILATGGH--KLS\\n>p3/v1/3-9\\nMKILATGGH--KLS\\n>p4/190-203\\nMKILATGGH--KLS\\n'
+
+                // p4/190-203 is only partly inside p4/10-200: no source, listed by its protein
+                def sequences = file('sequences.faa.gz')
+                new java.util.zip.GZIPOutputStream(sequences.newOutputStream()).withStream {
+                    it.write('>p1/300-400 desc\\nMK\\n>p1/10-200\\nMK\\n>p2/4-76\\nMK\\n>p3/v1\\nMK\\n>p4/10-200\\nMK\\n>p1_10-200\\nMK\\n'.bytes)
+                }
+
+                input[0] = channel.of([
+                    [ id: 'test_similarities', merged_id: 'sliced_test_1_2' ],
+                    "sliced_test_1,sliced_test_2",
+                ])
+                input[1] = channel.of([ [ id: 'test_aln' ], [ fam1, fam2 ] ])
+                input[2] = sequences
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.clusters[0][1]).readLines()*.tokenize('\t') == ['p1/10-200', 'p2/4-76', 'p1/300-400', 'p3/v1', 'p4'].collect { name -> ['p1/10-200', name] } },
+                { assert file(process.out.merged_seed_msa[0][1]).text.count('>') == 6 }
             )
         }
     }
@@ -139,6 +219,7 @@ nextflow_process {
                         file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
+                input[2] = file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
                 """
             }
         }

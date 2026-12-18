@@ -89,7 +89,7 @@ workflow PIPELINE_INITIALISATION {
         before_text,
         after_text,
         command,
-        false
+        null
     )
 
     //
@@ -103,8 +103,9 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through input
     //
 
-    ch_samplesheet = channel
-        .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
+    def samplesheet_rows = samplesheetToList(input, "${projectDir}/assets/schema_input.json")
+    validateReportNames(samplesheet_rows)
+    ch_samplesheet = channel.fromList(samplesheet_rows)
 
     emit:
     samplesheet = ch_samplesheet
@@ -143,7 +144,7 @@ workflow PIPELINE_COMPLETION {
                 plaintext_email,
                 outdir,
                 monochrome_logs,
-                multiqc_reports.getVal(),
+                multiqc_reports.isBound() ? multiqc_reports.getVal() : [],
             )
         }
 
@@ -181,7 +182,7 @@ def toolCitationText() {
         params.alignment_tool == 'mafft' ? "mafft (Katoh et al. 2013)." : ""
     ].join(' ').trim()
 
-    def clipping_text = "MSAs were gap-trimmed with ClipKIT (Steenwyk et al. 2020)."
+    def clipping_text = "Seed MSAs were gap-trimmed with ClipKIT (Steenwyk et al. 2020)."
 
     def model_text = "Family Hidden Markov Models (HMMs) were built with hmmer (Eddy et al. 2011)."
 
@@ -193,9 +194,9 @@ def toolCitationText() {
         quality_check_text,
         clustering_text,
         alignment_text,
-        !params.skip_msa_trimming ? clipping_text : "",
+        !params.skip_seed_msa_trimming ? clipping_text : "",
         model_text,
-        !params.skip_phylogenetic_inference ? phylogeny_text : "",
+        params.run_phylogenetic_inference ? phylogeny_text : "",
         postprocessing_text
     ].join(' ').trim()
 
@@ -229,9 +230,9 @@ def toolBibliographyText() {
         quality_check_text,
         clustering_text,
         alignment_text,
-        !params.skip_msa_trimming ? clipping_text : "",
+        !params.skip_seed_msa_trimming ? clipping_text : "",
         model_text,
-        !params.skip_phylogenetic_inference ? phylogeny_text : "",
+        params.run_phylogenetic_inference ? phylogeny_text : "",
         postprocessing_text
     ].join(' ').trim()
 
@@ -280,30 +281,66 @@ def fileStem(file) {
 }
 
 //
-// Validate that an HMM folder and an MSA folder contain the same number of files with matching
-// base names. Aborts early if they diverge — a mismatch would cause silent key-join failures
-// in the per-family combine steps inside UPDATE_FAMILIES.
+// The MultiQC report shows an update-routed sample's updated families as '<id>_updated'. Another
+// sample with that id would merge into the same report sample, so stop the run. Rows are
+// [meta, fasta, existing_hmms, existing_seed_msas, existing_full_msas]; absent columns are [].
 //
-def validateMatchingFolders(channel1, channel2) {
-    // Fetch the contents of the channels
-    channel1
-        .join(channel2)
-        .map { _meta, folder1, folder2 ->
-            def files1 = folder1.listFiles()
-            def files2 = folder2.listFiles()
-
-            // Check if the number of files matches
-            if (files1.size() != files2.size()) {
-                error("[nf-core/proteinfamilies] ERROR: Folder mismatch: ${folder1} has ${files1.size()} files, but ${folder2} has ${files2.size()} files.")
-            }
-
-            // Extract base filenames (without extensions) and sort
-            def baseNames1 = files1.collect { f -> fileStem(f) }.sort()
-            def baseNames2 = files2.collect { f -> fileStem(f) }.sort()
-
-            // Check if base filenames match one to one
-            if (baseNames1 != baseNames2) {
-                error("[nf-core/proteinfamilies] ERROR: Filename mismatch: Expected matching files in ${folder1} and ${folder2}. Base filenames do not match.")
-            }
+def validateReportNames(samplesheet) {
+    def ids = samplesheet.collect { row -> row[0].id } as Set
+    def clashing = samplesheet
+        .findAll { row -> row[2] != [] }
+        .collect { row -> "${row[0].id}_updated".toString() }
+        .findAll { name -> name in ids }
+        .sort()
+    if (clashing) {
+        error("[nf-core/proteinfamilies] ERROR: Sample ids ${clashing.join(', ')} clash with the names the MultiQC report gives updated families ('<id>_updated'). Rename those samples.")
     }
+}
+
+//
+// Whether a family name is one this run creates for the sample: created and merged families are
+// named `<id>_<digit>...`. Existing families never are (validateHmmNames), so any other name in a
+// sample's families is an updated family.
+//
+def isCreatedFamily(id, family) {
+    def prefix = id + '_'
+    return family.length() > prefix.length() && family.startsWith(prefix) && family[prefix.length()] in ('0'..'9')
+}
+
+//
+// Validate a sample's existing HMMs (one <NAME>.hmm.gz per model, from SPLIT_HMMS, which already
+// rejects duplicate NAMEs): no NAME may look like a name this run can create for the sample
+// (isCreatedFamily). An existing family named that way (e.g. from a previous run with the same id)
+// would collide with a new one in the HMM library and the archives, and be taken for a created one.
+//
+def validateHmmNames(ch_hmm_folders) {
+    ch_hmm_folders
+        .map { meta, folder ->
+            def colliding = folder.listFiles().collect { hmm -> fileStem(hmm) }.findAll { stem -> isCreatedFamily(meta.id, stem) }.sort()
+            if (colliding) {
+                error("[nf-core/proteinfamilies] ERROR: Existing families ${colliding.join(', ')} are named like families created for sample '${meta.id}' ('${meta.id}_<number>...'). Use a new id for this update run (e.g. '${meta.id}_r2').")
+            }
+        }
+}
+
+//
+// Validate that every file of an existing MSA folder (seed or full) is named after one of the
+// sample's existing HMMs, at most once. MSAs are matched to families by file stem, so an unmatched
+// file could never be passed through with its family.
+//
+def validateMsaStems(ch_hmm_folders, ch_msa_folders) {
+    ch_hmm_folders
+        .join(ch_msa_folders)
+        .map { _meta, hmm_folder, msa_folder ->
+            def families = hmm_folder.listFiles().collect { hmm -> fileStem(hmm) } as Set
+            def stems = msa_folder.listFiles().collect { msa -> fileStem(msa) }
+            def duplicates = stems.countBy { stem -> stem }.findAll { _stem, count -> count > 1 }.keySet().sort()
+            if (duplicates) {
+                error("[nf-core/proteinfamilies] ERROR: Duplicate MSAs in ${msa_folder}: ${duplicates.join(', ')} each given by more than one file.")
+            }
+            def unmatched = stems.findAll { stem -> !(stem in families) }.sort()
+            if (unmatched) {
+                error("[nf-core/proteinfamilies] ERROR: MSAs in ${msa_folder} without an existing HMM of the same name: ${unmatched.join(', ')}. MSA files must be named after their family's HMM file.")
+            }
+        }
 }

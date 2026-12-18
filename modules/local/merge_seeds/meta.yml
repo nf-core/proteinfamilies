@@ -10,9 +10,9 @@ keywords:
 tools:
   - "merge_seeds":
       description: "Merge seed MSA files based on similarity information."
-      homepage: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/merge_seeds/"
-      documentation: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/merge_seeds/"
-      tool_dev_url: "https://github.com/nf-core/proteinfamilies/tree/dev/modules/local/merge_seeds/"
+      homepage: "https://nf-co.re/proteinfamilies"
+      documentation: "https://nf-co.re/proteinfamilies/usage"
+      tool_dev_url: "https://github.com/nf-core/proteinfamilies"
       doi: "10.5281/zenodo.14881993"
       licence: ["MIT"]
       identifier: ""
@@ -34,6 +34,10 @@ input:
         type: file
         description: Collection of seed MSA files to be merged.
         pattern: "*.fas"
+  - sequences:
+      type: file
+      description: FASTA the families were recruited from, needed for `clusters` (iterative algorithm only), else empty
+      pattern: "*.{fa,fasta,faa,fas}{,.gz}"
 output:
   merged_seed_msa:
     - - meta:
@@ -53,7 +57,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - "${prefix}_clusters.tsv":
           type: file
-          description: The merged membership as a headerless representative<TAB>member TSV, the first member acting as the representative
+          description: The merged membership as a headerless representative<TAB>member TSV of names in `sequences`, the first member acting as the representative
           pattern: "*_clusters.tsv"
   versions_python:
     - - ${task.process}:

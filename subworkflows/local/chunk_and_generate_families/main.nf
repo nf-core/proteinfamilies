@@ -8,7 +8,7 @@
     sequence pool to recruit from.
 
     Both algorithms emit the same per-family channels, so everything downstream is unaware
-    of which one ran.
+    of which one ran. The iterative one also emits mgnifam's per-chunk run summaries for MultiQC.
 */
 
 include { CHUNK_CLUSTERS               } from '../../../modules/local/chunk_clusters/main'
@@ -20,20 +20,17 @@ workflow CHUNK_AND_GENERATE_FAMILIES {
     sequences                           // tuple val(meta), path(fasta)
     clusters                            // tuple val(meta), path(tsv)
     family_generation_algorithm         // string ["standard", "iterative"]
-    cluster_size_threshold              // integer
-    clusters_per_chunk                  // integer
+    clustering_min_cluster_size         // integer
+    iterative_clusters_per_chunk        // integer
     alignment_tool                      // string ["famsa", "mafft"]
-    skip_msa_trimming                   // boolean
-    clipkit_out_format                  // string (default: clipkit)
-    hmmsearch_write_target              // boolean
-    hmmsearch_write_domain              // boolean
-    skip_additional_sequence_recruiting // boolean
-    hmmsearch_query_length_threshold    // number [0.0, 1.0]
+    skip_seed_msa_trimming              // boolean
+    skip_recruiting                     // boolean
+    recruit_min_model_coverage          // number [0.0, 1.0]
 
     main:
     def iterative = family_generation_algorithm == 'iterative'
 
-    CHUNK_CLUSTERS( clusters, sequences, cluster_size_threshold, iterative ? 'tsv' : 'fasta', clusters_per_chunk )
+    CHUNK_CLUSTERS( clusters, sequences, clustering_min_cluster_size, iterative ? 'tsv' : 'fasta', iterative_clusters_per_chunk )
 
     // tokenize('_').last() extracts the numeric suffix from filenames like 'sample_1.faa.gz' as the chunk ID.
     ch_chunks = ( iterative ? CHUNK_CLUSTERS.out.cluster_chunks : CHUNK_CLUSTERS.out.fasta_chunks )
@@ -42,20 +39,19 @@ workflow CHUNK_AND_GENERATE_FAMILIES {
             [ [id: meta.id, chunk: file(file_path, checkIfExists: true).baseName.tokenize('_').last()], file_path ]
         }
 
+    def ch_stats = channel.empty()
     if (iterative) {
         GENERATE_FAMILIES_ITERATIVELY( sequences, ch_chunks )
         ch_families = GENERATE_FAMILIES_ITERATIVELY.out
+        ch_stats    = GENERATE_FAMILIES_ITERATIVELY.out.stats
     } else {
         GENERATE_FAMILIES (
             sequences,
             ch_chunks,
             alignment_tool,
-            skip_msa_trimming,
-            clipkit_out_format,
-            hmmsearch_write_target,
-            hmmsearch_write_domain,
-            skip_additional_sequence_recruiting,
-            hmmsearch_query_length_threshold
+            skip_seed_msa_trimming,
+            skip_recruiting,
+            recruit_min_model_coverage
         )
         ch_families = GENERATE_FAMILIES.out
     }
@@ -65,4 +61,6 @@ workflow CHUNK_AND_GENERATE_FAMILIES {
     full_msa = ch_families.full_msa
     fasta    = ch_families.fasta
     hmm      = ch_families.hmm
+    stats    = ch_stats // iterative only: per-chunk mgnifam run summaries
+    chunks   = ch_chunks // the chunks generation started from (standard: one cluster each)
 }

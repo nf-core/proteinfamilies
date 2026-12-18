@@ -8,17 +8,24 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
+include { fileStem               } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 
-include { FAA_SEQFU_SEQKIT                                 } from '../subworkflows/nf-core/faa_seqfu_seqkit/main'
-include { UPDATE_FAMILIES                                  } from '../subworkflows/local/update_families'
-include { MMSEQS_FASTA_CLUSTER                             } from '../subworkflows/nf-core/mmseqs_fasta_cluster'
-include { CALCULATE_CLUSTER_DISTRIBUTION                   } from '../modules/local/calculate_cluster_distribution/main'
-include { CHUNK_AND_GENERATE_FAMILIES                      } from '../subworkflows/local/chunk_and_generate_families'
-include { REMOVE_REDUNDANCY                                } from '../subworkflows/local/remove_redundancy'
-include { FIND_CONCATENATE as FIND_CONCATENATE_HMM_LIBRARY } from '../modules/nf-core/find/concatenate'
-include { CMAPLE                                           } from '../modules/nf-core/cmaple/main'
-include { EXTRACT_FAMILY_MEMBERS                           } from '../modules/local/extract_family_members/main'
-include { EXTRACT_FAMILY_REPS                              } from '../modules/local/extract_family_reps/main'
+include { FAA_SEQFU_SEQKIT                                    } from '../subworkflows/nf-core/faa_seqfu_seqkit/main'
+include { UPDATE_FAMILIES                                     } from '../subworkflows/local/update_families'
+include { MMSEQS_FASTA_CLUSTER                                } from '../subworkflows/nf-core/mmseqs_fasta_cluster'
+include { CALCULATE_CLUSTER_DISTRIBUTION                      } from '../modules/local/calculate_cluster_distribution/main'
+include { CHUNK_AND_GENERATE_FAMILIES                         } from '../subworkflows/local/chunk_and_generate_families'
+include { REMOVE_REDUNDANCY                                   } from '../subworkflows/local/remove_redundancy'
+include { FIND_CONCATENATE as FIND_CONCATENATE_HMM_LIBRARY    } from '../modules/nf-core/find/concatenate'
+include { TAR as TAR_SEED_MSAS                                } from '../modules/nf-core/tar/main'
+include { TAR as TAR_FULL_MSAS                                } from '../modules/nf-core/tar/main'
+include { TAR as TAR_FASTA                                    } from '../modules/nf-core/tar/main'
+include { CMAPLE                                              } from '../modules/nf-core/cmaple/main'
+include { HHSUITE_REFORMAT as HHSUITE_REFORMAT_PASSED_THROUGH } from '../modules/nf-core/hhsuite/reformat/main'
+include { EXTRACT_FAMILY_MEMBERS                              } from '../modules/local/extract_family_members/main'
+include { EXTRACT_FAMILY_REPS                                 } from '../modules/local/extract_family_reps/main'
+include { GENERATION_STATS as GENERATION_STATS_CREATE         } from '../modules/local/generation_stats/main'
+include { GENERATION_STATS as GENERATION_STATS_UPDATE         } from '../modules/local/generation_stats/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -26,10 +33,12 @@ include { EXTRACT_FAMILY_REPS                              } from '../modules/lo
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// Two-path pipeline: samples providing existing HMMs+MSAs go through UPDATE_FAMILIES to recruit
+// Two-path pipeline: samples providing existing HMMs go through UPDATE_FAMILIES to recruit
 // new sequences into those families; all other samples take the de-novo path
 // (cluster → align → HMM build). Sequences not assigned to any existing family during the
-// update path are forwarded to the de-novo path so nothing is discarded.
+// update path are forwarded to the de-novo path so nothing is discarded. Updated and created
+// families then go through redundancy removal together; families the update did not return
+// pass through as given.
 workflow PROTEINFAMILIES {
     take:
     ch_samplesheet // channel: samplesheet read in from --input
@@ -43,10 +52,9 @@ workflow PROTEINFAMILIES {
     def ch_multiqc_files = channel.empty()
     ch_samplesheet_for_create = channel.empty()
     ch_samplesheet_for_update = channel.empty()
-    ch_family_reps            = channel.empty()
 
     ch_input_for_qc = ch_samplesheet
-        .map { meta, fasta, _existing_hmms_to_update, _existing_msas_to_update ->
+        .map { meta, fasta, _existing_hmms, _existing_seed_msas, _existing_full_msas ->
             [ meta, fasta ]
         }
 
@@ -56,38 +64,69 @@ workflow PROTEINFAMILIES {
     ch_samplesheet_updated = ch_samplesheet
         .combine(FAA_SEQFU_SEQKIT.out.fasta, by: 0)
         .map {
-            meta, _fasta, existing_hmms, existing_msas, updated_fasta ->
-            [ meta, updated_fasta, existing_hmms, existing_msas ]
+            meta, _fasta, existing_hmms, existing_seed_msas, existing_full_msas, updated_fasta ->
+            [ meta, updated_fasta, existing_hmms, existing_seed_msas, existing_full_msas ]
         }
 
-    // ?.size() is Groovy's null-safe operator: absent samplesheet columns yield null (falsy).
-    // Both HMMs and MSAs must be present (non-null, non-zero file size) to route to to_update.
+    // Existing HMMs route a sample to the update path (MSAs without HMMs fail schema validation).
+    // Absent samplesheet columns yield [], given ones a file path.
     ch_branch_result = ch_samplesheet_updated
-        .branch { _meta, _updated_fasta, existing_hmms_to_update, existing_msas_to_update ->
-            to_create: !existing_hmms_to_update?.size() && !existing_msas_to_update?.size()
-            to_update: existing_hmms_to_update?.size() && existing_msas_to_update?.size()
+        .branch { _meta, _updated_fasta, existing_hmms, _existing_seed_msas, _existing_full_msas ->
+            to_update: existing_hmms != []
+            to_create: true
         }
 
     // Entries with existing models go to UPDATE_FAMILIES; entries with sequences only go to de-novo creation.
     ch_samplesheet_for_create = ch_branch_result.to_create
-        .map { meta, updated_fasta, _existing_hmms, _existing_msas ->
+        .map { meta, updated_fasta, _existing_hmms, _existing_seed_msas, _existing_full_msas ->
             [meta, updated_fasta]
         }
     ch_samplesheet_for_update = ch_branch_result.to_update
 
     UPDATE_FAMILIES (
         ch_samplesheet_for_update,
-        params.hmmsearch_query_length_threshold,
+        params.recruit_min_model_coverage,
         params.skip_sequence_redundancy_removal,
         params.clustering_tool,
         params.alignment_tool,
-        params.skip_msa_trimming,
-        params.clipkit_out_format,
-        params.save_update_families_pre_clipped_fasta,
-        params.save_update_families_clipped_fasta
+        params.skip_seed_msa_trimming,
+        params.skip_recruiting,
+        params.skip_update_refinement
     )
 
-    ch_family_reps = ch_family_reps.mix( UPDATE_FAMILIES.out.updated_family_reps )
+    // Existing families the update did not return pass through, listed per sample with the
+    // reason (published in main.nf)
+    ch_passed_through_families = UPDATE_FAMILIES.out.passed_through_families
+        .collectFile { meta, families ->
+            [ "${meta.id}_passed_through_existing_families.tsv", "family\treason\n" + families.collect { family, reason -> "${family}\t${reason}\n" }.join() ]
+        }
+
+    // Generation-stage report of the update (standard engine with either algorithm), one
+    // '<id>_updated' sample per update-routed input, mirroring the MultiQC mgnifam module
+    def ch_updated = UPDATE_FAMILIES.out.fasta
+        .join( UPDATE_FAMILIES.out.hmm )
+        .map { meta, faa, model -> [ [id: meta.id], [faa, model] ] }
+        .groupTuple()
+    GENERATION_STATS_UPDATE(
+        UPDATE_FAMILIES.out.existing_hmm
+            .map { meta, model -> [ [id: meta.id], model ] }
+            .groupTuple()
+            .join( UPDATE_FAMILIES.out.passed_through_families )
+            .join( ch_updated, remainder: true )
+            .map { meta, existing, passed_through, families ->
+                [
+                    meta,
+                    existing.size(),
+                    passed_through.countBy { family_reason -> family_reason[1] }, // e.g. 'no hits', 'no recruits'
+                    (families ?: [])*.getAt(0),
+                    (families ?: [])*.getAt(1),
+                    existing
+                ]
+            },
+        ''
+    )
+    ch_multiqc_files = ch_multiqc_files.mix( GENERATION_STATS_UPDATE.out.multiqc.map { _meta, files -> files } )
+
     // Sequences not assigned to any existing family during update feed the de-novo creation path.
     ch_samplesheet_for_create = ch_samplesheet_for_create.mix( UPDATE_FAMILIES.out.no_hit_seqs )
 
@@ -104,68 +143,103 @@ workflow PROTEINFAMILIES {
         MMSEQS_FASTA_CLUSTER.out.seqs,
         MMSEQS_FASTA_CLUSTER.out.clusters,
         params.family_generation_algorithm,
-        params.cluster_size_threshold,
-        params.clusters_per_chunk,
+        params.clustering_min_cluster_size,
+        params.iterative_clusters_per_chunk,
         params.alignment_tool,
-        params.skip_msa_trimming,
-        params.clipkit_out_format,
-        params.hmmsearch_write_target,
-        params.hmmsearch_write_domain,
-        params.skip_additional_sequence_recruiting,
-        params.hmmsearch_query_length_threshold
+        params.skip_seed_msa_trimming,
+        params.skip_recruiting,
+        params.recruit_min_model_coverage
     )
 
+    // Generation-stage report of the standard algorithm, mirroring the MultiQC mgnifam module that
+    // reports the iterative one: one sample per create-routed input, also when no cluster reached
+    // generation (all below clustering_min_cluster_size) or no family came out
+    if (params.family_generation_algorithm == 'standard') {
+        def ch_clusters_in = CHUNK_AND_GENERATE_FAMILIES.out.chunks
+            .map { meta, _chunk -> [ [id: meta.id], 1 ] }
+            .groupTuple()
+            .map { meta, ones -> [ meta, ones.size() ] }
+        // Successful families: a cluster whose HMM recruits nothing loses its FASTA and HMM, so the join keeps only families
+        def ch_created = CHUNK_AND_GENERATE_FAMILIES.out.fasta
+            .join( CHUNK_AND_GENERATE_FAMILIES.out.hmm )
+            .map { meta, faa, model -> [ [id: meta.id], [faa, model] ] }
+            .groupTuple()
+        GENERATION_STATS_CREATE(
+            MMSEQS_FASTA_CLUSTER.out.seqs
+                .map { meta, _seqs -> [ [id: meta.id], true ] }
+                .join( ch_clusters_in, remainder: true )
+                .join( ch_created, remainder: true )
+                .map { meta, _input, clusters_in, families ->
+                    [ meta, clusters_in ?: 0, [:], (families ?: [])*.getAt(0), (families ?: [])*.getAt(1), [] ]
+                },
+            params.skip_recruiting ? '' : 'no recruits' // a cluster whose HMM recruits nothing yields no family
+        )
+        ch_multiqc_files = ch_multiqc_files.mix( GENERATION_STATS_CREATE.out.multiqc.map { _meta, files -> files } )
+    }
+
+    // Created and updated families, keyed [id, family] by file stem
     REMOVE_REDUNDANCY (
         ch_samplesheet_for_create,
-        CHUNK_AND_GENERATE_FAMILIES.out.seed_msa,
-        CHUNK_AND_GENERATE_FAMILIES.out.full_msa,
-        CHUNK_AND_GENERATE_FAMILIES.out.fasta,
-        CHUNK_AND_GENERATE_FAMILIES.out.hmm,
-        params.skip_family_redundancy_removal,
-        params.skip_family_merging,
-        params.hmmsearch_family_redundancy_length_threshold,
-        params.hmmsearch_family_similarity_length_threshold,
+        UPDATE_FAMILIES.out.pool,
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.seed_msa ).mix( UPDATE_FAMILIES.out.seed_msa ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.full_msa ).mix( UPDATE_FAMILIES.out.full_msa ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.fasta ).mix( UPDATE_FAMILIES.out.fasta ),
+        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.hmm ).mix( UPDATE_FAMILIES.out.hmm ),
+        params.family_redundancy_removal,
+        params.family_merging,
+        params.family_redundancy_min_model_coverage,
+        params.family_similarity_min_model_coverage,
         params.skip_sequence_redundancy_removal,
         params.clustering_tool,
         params.family_generation_algorithm,
         params.alignment_tool,
-        params.skip_msa_trimming,
-        params.clipkit_out_format,
-        params.hmmsearch_write_target,
-        params.hmmsearch_write_domain,
-        params.skip_additional_sequence_recruiting,
-        params.hmmsearch_query_length_threshold
+        params.skip_seed_msa_trimming,
+        params.skip_recruiting,
+        params.recruit_min_model_coverage,
+        params.merged_family_name
     )
 
-    // Collect all final HMMs per sample and concatenate into a .lib.gz library.
-    // Strip chunk from meta (keep only id) so all family HMMs within a sample are grouped together.
-    ch_hmm_for_library = UPDATE_FAMILIES.out.hmm
-        .map { meta, model -> [ [id: meta.id], model ] }
-        .mix(
-            REMOVE_REDUNDANCY.out.hmm
-                .map { meta, model -> [ [id: meta.id], model ] }
-        )
-        .groupTuple()
+    // Each merged family with the families it replaced, listed per sample (published in main.nf)
+    ch_merged_families = REMOVE_REDUNDANCY.out.merged_families
+        .collectFile { meta, merges ->
+            [ "${meta.id}_merged_families.tsv", "merged_family\tmembers\n" + merges.sort { merge -> merge[0] }.collect { merged_id, members -> "${merged_id}\t${members}\n" }.join() ]
+        }
+
+    // Collect all final HMMs per sample and concatenate into a .lib.gz library
+    ch_hmm_for_library = finalFilesPerSample( UPDATE_FAMILIES.out.passed_through_hmm, REMOVE_REDUNDANCY.out.hmm )
 
     FIND_CONCATENATE_HMM_LIBRARY( ch_hmm_for_library )
 
+    // Archive each sample's final families in the shape of the samplesheet's existing_* columns
+    // (the library above is their existing_hmms), so they can be updated in a later run
+    TAR_SEED_MSAS( finalFilesPerSample( UPDATE_FAMILIES.out.passed_through_seed_msa, REMOVE_REDUNDANCY.out.seed_msa ), '.gz' )
+    TAR_FULL_MSAS( finalFilesPerSample( UPDATE_FAMILIES.out.passed_through_full_msa, REMOVE_REDUNDANCY.out.full_msa ), '.gz' )
+
     // Infer Phylogenetic relations of full MSAs
-    if (!params.skip_phylogenetic_inference) {
+    if (params.run_phylogenetic_inference) {
+        // Passed-through full MSAs are the user's own, so may be Stockholm, which CMAPLE cannot read
+        ch_passed_through_full_msa = UPDATE_FAMILIES.out.passed_through_full_msa
+            .branch { _meta, msa ->
+                stockholm: isStockholm(msa)
+                fasta: true
+            }
+        HHSUITE_REFORMAT_PASSED_THROUGH( ch_passed_through_full_msa.stockholm, "sto", "fas" )
+
         CMAPLE (
             REMOVE_REDUNDANCY.out.full_msa
+                .mix( ch_passed_through_full_msa.fasta, HHSUITE_REFORMAT_PASSED_THROUGH.out.msa )
                 .map { meta, file -> [ meta, file, [] ] }
         )
     }
 
     // Post-processing
-    ch_fasta = REMOVE_REDUNDANCY.out.fasta
-        .map { meta, aln -> [ [id: meta.id], aln ] }
-        .groupTuple(by: 0)
+    ch_fasta = finalFilesPerSample( UPDATE_FAMILIES.out.passed_through_fasta, REMOVE_REDUNDANCY.out.fasta )
+
+    TAR_FASTA( ch_fasta, '.gz' )
 
     EXTRACT_FAMILY_MEMBERS( ch_fasta )
 
     EXTRACT_FAMILY_REPS( ch_fasta )
-    ch_family_reps = ch_family_reps.mix( EXTRACT_FAMILY_REPS.out.map )
 
     //
     // Collate and save software versions
@@ -212,9 +286,12 @@ workflow PROTEINFAMILIES {
         : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
     def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
     ch_multiqc_files = ch_multiqc_files.mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
-    ch_multiqc_files = ch_multiqc_files.mix(FAA_SEQFU_SEQKIT.out.multiqc_files.collect { file -> file[1] }.ifEmpty([]))
+    ch_multiqc_files = ch_multiqc_files.mix(seqfuStageSections(FAA_SEQFU_SEQKIT.out.multiqc_files).collect().ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(CALCULATE_CLUSTER_DISTRIBUTION.out.mqc.collect { file -> file[1] }.ifEmpty([]))
-    ch_multiqc_files = ch_multiqc_files.mix(ch_family_reps.collect { file -> file[1] }.ifEmpty([]))
+    // Generation-stage summaries only: MERGE_FAMILIES's mgnifam re-runs would count merged families twice
+    ch_multiqc_files = ch_multiqc_files.mix(CHUNK_AND_GENERATE_FAMILIES.out.stats.collect { file -> file[1] }.ifEmpty([]))
+    ch_multiqc_files = ch_multiqc_files.mix(EXTRACT_FAMILY_REPS.out.map.collect { file -> file[1] }.ifEmpty([]))
+    ch_multiqc_files = ch_multiqc_files.mix(redundancySection(REMOVE_REDUNDANCY.out.counts).collect().ifEmpty([]))
     MULTIQC(
         ch_multiqc_files.flatten().collect().map { files ->
             [
@@ -231,8 +308,79 @@ workflow PROTEINFAMILIES {
     )
 
     emit:
-    family_reps    = EXTRACT_FAMILY_REPS.out.fasta
-    multiqc_report = MULTIQC.out.report.map { _meta, report -> report } // channel: /path/to/multiqc_report.html
+    family_reps             = EXTRACT_FAMILY_REPS.out.fasta
+    passed_through_families = ch_passed_through_families
+    merged_families         = ch_merged_families
+    multiqc_report          = MULTIQC.out.report.map { _meta, report -> report } // channel: /path/to/multiqc_report.html
+}
+
+// Passed-through and redundancy-removed family files of each sample, grouped under a
+// family-free [id] meta
+def finalFilesPerSample(ch_passed_through, ch_families) {
+    ch_passed_through
+        .mix(ch_families)
+        .map { meta, file -> [ [id: meta.id], file ] }
+        .groupTuple()
+}
+
+// An MSA is Stockholm by its header line, since existing MSAs may have any file name
+def isStockholm(msa) {
+    msa.withInputStream { stream ->
+        def input = msa.extension == 'gz' ? new java.util.zip.GZIPInputStream(stream) : stream
+        input.newReader().readLine()?.trim()?.startsWith('# STOCKHOLM')
+    }
+}
+
+// One stacked bar per sample: the families entering redundancy removal split into those kept
+// (merged families included), removed as redundant, and merged away
+def redundancySection(ch_counts) {
+    ch_counts.collectFile { meta, counts ->
+        def section = [
+            id: 'family_redundancy',
+            section_name: 'Redundancy removal',
+            description: 'Families entering family redundancy removal and merging, and what became of them. Existing families passed through unchanged by an update skip this step.',
+            plot_type: 'bargraph',
+            pconfig: [ id: 'family-redundancy-plot', title: 'Redundancy removal: families', ylab: 'Families' ],
+            categories: [
+                'Final': [ name: 'Final' ],
+                'Removed as redundant': [ name: 'Removed as redundant' ],
+                'Merged away': [ name: 'Merged away' ]
+            ],
+            data: [
+                (meta.id): [
+                    'Final': counts.final_families,
+                    'Removed as redundant': counts.removed_redundant,
+                    'Merged away': counts.merged_away
+                ]
+            ]
+        ]
+        [ "${meta.id}_family_redundancy_mqc.json", groovy.json.JsonOutput.toJson(section) ]
+    }
+}
+
+// SeqFu titles every report 'SeqFu stats' and names its row after the FASTA file, so each sample
+// got its own section and stages differed only by file prefix. Rewrite each report into one
+// section per stage ('Before/After preprocessing' under 'SeqFu stats'), one row per sample id
+// (two samples may share a FASTA file name).
+def seqfuStageSections(ch_seqfu_mqc) {
+    ch_seqfu_mqc.collectFile { meta, mqc ->
+        def stage = mqc.name.endsWith('_before_mqc.txt') ? 'before' : 'after'
+        def lines = mqc.readLines().collect { line ->
+            if (line.startsWith('# section_name:')) {
+                return "# id: 'seqfu_${stage}'\n# parent_id: 'seqfu'\n# parent_name: 'SeqFu stats'\n# section_name: '${stage.capitalize()} preprocessing'"
+            }
+            if (line.startsWith('#') || line.startsWith('Sample\t') || !line) {
+                return line
+            }
+            return meta.id + line.substring(line.indexOf('\t'))
+        }
+        [ "${meta.id}_seqfu_${stage}_mqc.txt", lines.join('\n') + '\n' ]
+    }
+}
+
+// [id, family] meta from a family file's stem, as updated families have
+def addFamilyMeta(ch_files) {
+    ch_files.map { meta, file -> [ [id: meta.id, family: fileStem(file)], file ] }
 }
 
 /*

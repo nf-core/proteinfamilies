@@ -19,9 +19,11 @@ process EXTRACT_FAMILY_REPS {
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     extract_family_reps.py \\
+        ${args} \\
         --fasta_folder faa \\
         --num_threads ${task.cpus} \\
         --metadata ${prefix}_meta_mqc.csv \\

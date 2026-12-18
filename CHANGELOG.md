@@ -3,12 +3,158 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v3.0.0 - Feta - [2026/12/18]
+
+### :warning: Major enhancements
+
+- The `iterative` algorithm (`--family_generation_algorithm iterative`) is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2); `standard` stays the default.
+- Updates rebuild each family with hits (new seed MSA, HMM and full MSA) from the new sequences plus the old members, and updated families go through redundancy removal and merging with the new ones.
+- Every run writes each sample's final families to `families/<id>/`: an HMM library and seed MSA, full MSA and FASTA archives, ready to update in a later run.
+- The MultiQC report shows family generation (both algorithms and updates) and redundancy removal for each sample.
+- Family members keep the coordinates of their source protein (`<sequence>/<start>-<end>`), also after seed MSA trimming.
+- Input sequences keep their names: a `/` is no longer replaced with `_`.
+- Fixes that change results: updates with a gzipped FASTA searched only the first existing family, and updated families could differ between identical runs.
+- Breaking: new samplesheet columns (`id,fasta,existing_hmms,existing_seed_msas,existing_full_msas`), parameters renamed by pipeline stage, and new output paths (tables below). Intermediate files are only published with `--save_intermediates`.
+
+### `Added`
+
+- [#208](https://github.com/nf-core/proteinfamilies/pull/208)
+  - The MultiQC report has a `Family generation` section for the `standard` algorithm and for updates (`<id>_updated`): `Families In`, `% Successful`, family outcomes, full MSA size and model length. The `iterative` algorithm gets it from MultiQC 1.36 on. (by @vagkaratzas)
+  - The MultiQC report has a `Redundancy removal` section: final, redundant and merged families per sample. (by @vagkaratzas)
+  - The family metadata table has a `Region` column: where the representative lies in its source sequence ([#119](https://github.com/nf-core/proteinfamilies/issues/119)). (by @vagkaratzas)
+- [#202](https://github.com/nf-core/proteinfamilies/pull/202)
+  - Updated families go through redundancy removal and merging with the new families. An updated family is never removed, and two updated families are never merged together. (by @vagkaratzas)
+  - `--family_redundancy_removal` and `--family_merging` choose which families take part: `all` (default), `created_only` or `none`. (by @vagkaratzas)
+  - `--merged_family_name` chooses the name of a merge that holds an updated family: `existing` (default) or `new`. (by @vagkaratzas)
+  - `families/<id>/<id>_merged_families.tsv` lists merged families and the families they replace. (by @vagkaratzas)
+- [#198](https://github.com/nf-core/proteinfamilies/pull/198)
+  - `--skip_update_refinement` keeps the existing HMMs in an update, and only aligns the new hits to them. (by @vagkaratzas)
+  - Existing families without hits, or whose rebuilt HMM recruits nothing, are kept as given and listed in `families/<id>/<id>_passed_through_existing_families.tsv`. (by @vagkaratzas)
+
+### `Changed`
+
+- [#220](https://github.com/nf-core/proteinfamilies/pull/220) - Updated nf-core modules and subworkflows. MMseqs2 20 runs with `--linclust-version 1`, as its new default (Linclust2) is not benchmarked here: clusters are close to those of MMseqs2 18, but not identical. (by @vagkaratzas)
+- [#217](https://github.com/nf-core/proteinfamilies/pull/217), [#211](https://github.com/nf-core/proteinfamilies/pull/211) - nf-core tools template updates to 4.2.1 and 4.2.2. (by @vagkaratzas)
+- [#208](https://github.com/nf-core/proteinfamilies/pull/208) - SeqFu stats in the MultiQC report: one section before and one after preprocessing, with one row per sample. (by @vagkaratzas)
+- [#207](https://github.com/nf-core/proteinfamilies/pull/207) - Updated the metro maps to v3.0.0. (by @vagkaratzas)
+- [#205](https://github.com/nf-core/proteinfamilies/pull/205)
+  - **Breaking:** parameters are renamed by pipeline stage (see [Parameters](#parameters)). `--run_phylogenetic_inference` replaces `--skip_phylogenetic_inference`, and is off by default as before. (by @vagkaratzas)
+  - **Breaking:** final results are in `families/<id>/`, `clustering/<id>/` and `phylogeny/<id>/` (see [Output paths](#output-paths)). Every other file is only published with `--save_intermediates`, which replaces the `--save_*` parameters. (by @vagkaratzas)
+  - **Breaking:** one `families/samplesheet.csv`, always written, replaces the proteinfold and proteinannotator samplesheets. (by @vagkaratzas)
+  - Amino acid FASTA files written by the pipeline end in `.faa`. (by @vagkaratzas)
+  - Removed the `test_multi_sample_with_gz` profile; `test_update` covers it. (by @vagkaratzas)
+- [#202](https://github.com/nf-core/proteinfamilies/pull/202) - Existing HMM `NAME`s may only contain letters, digits, `.`, `_` and `-`; the pipeline stops otherwise. (by @vagkaratzas)
+- [#198](https://github.com/nf-core/proteinfamilies/pull/198)
+  - **Breaking:** the samplesheet columns are `id,fasta,existing_hmms,existing_seed_msas,existing_full_msas` (were `sample,fasta,existing_hmms_to_update,existing_msas_to_update`). Both MSA columns are optional, sample `id`s must be unique, and unknown columns stop the run. (by @vagkaratzas)
+  - **Breaking:** each seed and full MSA file must be named after an HMM `NAME`, and existing families may not be named like the ones the run creates (`<id>_<number>...`). (by @vagkaratzas)
+  - Existing HMMs may be a `.tar.gz` archive or one HMM library, e.g. the `<id>.lib.gz` of a previous run. (by @vagkaratzas)
+  - Updated families are rebuilt like new ones, from the input sequences plus the members of the existing full MSAs. Input sequences go to family creation only if no updated family holds them. (by @vagkaratzas)
+- [#197](https://github.com/nf-core/proteinfamilies/pull/197) - **Breaking:** only seed MSAs are trimmed, never full MSAs (except with `--skip_recruiting`, where the seed MSA is also the full MSA). Family FASTA files now always match their full MSA. (by @vagkaratzas)
+
+### `Fixed`
+
+- [#229](https://github.com/nf-core/proteinfamilies/pull/229)
+  - Input sequence names with a `/` are kept; before, it was replaced with `_`. Updates no longer hold the same residues twice when such inputs match members of the existing full MSAs ([#228](https://github.com/nf-core/proteinfamilies/issues/228)). (by @vagkaratzas)
+  - Merges with `--family_generation_algorithm iterative` no longer lose members that come from sequences named `<sequence>/<start>-<end>` ([#227](https://github.com/nf-core/proteinfamilies/issues/227)). (by @vagkaratzas)
+- [#225](https://github.com/nf-core/proteinfamilies/pull/225)
+  - With `--run_phylogenetic_inference`, existing families kept as given with a full MSA get a tree too. (by @vagkaratzas)
+  - Two families that share a representative sequence are both checked for redundancy; before, only one was. (by @vagkaratzas)
+- [#218](https://github.com/nf-core/proteinfamilies/pull/218)
+  - Merges with `--family_generation_algorithm iterative` no longer fail with `duplicate names in alignment sequences`, or come out empty ([#213](https://github.com/nf-core/proteinfamilies/issues/213), [#215](https://github.com/nf-core/proteinfamilies/issues/215)). (by @vagkaratzas)
+  - A merge that produces no family keeps its source families instead of dropping them ([#214](https://github.com/nf-core/proteinfamilies/issues/214)). (by @vagkaratzas)
+- [#210](https://github.com/nf-core/proteinfamilies/pull/210) - The `test` profile's time limits are raised to 5 minutes, as tasks were killed while pulling their container image ([#209](https://github.com/nf-core/proteinfamilies/issues/209)). (by @danilomonge)
+- [#208](https://github.com/nf-core/proteinfamilies/pull/208) - A family whose HMM recruits no sequence no longer leaves its HMM and seed MSA in the final results. (by @vagkaratzas)
+- [#198](https://github.com/nf-core/proteinfamilies/pull/198)
+  - Updates with a gzipped FASTA search all existing families; before, only the first one was searched. (by @vagkaratzas)
+  - Updated families no longer change between identical runs. (by @vagkaratzas)
+  - Samplesheet rows with existing HMMs but no MSAs are no longer silently dropped. (by @vagkaratzas)
+  - Hits on input sequences named `<sequence>/<start>-<end>` are named in the coordinates of `<sequence>`: `seqA/10-200` hit on 3-180 gives `seqA/12-189`, not `seqA/10-200/3-180`. (by @vagkaratzas)
+- [#197](https://github.com/nf-core/proteinfamilies/pull/197) - Trimmed MSA rows are renamed to the residues they still hold, `<sequence>/<start>-<end>` ([#119](https://github.com/nf-core/proteinfamilies/issues/119)). (by @vagkaratzas)
+
+### `Dependencies`
+
+| Tool    | Previous version | New version |
+| ------- | ---------------- | ----------- |
+| mgnifam | 4.0.0            | 4.1.0       |
+| mmseqs2 | 18.8cc5c         | 20.ae60e    |
+
+### Parameters
+
+| Old parameter                                    | New parameter                            |
+| ------------------------------------------------ | ---------------------------------------- |
+| `--cluster_seq_identity`                         | `--clustering_min_seq_identity`          |
+| `--cluster_coverage`                             | `--clustering_min_coverage`              |
+| `--cluster_cov_mode`                             | `--clustering_cov_mode`                  |
+| `--cluster_size_threshold`                       | `--clustering_min_cluster_size`          |
+| `--clusters_per_chunk`                           | `--iterative_clusters_per_chunk`         |
+| `--skip_msa_trimming`                            | `--skip_seed_msa_trimming`               |
+| `--trim_ends_only`                               | `--seed_msa_trimming_ends_only`          |
+| `--gap_threshold`                                | `--seed_msa_trimming_max_gap_fraction`   |
+| `--skip_additional_sequence_recruiting`          | `--skip_recruiting`                      |
+| `--hmmsearch_evalue_cutoff`                      | `--search_evalue_cutoff`                 |
+| `--hmmsearch_query_length_threshold`             | `--recruit_min_model_coverage`           |
+| `--hmmsearch_family_redundancy_length_threshold` | `--family_redundancy_min_model_coverage` |
+| `--hmmsearch_family_similarity_length_threshold` | `--family_similarity_min_model_coverage` |
+| `--skip_family_redundancy_removal`               | `--family_redundancy_removal none`       |
+| `--skip_family_merging`                          | `--family_merging none`                  |
+| `--cluster_seq_identity_for_redundancy`          | `--seq_redundancy_min_seq_identity`      |
+| `--cluster_coverage_for_redundancy`              | `--seq_redundancy_min_coverage`          |
+| `--cluster_cov_mode_for_redundancy`              | `--seq_redundancy_cov_mode`              |
+| `--remove_duplicates_on_sequence`                | `--deduplicate_by sequence`              |
+| `--skip_phylogenetic_inference false`            | `--run_phylogenetic_inference`           |
+| `--save_mmseqs_db`                               | `--save_intermediates`                   |
+| `--save_mmseqs_clustering`                       | `--save_intermediates`                   |
+| `--save_mmseqs_chunked_fasta`                    | `--save_intermediates`                   |
+| `--save_hmmsearch_results`                       | `--save_intermediates`                   |
+| `--save_hmmsearch_filtered_fasta`                | `--save_intermediates`                   |
+| `--save_iterative_family_metadata`               | `--save_intermediates`                   |
+| `--save_non_redundant_fams_fasta`                | `--save_intermediates`                   |
+| `--clipkit_out_format`                           |                                          |
+| `--hmmsearch_write_target`                       |                                          |
+| `--hmmsearch_write_domain`                       |                                          |
+| `--save_non_redundant_seqs_fasta`                |                                          |
+| `--save_update_families_pre_clipped_fasta`       |                                          |
+| `--save_update_families_clipped_fasta`           |                                          |
+| `--skip_proteinfold_samplesheet`                 |                                          |
+| `--skip_proteinannotator_samplesheet`            |                                          |
+|                                                  | `--merged_family_name`                   |
+|                                                  | `--skip_update_refinement`               |
+
+> **NB:** Parameter has been **updated** if both old and new parameter information is present.
+> **NB:** Parameter has been **added** if just the new parameter information is present.
+> **NB:** Parameter has been **removed** if new parameter information isn't present.
+> An old name on the command line is ignored with a warning, and the run uses the default.
+
+### Output paths
+
+| Old path                                                      | New path                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
+| `hmm/library/<id>.lib.gz`                                     | `families/<id>/<id>.lib.gz`                            |
+| `archives/<id>/<id>_hmms.tar.gz`                              | `families/<id>/<id>.lib.gz`                            |
+| `seed_msa/filtered/`                                          | `families/<id>/<id>_seed_msas.tar.gz`                  |
+| `full_msa/filtered/`                                          | `families/<id>/<id>_full_msas.tar.gz`                  |
+| `fasta/non_redundant_sequences_filtered/`                     | `families/<id>/<id>_faa.tar.gz`                        |
+| `hmm/filtered/`                                               | `families/<id>/<id>.lib.gz`                            |
+| `family_reps/<id>/<id>.tsv`                                   | `families/<id>/<id>_members.tsv`                       |
+| `family_reps/<id>/<id>_reps.faa`                              | `families/<id>/<id>_reps.faa`                          |
+| `family_reps/<id>/<id>_meta_mqc.csv`                          | `families/<id>/<id>_meta_mqc.csv`                      |
+| `remove_redundancy/<id>/`                                     | `families/<id>/redundancy/`                            |
+| `remove_redundancy/merge_families/<id>/pooled_components.txt` | `families/<id>/redundancy/pooled_components.txt`       |
+| `remove_redundancy/merged_families/`                          | `families/<id>/`                                       |
+| `update_families/passed_through_families/`                    | `families/<id>/`                                       |
+| `proteinfold/, proteinannotator/`                             | `families/samplesheet.csv`                             |
+| `mmseqs/initial_clustering/mmseqs_createtsv/<id>.tsv`         | `clustering/<id>/<id>.tsv`                             |
+| `<id>_clustering_distribution_mqc.csv`                        | `clustering/<id>/<id>_clustering_distribution_mqc.csv` |
+| `phylogeny/cmaple/<id>/`                                      | `phylogeny/<id>/`                                      |
+
+> **NB:** Every other output is an intermediate, published under `intermediates/` (same sub-path as before) only with `--save_intermediates`.
+
 ## v2.6.0 - [2026/10/01]
 
 ### `Changed`
 
 - [#192](https://github.com/nf-core/proteinfamilies/pull/192)
-  - Updated nf-core modules and subworkflows to latest. `mgnifam` 4.0.0 now also writes a `<chunk>_mgnifam_stats.json` run summary, saved with the existing `--save_iterative_family_metadata`, and renames and reorders the columns of `<chunk>_metadata.csv`. Since mgnifam 3.0.0 a chunk in which a family crashed internally exits `3`, which stops the pipeline. (by @vagkaratzas)
+  - Updated nf-core modules and subworkflows to latest. `mgnifam` 4.0.0 now also writes a `<chunk>_mgnifam_stats.json` run summary, published with `--save_intermediates`, and renames and reorders the columns of `<chunk>_metadata.csv`. Since mgnifam 3.0.0 a chunk in which a family crashed internally exits `3`, which stops the pipeline. (by @vagkaratzas)
   - Added missing Font Awesome icons to the parameters and parameter groups of `nextflow_schema.json` ([#185](https://github.com/nf-core/proteinfamilies/issues/185)). (by @vagkaratzas)
 - [#189](https://github.com/nf-core/proteinfamilies/pull/189) - nf-core tools template update to 4.1.0. (by @vagkaratzas)
 
