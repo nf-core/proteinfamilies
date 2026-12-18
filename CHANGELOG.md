@@ -53,8 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
-- [#228](https://github.com/nf-core/proteinfamilies/issues/228) - Input sequence names with a `/` are kept; before, it was replaced with `_`. Updates no longer hold the same residues twice when such inputs match members of the existing full MSAs. (by @vagkaratzas)
-- [#227](https://github.com/nf-core/proteinfamilies/issues/227) - Merges with `--family_generation_algorithm iterative` no longer lose members that come from sequences named `<sequence>/<start>-<end>`. (by @vagkaratzas)
+- [#229](https://github.com/nf-core/proteinfamilies/pull/229)
+  - Input sequence names with a `/` are kept; before, it was replaced with `_`. Updates no longer hold the same residues twice when such inputs match members of the existing full MSAs ([#228](https://github.com/nf-core/proteinfamilies/issues/228)). (by @vagkaratzas)
+  - Merges with `--family_generation_algorithm iterative` no longer lose members that come from sequences named `<sequence>/<start>-<end>` ([#227](https://github.com/nf-core/proteinfamilies/issues/227)). (by @vagkaratzas)
 - [#225](https://github.com/nf-core/proteinfamilies/pull/225)
   - With `--run_phylogenetic_inference`, existing families kept as given with a full MSA get a tree too. (by @vagkaratzas)
   - Two families that share a representative sequence are both checked for redundancy; before, only one was. (by @vagkaratzas)
