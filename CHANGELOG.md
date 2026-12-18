@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every run writes each sample's final families to `families/<id>/`: an HMM library and seed MSA, full MSA and FASTA archives, ready to update in a later run.
 - The MultiQC report shows family generation (both algorithms and updates) and redundancy removal for each sample.
 - Family members keep the coordinates of their source protein (`<sequence>/<start>-<end>`), also after seed MSA trimming.
+- Input sequences keep their names: a `/` is no longer replaced with `_`.
 - Fixes that change results: updates with a gzipped FASTA searched only the first existing family, and updated families could differ between identical runs.
 - Breaking: new samplesheet columns (`id,fasta,existing_hmms,existing_seed_msas,existing_full_msas`), parameters renamed by pipeline stage, and new output paths (tables below). Intermediate files are only published with `--save_intermediates`.
 
@@ -52,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#228](https://github.com/nf-core/proteinfamilies/issues/228) - Input sequence names with a `/` are kept; before, it was replaced with `_`. Updates no longer hold the same residues twice when such inputs match members of the existing full MSAs. (by @vagkaratzas)
+- [#227](https://github.com/nf-core/proteinfamilies/issues/227) - Merges with `--family_generation_algorithm iterative` no longer lose members that come from sequences named `<sequence>/<start>-<end>`. (by @vagkaratzas)
 - [#225](https://github.com/nf-core/proteinfamilies/pull/225)
   - With `--run_phylogenetic_inference`, existing families kept as given with a full MSA get a tree too. (by @vagkaratzas)
   - Two families that share a representative sequence are both checked for redundancy; before, only one was. (by @vagkaratzas)
@@ -64,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updates with a gzipped FASTA search all existing families; before, only the first one was searched. (by @vagkaratzas)
   - Updated families no longer change between identical runs. (by @vagkaratzas)
   - Samplesheet rows with existing HMMs but no MSAs are no longer silently dropped. (by @vagkaratzas)
-  - With `--skip_preprocessing`, hits on input sequences named `<sequence>/<start>-<end>` are named in the coordinates of `<sequence>`: `seqA/10-200` hit on 3-180 gives `seqA/12-189`, not `seqA/10-200/3-180`. (by @vagkaratzas)
+  - Hits on input sequences named `<sequence>/<start>-<end>` are named in the coordinates of `<sequence>`: `seqA/10-200` hit on 3-180 gives `seqA/12-189`, not `seqA/10-200/3-180`. (by @vagkaratzas)
 - [#197](https://github.com/nf-core/proteinfamilies/pull/197) - Trimmed MSA rows are renamed to the residues they still hold, `<sequence>/<start>-<end>` ([#119](https://github.com/nf-core/proteinfamilies/issues/119)). (by @vagkaratzas)
 
 ### `Dependencies`
