@@ -49,7 +49,7 @@ Generate input amino acid sequence statistics with [`SeqFu`](https://github.com/
 9. Present family generation statistics (the same sections for both algorithms and for updates), redundancy removal counts, and the final families with their representatives ([`MultiQC`](http://multiqc.info/))
 
 The `iterative` family generation algorithm (`mgnifam`) can be used in place of steps 2-4 (alignment, trimming, model building and recruitment).
-In 3.0.0 it is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2).
+It is currently experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2).
 In a nutshell, `mgnifam` iterates through these steps to refine the protein family alignments and models,
 for up to three rounds, or until the family model has converged. For more information, see [usage.md](docs/usage.md#iterative).
 
