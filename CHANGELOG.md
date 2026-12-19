@@ -3,6 +3,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v3.0.1 - [2026/12/21]
+
+### `Fixed`
+
+- [#XXX](https://github.com/nf-core/proteinfamilies/pull/XXX)
+  - Runs that merge families no longer stop at random with `ConcurrentModificationException` ([#YYY](https://github.com/nf-core/proteinfamilies/issues/YYY)). (by @vagkaratzas)
+  - The full-size AWS test starts again: it launches Nextflow with the `v2` syntax parser, which typed parameters need. (by @vagkaratzas)
+
 ## v3.0.0 - Feta - [2026/12/18]
 
 ### :warning: Major enhancements
