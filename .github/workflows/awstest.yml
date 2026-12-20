@@ -19,6 +19,8 @@ jobs:
           compute_env: ${{ vars.TOWER_COMPUTE_ENV }}
           revision: ${{ github.sha }}
           workdir: s3://${{ vars.AWS_S3_BUCKET }}/work/proteinfamilies/work-${{ github.sha }}
+          # Typed params need Nextflow's v2 syntax parser
+          pre_run_script: export NXF_SYNTAX_PARSER=v2
           parameters: |
             {
               "outdir": "s3://${{ vars.AWS_S3_BUCKET }}/proteinfamilies/results-test-${{ github.sha }}"
