@@ -202,7 +202,7 @@ workflow PROTEINFAMILIES {
     // Each merged family with the families it replaced, listed per sample (published in main.nf)
     ch_merged_families = REMOVE_REDUNDANCY.out.merged_families
         .collectFile { meta, merges ->
-            [ "${meta.id}_merged_families.tsv", "merged_family\tmembers\n" + merges.sort { merge -> merge[0] }.collect { merged_id, members -> "${merged_id}\t${members}\n" }.join() ]
+            [ "${meta.id}_merged_families.tsv", "merged_family\tmembers\n" + merges.sort(false) { merge -> merge[0] }.collect { merged_id, members -> "${merged_id}\t${members}\n" }.join() ]
         }
 
     // Collect all final HMMs per sample and concatenate into a .lib.gz library

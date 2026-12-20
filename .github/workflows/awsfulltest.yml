@@ -30,6 +30,8 @@ jobs:
           compute_env: ${{ vars.TOWER_COMPUTE_ENV }}
           revision: ${{ steps.revision.outputs.revision }}
           workdir: s3://${{ vars.AWS_S3_BUCKET }}/work/proteinfamilies/work-${{ steps.revision.outputs.revision }}
+          # Typed params need Nextflow's v2 syntax parser
+          pre_run_script: export NXF_SYNTAX_PARSER=v2
           nextflow_config: |
             plugins {
               id 'nf-slack@0.5.0'

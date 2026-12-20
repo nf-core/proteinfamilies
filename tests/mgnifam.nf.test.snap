@@ -116,7 +116,7 @@
                     "tar": 1.34
                 },
                 "Workflow": {
-                    "nf-core/proteinfamilies": "v3.0.0"
+                    "nf-core/proteinfamilies": "v3.0.1"
                 }
             },
             [
