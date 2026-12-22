@@ -8,7 +8,8 @@ process EXTRACT_UNASSIGNED_SEQS {
         'community.wave.seqera.io/library/python:3.13.1--d00663700fcc8bcf' }"
 
     input:
-    tuple val(meta), path(fasta), path(families, stageAs: "families/*") // families: [] if no family was updated
+    // Staged in a subfolder: an output of the same name would overwrite the user's file through its link
+    tuple val(meta), path(fasta, stageAs: "input/*"), path(families, stageAs: "families/*") // families: [] if no family was updated
 
     output:
     tuple val(meta), path("${prefix}.faa.gz"), emit: fasta

@@ -71,6 +71,30 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - fasta named like the output - full msas") {
+        // The task must not write through the link to the input file
+        when {
+            process {
+                """
+                def fasta = file("$launchDir/same_pool.faa")
+                fasta.text = '>p\\nACDEFGHIKL\\n'
+                def aln = file('same_fam1.aln')
+                aln.text = '>q\\nMN-PQ\\n'
+                input[0] = channel.of([ [ id: 'same' ], fasta, [ aln ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("$launchDir/same_pool.faa").readLines() == ['>p', 'ACDEFGHIKL'] },
+                { assert path(process.out.fasta[0][1]).fileName.toString() == 'same_pool.faa' },
+                { assert path(process.out.fasta[0][1]).readLines() == ['>p', 'ACDEFGHIKL', '>q', 'MNPQ'] }
+            )
+        }
+    }
+
     test("proteinfamilies - fasta - full msas - stub") {
 
         options "-stub"

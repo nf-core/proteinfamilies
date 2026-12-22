@@ -8,7 +8,8 @@ process FILTER_RECRUITED {
         'community.wave.seqera.io/library/biopython:1.85--6f761292fa9881b4' }"
 
     input:
-    tuple val(meta), path(domtbl), path(fa)
+    // Staged in a subfolder: an output of the same name would overwrite the user's file through its link
+    tuple val(meta), path(domtbl), path(fa, stageAs: "input/*")
     val(length_threshold)
 
     output:

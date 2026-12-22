@@ -53,6 +53,30 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - fasta named like the output - families") {
+        // The task must not write through the link to the input file
+        when {
+            process {
+                """
+                def fasta = file("$launchDir/same_unassigned.faa.gz")
+                fasta.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>p\\nACDEFGHIKL\\n>q\\nMNPQRSTVWY\\n' } }
+                def fam1 = file('same_fam1.faa')
+                fam1.text = '>p/3-8 fam1\\nDEFGHI\\n'
+                input[0] = channel.of([ [ id: 'same' ], fasta, [ fam1 ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("$launchDir/same_unassigned.faa.gz").linesGzip == ['>p', 'ACDEFGHIKL', '>q', 'MNPQRSTVWY'] },
+                { assert path(process.out.fasta[0][1]).fileName.toString() == 'same_unassigned.faa.gz' },
+                { assert path(process.out.fasta[0][1]).linesGzip == ['>q', 'MNPQRSTVWY'] }
+            )
+        }
+    }
+
     test("proteinfamilies - fasta - families - stub") {
 
         options "-stub"

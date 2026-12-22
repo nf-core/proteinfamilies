@@ -84,6 +84,33 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - hmmsearch - fasta named like the output") {
+        // The task must not write through the link to the input file
+        when {
+            process {
+                """
+                def fasta = file("$launchDir/same_1.faa.gz")
+                fasta.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>p\\nACDEFGHIKL\\n>q\\nMNPQRSTVWY\\n' } }
+                def domtbl = file('same.domtbl.gz')
+                domtbl.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
+                    'p - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 3 8 3 8 0.99 -\\n'
+                } }
+                input[0] = channel.of([ [ id: 'same', chunk: 1 ], domtbl, fasta ])
+                input[1] = 0.9
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("$launchDir/same_1.faa.gz").linesGzip == ['>p', 'ACDEFGHIKL', '>q', 'MNPQRSTVWY'] },
+                { assert path(process.out.fasta[0][1]).fileName.toString() == 'same_1.faa.gz' },
+                { assert path(process.out.fasta[0][1]).linesGzip == ['>p/3-8', 'DEFGHI'] }
+            )
+        }
+    }
+
     test("proteinfamilies - hmmsearch - fasta - stub") {
 
         options "-stub"
