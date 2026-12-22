@@ -208,6 +208,8 @@ def main(args: Sequence[str] | None = None) -> None:
         futures = []
         for chunk_num, (_, members) in enumerate(clusters, 1):
             futures.append(executor.submit(write_cluster, prefix, chunk_num, members, sequences, args.out_folder))
+        for future in futures:
+            future.result()  # raises what the thread raised
 
     print(f"Done. {len(clusters)} clusters written to {args.out_folder}")
 
