@@ -87,6 +87,11 @@ def extract_rep_sequences(clustering: str, sequences: str, out_fasta: str) -> No
             if record.id in unique_representatives:
                 matching_records.append(record)
 
+    # The clusters come from this FASTA, so a missing representative means that the names do not match
+    missing = sorted(unique_representatives - {record.id for record in matching_records})
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} cluster representatives are not in {sequences}: {', '.join(missing[:5])}")
+
     # Write the matching sequences to the output fasta file
     with open(out_fasta, "w") as output_file:
         SeqIO.write(matching_records, output_file, "fasta")

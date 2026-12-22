@@ -84,4 +84,26 @@ nextflow_process {
             )
         }
     }
+
+    test("representatives that are not in the FASTA stop the task") {
+        when {
+            process {
+                """
+                def clustering = file('missing.tsv')
+                clustering.text = 'a\\ta\\nlost_2\\tlost_2\\nlost_1\\tlost_1\\n'
+                def fasta = file('present.faa')
+                fasta.text = '>a\\nMKV\\n'
+                input[0] = channel.of([ [ id: 'missing' ], clustering ])
+                input[1] = channel.of([ [ id: 'missing' ], fasta ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('2 cluster representatives are not in present.faa: lost_1, lost_2') }
+            )
+        }
+    }
 }

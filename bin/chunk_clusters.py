@@ -145,8 +145,7 @@ def write_cluster(
     output_file = os.path.join(out_folder, f"{prefix}_{chunk_num}.faa")
     with open(output_file, "w") as out_handle:
         for member in members:
-            if member in sequences:
-                SeqIO.write(sequences[member], out_handle, "fasta")
+            SeqIO.write(sequences[member], out_handle, "fasta")
     return output_file
 
 
@@ -201,6 +200,10 @@ def main(args: Sequence[str] | None = None) -> None:
 
     # Step 3: Load only sequences of clusters above threshold
     sequences = load_sequences(args.sequences, needed_ids)
+    # The clusters come from this FASTA, so a missing member means that the names do not match
+    missing = sorted(needed_ids - sequences.keys())
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} cluster members are not in {args.sequences}: {', '.join(missing[:5])}")
     print("Required sequences loaded.")
 
     # Step 4: Parallel output writing
