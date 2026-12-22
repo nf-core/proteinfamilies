@@ -196,10 +196,10 @@
                 "qc/mgnifams_test/mgnifams_test_before_mqc.txt"
             ],
             [
-                "mgnifams_test_members.tsv:md5,84352ddab0a87d0761c2fc66214fa8b8",
-                "mgnifams_test_meta_mqc.csv:md5,0dc67b770e8b4ef2b4d0f0c063a3602c",
-                "mgnifams_test_reps.faa:md5,b84c601b8533b9c457804ab3804c01fe",
-                "redundant_fam_ids.txt:md5,731a5c6e1ad59766a37ef026001c11d1",
+                "mgnifams_test_members.tsv:md5,430b32fdbf762f923fd6661039d4d4a4",
+                "mgnifams_test_meta_mqc.csv:md5,80b0640cc2e964bd5d378dc796564827",
+                "mgnifams_test_reps.faa:md5,4c174f94f680557956c4bfb84e1b92c3",
+                "redundant_fam_ids.txt:md5,2fc9ba986ce8e89a503223712b9481c7",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
                 "multiqc_family-generation-full-msa-size-plot.txt:md5,7e765cde4317064a56839c7bab7ac4f1",
@@ -215,15 +215,15 @@
                 "mgnifams_test_before_mqc.txt:md5,45de3e3c31c354347494309581b9ad2a"
             ],
             [
-                "mgnifams_test_faa.tar.gz: mgnifams_test_1.faa, mgnifams_test_2.faa, mgnifams_test_3.faa, mgnifams_test_5.faa, mgnifams_test_7.faa",
-                "mgnifams_test_full_msas.tar.gz: mgnifams_test_1.aln, mgnifams_test_2.aln, mgnifams_test_3.aln, mgnifams_test_5.aln, mgnifams_test_7.aln",
-                "mgnifams_test_seed_msas.tar.gz: mgnifams_test_1.aln, mgnifams_test_2.aln, mgnifams_test_3.aln, mgnifams_test_5.aln, mgnifams_test_7.aln"
+                "mgnifams_test_faa.tar.gz: mgnifams_test_1.faa, mgnifams_test_2.faa, mgnifams_test_5.faa, mgnifams_test_6.faa, mgnifams_test_7.faa",
+                "mgnifams_test_full_msas.tar.gz: mgnifams_test_1.aln, mgnifams_test_2.aln, mgnifams_test_5.aln, mgnifams_test_6.aln, mgnifams_test_7.aln",
+                "mgnifams_test_seed_msas.tar.gz: mgnifams_test_1.aln, mgnifams_test_2.aln, mgnifams_test_5.aln, mgnifams_test_6.aln, mgnifams_test_7.aln"
             ],
             [
-                "mgnifams_test.lib.gz: mgnifams_test_1, mgnifams_test_2, mgnifams_test_3, mgnifams_test_5, mgnifams_test_7"
+                "mgnifams_test.lib.gz: mgnifams_test_1, mgnifams_test_2, mgnifams_test_5, mgnifams_test_6, mgnifams_test_7"
             ]
         ],
-        "timestamp": "2026-12-14T10:58:07.544207989",
+        "timestamp": "2026-12-22T15:04:12.47355049",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

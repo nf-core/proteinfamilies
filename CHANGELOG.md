@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `-resume` no longer repeats most of an update: the removal of redundant sequences wrote its output over the hits of the step before it. (by @vagkaratzas)
 - [#256](https://github.com/nf-core/proteinfamilies/issues/256)
   - Families of the `standard` algorithm, updated families and merged families only take domains that are significant on their own: the independent E-value of the domain must be at most `--search_evalue_cutoff`. Before, only the whole sequence was tested, so a protein with one good domain could bring in a second, insignificant one. Results change slightly. (by @vagkaratzas)
+- [#238](https://github.com/nf-core/proteinfamilies/issues/238)
+  - Redundancy removal keeps more families: only a family that is kept removes another, so proteins are no longer lost to a family that was itself removed. Families of equal size are decided by the length and ID of their representative, and by name only if these are equal too, so the result depends less on `--iterative_clusters_per_chunk`. (by @vagkaratzas)
 
 ### `Changed`
 

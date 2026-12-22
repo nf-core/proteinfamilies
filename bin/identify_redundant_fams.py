@@ -182,23 +182,22 @@ def read_ids(filepath: str | None) -> set[str]:
 
 def process_redundant(
     redundant_df: pd.DataFrame,
-    family_to_size: dict[str, int],
+    family_to_rank: dict[str, tuple],
     redundant_ids_file: str,
     skip_family_redundancy_removal: bool,
     updated_ids: set[str],
     skip_updated_family_redundancy_removal: bool = False,
 ) -> set[str]:
     """
-    Determine which family to discard for each redundant pair. An updated family is never
-    discarded: against a created family the created one is, and two updated families are both
-    kept; with skip_updated_family_redundancy_removal, pairs with an updated family are skipped.
-    Otherwise the smaller one is marked redundant. For equal-sized pairs, the
-    alphabetically later name is chosen — this ensures deterministic, collision-free
-    deduplication without marking both directions. Returns the set of redundant family names.
+    Go through the families of the redundant pairs in a fixed order, updated ones first, then by
+    rank (larger first), and discard a family only when it is redundant with one already kept: a
+    discarded family never removes another. An updated family is never discarded, so two redundant
+    updated families are both kept; with skip_updated_family_redundancy_removal, pairs with an
+    updated family are skipped. Returns the set of redundant family names.
 
     Args:
         redundant_df (pandas.DataFrame): Redundant candidate hits.
-        family_to_size (dict[str, int]): Mapping from family ID to family size.
+        family_to_rank (dict[str, tuple]): Mapping from family ID to its sort key, best family first.
         redundant_ids_file (str): Output path for redundant family IDs.
         skip_family_redundancy_removal (bool): Whether to suppress redundant-family output.
         updated_ids (set[str]): Updated (existing) family IDs, never marked redundant.
@@ -212,29 +211,20 @@ def process_redundant(
     if skip_family_redundancy_removal:
         return redundant_fam_names
 
-    redundant_df = redundant_df.drop(columns=["qlen", "env from", "env to"])
-    redundant_df["query size"] = redundant_df["query name"].map(family_to_size)
-    redundant_df["target size"] = redundant_df["target name"].map(family_to_size)
+    neighbours: dict[str, set[str]] = {}
+    for query, target in zip(redundant_df["query name"], redundant_df["target name"]):
+        if skip_updated_family_redundancy_removal and (query in updated_ids or target in updated_ids):
+            continue
+        neighbours.setdefault(query, set()).add(target)
+        neighbours.setdefault(target, set()).add(query)
 
-    for _, row in redundant_df.iterrows():
-        query = row["query name"]
-        target = row["target name"]
-        query_size = int(row["query size"])
-        target_size = int(row["target size"])
-
-        if query in updated_ids or target in updated_ids:
-            if skip_updated_family_redundancy_removal:
-                continue
-            if query not in updated_ids:
-                redundant_fam_names.add(query)
-            elif target not in updated_ids:
-                redundant_fam_names.add(target)
-        elif query_size < target_size:
-            redundant_fam_names.add(query)
-        elif target_size < query_size:
-            redundant_fam_names.add(target)
-        else: # sizes equal, keep alphabetically first as non-redundant to avoid triangular deletions
-            redundant_fam_names.add(max(query, target))
+    kept = set()
+    # The name comes last: it depends on the chunks, but a few families share everything before it
+    for name in sorted(neighbours, key=lambda n: (n not in updated_ids, family_to_rank[n], n)):
+        if name in updated_ids or not neighbours[name] & kept:
+            kept.add(name)
+        else:
+            redundant_fam_names.add(name)
 
     with open(redundant_ids_file, "w") as f:
         for name in sorted(redundant_fam_names):
@@ -321,7 +311,9 @@ def process_family_similarity(
         skip_updated_family_redundancy_removal (bool): Whether to skip pairs with an updated family.
     """
     mapping_df = pd.read_csv(
-        mapping, comment="#", usecols=["Family Id", "Size", "Representative Id"]
+        mapping,
+        comment="#",
+        usecols=["Family Id", "Size", "Representative Length", "Representative Id"],
     )
     domtbl_df = pd.read_csv(
         domtbl, sep=r"\s+", comment="#", header=None, usecols=[0, 3, 5, 19, 20]
@@ -338,13 +330,22 @@ def process_family_similarity(
     representative_to_family = dict(
         zip(mapping_df["Representative Id"], mapping_df["Family Id"])
     )
-    family_to_size = dict(zip(mapping_df["Family Id"], mapping_df["Size"]))
+    # The ID holds the region of a cut representative. str(): "NA" is read as a float
+    family_to_rank = {
+        family: (-size, -length, str(representative))
+        for family, size, length, representative in zip(
+            mapping_df["Family Id"],
+            mapping_df["Size"],
+            mapping_df["Representative Length"],
+            mapping_df["Representative Id"],
+        )
+    }
 
-    domtbl_df = remove_self_hits(domtbl_df, representative_to_family, set(family_to_size))
+    domtbl_df = remove_self_hits(domtbl_df, representative_to_family, set(family_to_rank))
 
     redundant_df, similar_df = filter_and_label_similar(domtbl_df, redundancy_length_threshold, similarity_length_threshold, skip_family_redundancy_removal)
 
-    redundant_fam_names = process_redundant(redundant_df, family_to_size, redundant_ids_file, skip_family_redundancy_removal, updated_ids, skip_updated_family_redundancy_removal)
+    redundant_fam_names = process_redundant(redundant_df, family_to_rank, redundant_ids_file, skip_family_redundancy_removal, updated_ids, skip_updated_family_redundancy_removal)
 
     process_similar(similar_df, redundant_fam_names, pairwise_similarities_file, similar_ids_file, unmergeable_ids)
 

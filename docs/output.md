@@ -389,7 +389,7 @@ The converged records indicate which of the families optimized their model withi
 
 Unless both `--family_redundancy_removal` and `--family_merging` are set to `none`, `hmmer/hmmsearch` matches each family representative sequence against the other family HMMs:
 
-- **Redundant** families (representative hits another family's HMM above `--family_redundancy_min_model_coverage`): the smaller family is removed.
+- **Redundant** families (representative hits another family's HMM above `--family_redundancy_min_model_coverage`): the smaller family is removed, if the larger one is kept. Of two families of equal size, the one with the longer representative is kept; if the lengths are equal too, the ID of the representative decides.
 - **Similar** families (above `--family_similarity_min_model_coverage`, which must be lower than the redundancy threshold, unless `--family_redundancy_removal none`): their seed alignments are pooled, and each pool is rebuilt into one merged family by the family generation step once more (unless `--family_merging none`).
   - Pooled families are replaced by their merged family; similar families left out of every pool are kept.
   - A merged family recruits from the sequences its families were built from.

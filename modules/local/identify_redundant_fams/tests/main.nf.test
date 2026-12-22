@@ -125,6 +125,48 @@ nextflow_process {
         }
     }
 
+    // Every hit covers the whole model, so each hit pair is redundant. Families: [ name, size, representative length, representative ]
+    [
+        [ 'a removed family removes no other', [['A', 100, 100, 'a'], ['B', 50, 100, 'b'], ['C', 20, 100, 'c']], [['A', 'B'], ['B', 'C']], [], 'all', ['B'] ],
+        [ 'an updated family removes a larger created one', [['A', 100, 100, 'a'], ['B', 50, 100, 'b']], [['A', 'B']], ['B'], 'all', ['A'] ],
+        [ 'created_only skips the pairs of updated families', [['A', 100, 100, 'a'], ['B', 50, 100, 'b'], ['C', 20, 100, 'c']], [['A', 'B'], ['B', 'C']], ['A'], 'created_only', ['C'] ],
+        [ 'none removes nothing', [['A', 100, 100, 'a'], ['B', 50, 100, 'b'], ['C', 20, 100, 'c']], [['A', 'B'], ['B', 'C']], [], 'none', [] ],
+        [ 'equal sizes are decided by the representative', [['fam_1', 10, 120, 'b'], ['fam_2', 10, 100, 'a'], ['fam_3', 10, 100, 'c'], ['fam_4', 10, 100, 'd']], [['fam_1', 'fam_2'], ['fam_3', 'fam_4']], [], 'all', ['fam_2', 'fam_4'] ],
+        [ 'equal sizes are decided by the representative, names swapped', [['fam_2', 10, 120, 'b'], ['fam_1', 10, 100, 'a'], ['fam_4', 10, 100, 'c'], ['fam_3', 10, 100, 'd']], [['fam_1', 'fam_2'], ['fam_3', 'fam_4']], [], 'all', ['fam_1', 'fam_3'] ],
+    ].each { name, families, hits, updated, removal, expected ->
+        test("proteinfamilies - family redundancy - ${name}") {
+
+            when {
+                params {
+                    family_redundancy_removal = removal
+                }
+                process {
+                    """
+                    def mapping = file("families_meta_mqc.csv")
+                    mapping.text = '"Sample Name","Family Id","Size","Representative Length","Representative Id","Region","Sequence"\\n' +
+                        ${families.inspect()}.collect { fam, size, length, rep -> "\\"\${fam}\\",\\"\${fam}\\",\${size},\${length},\\"\${rep}\\",\\"1-\${length}\\",\\"M\\"\\n" }.join()
+                    def domtbl = file("families.domtbl")
+                    domtbl.text = ${hits.inspect()}.collect { target, query ->
+                        [target, '-', 100, query, '-', 100, '1e-30', 100, 0, 1, 1, '1e-30', '1e-30', 100, 0, 1, 100, 1, 100, 1, 100, 0.99, '-'].join(' ') + '\\n'
+                    }.join()
+                    input[0] = channel.of([ [ id: 'mqc' ], mapping ])
+                    input[1] = channel.of([ [ id: 'domtbl' ], domtbl ])
+                    input[2] = channel.of([ [ id: 'roles' ], ${updated.inspect()} ])
+                    input[3] = 1.0
+                    input[4] = 0.9
+                    """
+                }
+            }
+
+            then {
+                assertAll(
+                    { assert process.success },
+                    { assert path(process.out.redundant_ids[0][1]).readLines() == expected }
+                )
+            }
+        }
+    }
+
     test("proteinfamilies - family similarity - family_merging created_only") {
         // Every hit is similar, none redundant: pairs with the updated 7 are left out
         when {
