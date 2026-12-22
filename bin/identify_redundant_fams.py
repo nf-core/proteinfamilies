@@ -314,9 +314,21 @@ def process_family_similarity(
         mapping,
         comment="#",
         usecols=["Family Id", "Size", "Representative Length", "Representative Id"],
+        # names such as '001', '1e5' or 'NA' stay as written
+        dtype={"Family Id": str, "Representative Id": str},
+        keep_default_na=False,
     )
+    # names= allows a table without hits
     domtbl_df = pd.read_csv(
-        domtbl, sep=r"\s+", comment="#", header=None, usecols=[0, 3, 5, 19, 20]
+        domtbl,
+        sep=r"\s+",
+        comment="#",
+        header=None,
+        names=range(23),
+        index_col=False,
+        usecols=[0, 3, 5, 19, 20],
+        dtype={0: str, 3: str},
+        keep_default_na=False,
     ).rename(
         columns={
             0: "target name",
@@ -330,9 +342,9 @@ def process_family_similarity(
     representative_to_family = dict(
         zip(mapping_df["Representative Id"], mapping_df["Family Id"])
     )
-    # The ID holds the region of a cut representative. str(): "NA" is read as a float
+    # The ID holds the region of a cut representative
     family_to_rank = {
-        family: (-size, -length, str(representative))
+        family: (-size, -length, representative)
         for family, size, length, representative in zip(
             mapping_df["Family Id"],
             mapping_df["Size"],

@@ -45,18 +45,6 @@ output:
           pattern: "pooled_components.txt"
           ontologies:
             - edam: "http://edamontology.org/format_2330" # Textual format
-  pooled_ids:
-    - - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1' ]`
-      - "pooled_fam_ids.txt":
-          type: file
-          description: Every pooled family id, one per line (the families the merges replace)
-          pattern: "pooled_fam_ids.txt"
-          ontologies:
-            - edam: "http://edamontology.org/format_2330" # Textual format
   versions_python:
     - - ${task.process}:
           type: string

@@ -133,6 +133,10 @@ nextflow_process {
         [ 'none removes nothing', [['A', 100, 100, 'a'], ['B', 50, 100, 'b'], ['C', 20, 100, 'c']], [['A', 'B'], ['B', 'C']], [], 'none', [] ],
         [ 'equal sizes are decided by the representative', [['fam_1', 10, 120, 'b'], ['fam_2', 10, 100, 'a'], ['fam_3', 10, 100, 'c'], ['fam_4', 10, 100, 'd']], [['fam_1', 'fam_2'], ['fam_3', 'fam_4']], [], 'all', ['fam_2', 'fam_4'] ],
         [ 'equal sizes are decided by the representative, names swapped', [['fam_2', 10, 120, 'b'], ['fam_1', 10, 100, 'a'], ['fam_4', 10, 100, 'c'], ['fam_3', 10, 100, 'd']], [['fam_1', 'fam_2'], ['fam_3', 'fam_4']], [], 'all', ['fam_1', 'fam_3'] ],
+        [ 'numeric names stay as written', [['001', 100, 100, 'a'], ['002', 50, 100, 'b']], [['001', '002']], [], 'all', ['002'] ],
+        [ 'updated families with numeric names are kept', [['001', 100, 100, 'a'], ['002', 50, 100, 'b']], [['001', '002']], ['001', '002'], 'all', [] ],
+        [ 'NA and 1e5 are names', [['NA', 100, 100, 'a'], ['1e5', 50, 100, 'b']], [['NA', '1e5']], [], 'all', ['1e5'] ],
+        [ 'a table without hits removes nothing', [['A', 100, 100, 'a']], [], [], 'all', [] ],
     ].each { name, families, hits, updated, removal, expected ->
         test("proteinfamilies - family redundancy - ${name}") {
 
