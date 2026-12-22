@@ -150,6 +150,31 @@ nextflow_process {
         }
     }
 
+    test("a plain FASTA with .gz inside its name") {
+        when {
+            process {
+                """
+                def clustering = file('plain.tsv')
+                clustering.text = 'a\\ta\\n'
+                def fasta = file('plain.gz.faa')
+                fasta.text = '>a\\nMKV\\n'
+                input[0] = channel.of([ [ id: 'plain' ], clustering ])
+                input[1] = channel.of([ [ id: 'plain' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.fasta_chunks[0][1]).text == '>a\nMKV\n' }
+            )
+        }
+    }
+
     test("a cluster file that cannot be written stops the task") {
         // The clustering file has the longest name a file can have, so the longer output names fail
         when {
