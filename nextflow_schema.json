@@ -308,6 +308,7 @@
                 "iterative_clusters_per_chunk": {
                     "type": "integer",
                     "default": 1000,
+                    "minimum": 1,
                     "description": "Number of clusters handed to each family generation task by the 'iterative' algorithm.",
                     "help_text": "Only used when family_generation_algorithm is 'iterative', which generates many families per task. Smaller chunks parallelise better and resume at a finer granularity, at the cost of more tasks. The 'standard' algorithm always processes a single cluster per task.",
                     "fa_icon": "fas fa-layer-group"

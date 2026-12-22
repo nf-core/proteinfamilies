@@ -25,11 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - An update no longer fails when every input sequence of a sample already belongs to one of its families; the sample keeps its updated families and creates none. (by @vagkaratzas)
 - [#255](https://github.com/nf-core/proteinfamilies/issues/255)
   - With `--skip_recruiting`, an update no longer makes new families from sequences that hit an updated family but were dropped as near-duplicates. (by @vagkaratzas)
+- [#243](https://github.com/nf-core/proteinfamilies/issues/243)
+  - Merging families works with `--alignment_tool mafft`, and with `--skip_seed_msa_trimming --skip_recruiting` the FASTA files of merged families no longer contain alignment gaps. (by @vagkaratzas)
+- [#254](https://github.com/nf-core/proteinfamilies/issues/254)
+  - A `>` inside a sequence description, such as `3'->5' exoribonuclease`, no longer stops the `standard` algorithm or gives wrong records when families are merged or updated. (by @vagkaratzas)
 
 ### `Changed`
 
 - [#253](https://github.com/nf-core/proteinfamilies/issues/253)
   - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
+- [#245](https://github.com/nf-core/proteinfamilies/issues/245)
+  - `--iterative_clusters_per_chunk` must be at least 1 (`-1` was accepted and gave no families and no error), and `hmmsearch` no longer writes alignments to its text output, which saves disk space in the work directory. (by @vagkaratzas)
 
 ## v3.0.1 - Feta - [2026/12/20]
 

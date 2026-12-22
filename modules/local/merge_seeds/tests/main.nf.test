@@ -75,6 +75,8 @@ nextflow_process {
             def merged = file(process.out.merged_seed_msa[0][1]).text
             assertAll(
                 { assert process.success },
+                // Without recruiting, these records become the family's FASTA: no gaps
+                { assert merged == ">keep_1\nMKVLATGGHKLS\n>keep_2\nMKVLAGGHRRKLS\n>keep_3\nMKILATGGHKLS\n" },
                 // The three residue-carrying records survive, the two all-gap ones are gone
                 { assert snapshot(
                     merged.count('>'),
@@ -82,6 +84,28 @@ nextflow_process {
                     merged.contains('all_gap_2'),
                     process.out.merged_seed_msa
                     ).match()}
+            )
+        }
+    }
+
+    test("proteinfamilies - aln - '>' in a description") {
+        when {
+            process {
+                """
+                def fam = file('arrow_test_1.aln')
+                fam.text = ">seq_1 3'->5' exoribonuclease\\nMKVLATGGH--KLS\\n>seq_2 a > b\\nMKVLA-GGHRRKLS\\n"
+
+                input[0] = channel.of([ [ id: 'test_similarities', merged_id: 'arrow_test' ], "arrow_test_1" ])
+                input[1] = channel.of([ [ id: 'test_aln' ], [ fam ] ])
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.merged_seed_msa[0][1]).text == ">seq_1 3'->5' exoribonuclease\nMKVLATGGHKLS\n>seq_2 a > b\nMKVLAGGHRRKLS\n" }
             )
         }
     }

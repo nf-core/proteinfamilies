@@ -13,7 +13,8 @@ process MERGE_SEEDS {
     path(sequences, stageAs: "sequences/*")
 
     output:
-    tuple val(meta), path("${prefix}.fas")         , emit: merged_seed_msa
+    // Not '.fas': MAFFT writes ${prefix}.fas from this file
+    tuple val(meta), path("${prefix}.afa")         , emit: merged_seed_msa
     tuple val(meta), path("${prefix}_clusters.tsv"), emit: clusters, optional: true
     tuple val("${task.process}"), val('python'), eval("python --version 2>&1 | sed 's/Python //'"), emit: versions_python, topic: versions
 
@@ -27,14 +28,14 @@ process MERGE_SEEDS {
     merge_seeds.py \\
         --list "${similarities}" \\
         --folder seed_msa \\
-        --out_file ${prefix}.fas \\
+        --out_file ${prefix}.afa \\
         ${clusters_args}
     """
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.fas
+    touch ${prefix}.afa
     ${sequences ? "touch ${prefix}_clusters.tsv" : ''}
     """
 }

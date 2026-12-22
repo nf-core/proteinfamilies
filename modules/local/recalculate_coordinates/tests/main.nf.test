@@ -72,6 +72,29 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - aln - '>' in a description") {
+        when {
+            process {
+                """
+                def untrimmed = file('arrow.aln')
+                untrimmed.text = ">a 3'->5' exoribonuclease\\n-MKVLA-\\n>b x > y\\nAMKVLAQ\\n"
+                def log = file('arrow.clipkit.log')
+                log.text = (1..7).collect { "\${it} \${it in [1, 7] ? 'trim' : 'keep'} other 0.5" }.join('\\n') + '\\n'
+
+                input[0] = channel.of([ [ id: 'arrow' ], untrimmed, log ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.alignment[0][1]).text == ">a 3'->5' exoribonuclease\nMKVLA\n>b/2-6 x > y\nMKVLA\n" },
+                { assert file(process.out.fasta[0][1]).text == ">a 3'->5' exoribonuclease\nMKVLA\n>b/2-6 x > y\nMKVLA\n" }
+            )
+        }
+    }
+
     test("proteinfamilies - aln - stub") {
 
         options "-stub"

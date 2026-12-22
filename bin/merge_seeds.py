@@ -3,11 +3,11 @@
 ## Originally written by Evangelos Karatzas and released under the MIT license.
 ## See git repository (https://github.com/nf-core/proteinfamilies) for full license text.
 """
-Concatenates seed MSA files for a given list of family IDs into a single merged alignment
-file, used as the starting point for rebuilding a merged family HMM. With --sequences, the
-same membership is also written as a headerless representative<TAB>member TSV, the cluster
-format the iterative family-generation algorithm rebuilds families from. Its members are the
-searched sequences the seed records were cut from, each once.
+Concatenates the ungapped sequences of the seed MSA files of a given list of family IDs into a
+single FASTA file, used as the starting point for rebuilding a merged family HMM. With
+--sequences, the same membership is also written as a headerless representative<TAB>member TSV,
+the cluster format the iterative family-generation algorithm rebuilds families from. Its members
+are the searched sequences the seed records were cut from, each once.
 """
 
 import sys
@@ -48,7 +48,7 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         required=True,
         metavar="FILE",
         type=str,
-        help="Path to output merged alignment file.",
+        help="Path to output FASTA file of the merged, ungapped sequences.",
     )
     parser.add_argument(
         "-c",
@@ -84,9 +84,9 @@ def alignment_stem(filename: str) -> str:
     return os.path.splitext(filename)[0]
 
 
-def keep_non_empty_records(content: str) -> list[str]:
+def keep_non_empty_records(content: str) -> tuple[list[str], int]:
     """
-    Split a FASTA alignment into records, dropping any that contain no residues.
+    Split a FASTA alignment into ungapped records, dropping any that contain no residues.
 
     Gap-trimming (ClipKIT) removes columns but never rows, so a member whose residues all
     fell inside the trimmed columns survives as an all-gap record. Such records carry no
@@ -96,17 +96,21 @@ def keep_non_empty_records(content: str) -> list[str]:
         content (str): Contents of a FASTA-format alignment file.
 
     Returns:
-        list[str]: Records that still hold at least one residue, as FASTA blocks.
+        tuple[list[str], int]: Records that still hold at least one residue, as FASTA blocks
+            without gaps, and the number of records dropped.
     """
     kept = []
+    # Only at a line start: descriptions can hold a '>'
+    records = re.split(r"^>", content, flags=re.M)[1:]
 
-    for record in content.split(">")[1:]:
+    for record in records:
         header, _, sequence = record.partition("\n")
         # '-' and '.' are both gap characters in the alignment formats handled here
-        if sequence.replace("-", "").replace(".", "").strip():
-            kept.append(f">{header}\n{sequence.strip()}")
+        sequence = re.sub(r"[-.\s]", "", sequence)
+        if sequence:
+            kept.append(f">{header}\n{sequence}")
 
-    return kept
+    return kept, len(records) - len(kept)
 
 
 def region(name: str) -> tuple[str, int, float]:
@@ -168,7 +172,7 @@ def merge_selected_alignments(
     Args:
         family_ids (list[str]): Family IDs whose alignments should be concatenated.
         folder (str): Directory containing per-family seed alignments.
-        out_file (str): Output path for the merged alignment file.
+        out_file (str): Output path for the merged, ungapped sequences.
         out_clusters (str): Output path for the representative<TAB>member TSV.
         sequences (str): FASTA the families were recruited from, needed for out_clusters.
     """
@@ -183,8 +187,8 @@ def merge_selected_alignments(
             with open_func(fname, "rt") as f:
                 content = f.read().strip()
                 if content:
-                    kept = keep_non_empty_records(content)
-                    dropped_records += content.count(">") - len(kept)
+                    kept, dropped = keep_non_empty_records(content)
+                    dropped_records += dropped
                     if kept:
                         merged_contents.extend(kept)
                         merged_files += 1
@@ -196,7 +200,6 @@ def merge_selected_alignments(
 
     if merged_contents:
         with open(out_file, "w") as out:
-            # Literal concatenation of FASTA blocks — valid for any FASTA-format alignment.
             out.write("\n".join(merged_contents) + "\n")
         # The merged families become one cluster; its representative is the first member,
         # which is itself listed as a member, as in MMseqs2 cluster output. Names as in the
