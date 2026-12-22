@@ -21,12 +21,14 @@ process SPLIT_FAMILY_HITS {
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
     """
     split_family_hits.py \\
         --fasta ${fasta} \\
         --domtbl ${domtbl} \\
         --length_threshold ${length_threshold} \\
-        --hits hits
+        --hits hits \\
+        ${args}
     """
 
     stub:

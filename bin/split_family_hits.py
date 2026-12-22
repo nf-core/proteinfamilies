@@ -4,8 +4,8 @@
 ## See git repository (https://github.com/nf-core/proteinfamilies) for full license text.
 """
 Assigns searched sequences to existing families using hmmsearch domain hits. Sequences whose
-domain envelope covers at least --length_threshold of the query HMM are written, cut to that
-envelope, into per-family FASTA files.
+domain envelope covers at least --length_threshold of the query HMM, with an independent
+E-value of at most --evalue_threshold, are written, cut to that envelope, into per-family FASTA files.
 """
 
 import sys
@@ -47,6 +47,14 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         help="Minimum length percentage threshold of annotated domain (env) against query to keep.",
     )
     parser.add_argument(
+        "-e",
+        "--evalue_threshold",
+        required=True,
+        metavar="FLOAT",
+        type=float,
+        help="Maximum independent E-value of a domain to keep.",
+    )
+    parser.add_argument(
         "-H",
         "--hits",
         required=True,
@@ -57,16 +65,18 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def filter_sequences(domtbl: str, length_threshold: float) -> dict[str, set[str]]:
+def filter_sequences(domtbl: str, length_threshold: float, evalue_threshold: float) -> dict[str, set[str]]:
     """
-    Parse an hmmsearch domain table and return hits passing the length threshold.
+    Parse an hmmsearch domain table and return hits passing the length and E-value thresholds.
 
-    The envelope region (cols 19–20) must cover at least length_threshold × qlen (col 5).
+    The envelope region (cols 19–20) must cover at least length_threshold × qlen (col 5),
+    and the i-Evalue (col 12) must be at most evalue_threshold: hmmsearch -E tests only the whole sequence.
     Returns a dict of query_name (family ID) → set of "seqname/env_from-env_to" strings.
 
     Args:
         domtbl (str): Path to the hmmsearch domain table, optionally gzipped.
         length_threshold (float): Minimum envelope coverage ratio relative to query length.
+        evalue_threshold (float): Maximum independent E-value of the domain.
 
     Returns:
         dict[str, set[str]]: Passing hits grouped by family ID.
@@ -87,7 +97,7 @@ def filter_sequences(domtbl: str, length_threshold: float) -> dict[str, set[str]
                 env_to = int(columns[20])
                 env_length = env_to - env_from + 1
 
-                if env_length >= length_threshold * qlen:
+                if env_length >= length_threshold * qlen and float(columns[12]) <= evalue_threshold:
                     sequence_name = columns[0]
                     query_name = columns[3]
 
@@ -227,22 +237,23 @@ def write_family_fastas(
             print(f"Written {len(family_records)} sequences to {family_fasta_path}")
 
 
-def split_family_hits(fasta: str, domtbl: str, length_threshold: float, hits: str) -> None:
+def split_family_hits(fasta: str, domtbl: str, length_threshold: float, evalue_threshold: float, hits: str) -> None:
     """
-    Write the hits passing the length threshold into per-family FASTA files.
+    Write the hits passing the length and E-value thresholds into per-family FASTA files.
 
     Args:
         fasta (str): Searched FASTA that hits are cut from.
         domtbl (str): Path to the hmmsearch domain table.
         length_threshold (float): Minimum envelope coverage ratio relative to query length.
+        evalue_threshold (float): Maximum independent E-value of the domain.
         hits (str): Output directory for per-family hit FASTA files.
     """
-    write_family_fastas(filter_sequences(domtbl, length_threshold), parse_fasta(fasta), hits)
+    write_family_fastas(filter_sequences(domtbl, length_threshold, evalue_threshold), parse_fasta(fasta), hits)
 
 
 def main(args: Sequence[str] | None = None) -> None:
     args = parse_args(args)
-    split_family_hits(args.fasta, args.domtbl, args.length_threshold, args.hits)
+    split_family_hits(args.fasta, args.domtbl, args.length_threshold, args.evalue_threshold, args.hits)
 
 
 if __name__ == "__main__":

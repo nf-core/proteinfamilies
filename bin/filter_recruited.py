@@ -4,8 +4,9 @@
 ## See git repository (https://github.com/nf-core/proteinfamilies) for full license text.
 """
 Filters sequences recruited by a single-cluster hmmsearch to those whose domain envelope
-covers at least --length_threshold of the query HMM length. Outputs a gzipped FASTA with
-subsequences cropped to the hit envelope coordinates.
+covers at least --length_threshold of the query HMM length, with an independent
+E-value of at most --evalue_threshold. Outputs a gzipped FASTA with subsequences cropped to the
+hit envelope coordinates.
 """
 
 import sys
@@ -43,6 +44,14 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         help="Minimum length percentage threshold of annotated domain (env) against query to keep.",
     )
     parser.add_argument(
+        "-e",
+        "--evalue_threshold",
+        required=True,
+        metavar="FLOAT",
+        type=float,
+        help="Maximum independent E-value of a domain to keep.",
+    )
+    parser.add_argument(
         "-o",
         "--out_fasta",
         required=True,
@@ -53,16 +62,18 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def filter_sequences(domtbl: str, length_threshold: float) -> list[str]:
+def filter_sequences(domtbl: str, length_threshold: float, evalue_threshold: float) -> list[str]:
     """
-    Parse a gzipped hmmsearch domain table and return hits passing the length threshold.
+    Parse a gzipped hmmsearch domain table and return hits passing the length and E-value thresholds.
 
-    The envelope region (cols 19–20) must cover at least length_threshold × qlen (col 5).
+    The envelope region (cols 19–20) must cover at least length_threshold × qlen (col 5),
+    and the i-Evalue (col 12) must be at most evalue_threshold: hmmsearch -E tests only the whole sequence.
     Returns a list of "seqname/env_from-env_to" strings.
 
     Args:
         domtbl (str): Path to the gzipped hmmsearch domain table.
         length_threshold (float): Minimum envelope coverage ratio relative to query length.
+        evalue_threshold (float): Maximum independent E-value of the domain.
 
     Returns:
         list[str]: Passing hits encoded as ``seqname/env_from-env_to``.
@@ -81,7 +92,7 @@ def filter_sequences(domtbl: str, length_threshold: float) -> list[str]:
                 env_to = int(columns[20])
                 env_length = env_to - env_from + 1
 
-                if env_length >= length_threshold * qlen:
+                if env_length >= length_threshold * qlen and float(columns[12]) <= evalue_threshold:
                     sequence_name = columns[0]
 
                     filtered_sequences.append(f"{sequence_name}/{env_from}-{env_to}")
@@ -185,7 +196,7 @@ def extract_fasta_subset(filtered_sequences: list[str], fasta: str, out_fasta: s
         print("No filtered sequences remained to write out. Skipping out_fasta file creation.")
 
 
-def filter_recruited(domtbl: str, fasta: str, length_threshold: float, out_fasta: str) -> None:
+def filter_recruited(domtbl: str, fasta: str, length_threshold: float, evalue_threshold: float, out_fasta: str) -> None:
     """
     Filter recruited sequences and write the cropped FASTA subset.
 
@@ -193,15 +204,16 @@ def filter_recruited(domtbl: str, fasta: str, length_threshold: float, out_fasta
         domtbl (str): Path to the gzipped hmmsearch domain table.
         fasta (str): Input FASTA containing all candidate sequences.
         length_threshold (float): Minimum envelope coverage ratio relative to query length.
+        evalue_threshold (float): Maximum independent E-value of the domain.
         out_fasta (str): Output path for the gzipped FASTA subset.
     """
-    filtered_sequences = filter_sequences(domtbl, length_threshold)
+    filtered_sequences = filter_sequences(domtbl, length_threshold, evalue_threshold)
     extract_fasta_subset(filtered_sequences, fasta, out_fasta)
 
 
 def main(args: Sequence[str] | None = None) -> None:
     args = parse_args(args)
-    filter_recruited(args.domtbl, args.fasta, args.length_threshold, args.out_fasta)
+    filter_recruited(args.domtbl, args.fasta, args.length_threshold, args.evalue_threshold, args.out_fasta)
 
 
 if __name__ == "__main__":
