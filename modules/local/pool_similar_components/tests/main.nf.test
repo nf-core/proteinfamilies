@@ -45,8 +45,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert path(process.out.pooled_components[0][1]).readLines() == [ 'C,s_3', 's_1,s_2' ] },
-                { assert path(process.out.pooled_ids[0][1]).readLines() == [ 'C', 's_1', 's_2', 's_3' ] }
+                { assert path(process.out.pooled_components[0][1]).readLines() == [ 'C,s_3', 's_1,s_2' ] }
             )
         }
     }

@@ -41,12 +41,6 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         help="Output file listing family pools (connected components).",
     )
     parser.add_argument(
-        "--out_ids",
-        metavar="FILE",
-        type=str,
-        help="Optional output file listing every pooled family id, one per line.",
-    )
-    parser.add_argument(
         "-u",
         "--updated_ids",
         metavar="FILE",
@@ -142,10 +136,6 @@ def main(args: Sequence[str] | None = None) -> None:
 
     pools = build_pools(args.input_csv, args.threshold, read_ids(args.updated_ids))
     write_pools(pools, args.out_file)
-    if args.out_ids:
-        with open(args.out_ids, "w") as f:
-            for family in sorted(family for pool in pools for family in pool):
-                f.write(f"{family}\n")
 
     print(f"[INFO] Found {len(pools)} connected family pools.")
     print(f"[INFO] Results written to: {args.out_file}")
