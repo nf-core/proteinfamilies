@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Family names such as `001`, `1e5` or `NA` are read as text in redundancy removal and family merging, and a sample whose families have no hits among each other no longer stops the run. (by @vagkaratzas)
 - [#240](https://github.com/nf-core/proteinfamilies/issues/240)
   - An update no longer fails when every input sequence of a sample already belongs to one of its families; the sample keeps its updated families and creates none. (by @vagkaratzas)
+- [#255](https://github.com/nf-core/proteinfamilies/issues/255)
+  - With `--skip_recruiting`, an update no longer makes new families from sequences that hit an updated family but were dropped as near-duplicates. (by @vagkaratzas)
 
 ### `Changed`
 

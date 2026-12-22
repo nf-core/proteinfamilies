@@ -61,7 +61,7 @@ Family members cut from an input sequence are named `<sequence>/<start>-<end>` (
    - the seed MSA is built into a new HMM;
    - the new HMM recruits the new full MSA from the same pool (with `--skip_recruiting`, the new seed MSA serves as the full MSA).
 3. **Pass through.** Families without any hit, or whose rebuilt HMM recruits nothing, pass through as given (their existing HMM, seed and full MSA). They are listed with the reason in `families/<id>/<id>_passed_through_existing_families.tsv`.
-4. **Create.** Input sequences that end up in no updated family go to family creation (a sample without any hit sends all of them). Members of existing full MSAs that no family holds anymore are dropped and never create new families.
+4. **Create.** Input sequences that end up in no updated family go to family creation (a sample without any hit sends all of them). With `--skip_recruiting`, hits that were dropped as near-duplicates count as members of their family. Members of existing full MSAs that no family holds anymore are dropped and never create new families.
 
 With `--skip_update_refinement`, families are not rebuilt in step 2. The existing HMMs are kept instead: each one aligns its hits into the new full MSA (hmmalign), and its `existing_seed_msas` file, if given, passes through unchanged.
 
