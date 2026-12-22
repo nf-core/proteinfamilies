@@ -96,7 +96,7 @@ def build_pools(similarities_csv: str, threshold: float, updated_ids: set[str] =
         list[list[str]]: Connected components sorted internally and by first family ID.
     """
     # Load CSV
-    df = pd.read_csv(similarities_csv)
+    df = pd.read_csv(similarities_csv, dtype={"family_1": str, "family_2": str}, keep_default_na=False)
 
     # Filter edges by threshold if specified
     df = df[df["similarity_score"] >= threshold]

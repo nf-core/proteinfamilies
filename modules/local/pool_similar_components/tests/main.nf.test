@@ -51,6 +51,33 @@ nextflow_process {
         }
     }
 
+    // Names that look like numbers or missing values: updated families keep their protection.
+    // [ case, similar pairs, updated families, expected pools ]
+    [
+        [ 'numeric names', ['001,002', '001,003', '003,002', '003,004'], ['001', '002'], ['003,004'] ],
+        [ 'NA and 1e5 names', ['NA,1e5', 'NA,s_1', 's_1,1e5', 's_1,s_2'], ['NA', '1e5'], ['s_1,s_2'] ],
+    ].each { name, pairs, updated, expected ->
+        test("proteinfamilies - csv - ${name}") {
+
+            when {
+                process {
+                    """
+                    def similarities = file('similarities_names.csv')
+                    similarities.text = 'family_1,family_2,similarity_score\\n' + ${pairs.inspect()}.collect { pair -> pair + ',0.95\\n' }.join()
+                    input[0] = [ [ id:'test' ], similarities, ${updated.inspect()} ]
+                    """
+                }
+            }
+
+            then {
+                assertAll(
+                    { assert process.success },
+                    { assert path(process.out.pooled_components[0][1]).readLines() == expected }
+                )
+            }
+        }
+    }
+
     test("proteinfamilies - csv - stub") {
 
         options "-stub"
