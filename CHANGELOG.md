@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Sequences with UniProt, NCBI or PDB names (`sp|P12345|NAME`, also `tr|`, `gb|`, `ref|`, `gi|`, `pdb|` and `lcl|`) are clustered correctly. Before, `standard` stopped in the alignment step and `iterative` finished without families. (by @vagkaratzas)
 - [#241](https://github.com/nf-core/proteinfamilies/issues/241)
   - The pipeline stops when a cluster file cannot be written, instead of finishing without that cluster. `standard` and the removal of redundant sequences also stop when cluster members are not in the FASTA. (by @vagkaratzas)
+- [#239](https://github.com/nf-core/proteinfamilies/issues/239)
+  - `-resume` no longer repeats most of an update: the removal of redundant sequences wrote its output over the hits of the step before it. (by @vagkaratzas)
 
 ### `Changed`
 
