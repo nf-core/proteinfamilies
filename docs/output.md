@@ -262,7 +262,6 @@ Results are stored in the `intermediates/seed_msa/raw` folder. Full MSAs are nev
   - `hmmsearch/`
     - `<id>/`
       - `<id>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
-      - `<id>_*.txt.gz`: (optional) hmmsearch execution log
 - `intermediates/hmm/`
   - `filtered/`
     - `<id>/`
@@ -290,7 +289,6 @@ Results are stored in the `intermediates/seed_msa/raw` folder. Full MSAs are nev
       - `hmmsearch/`
         - `<id>/`
           - `<id>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
-          - `<id>_*.txt.gz`: (optional) hmmsearch execution log
     - `hmm/`
       - `raw/`
         - `hmmer_hmmbuild/`
