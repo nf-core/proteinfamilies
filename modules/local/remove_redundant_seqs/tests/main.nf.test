@@ -102,7 +102,30 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert (process.stdout + process.stderr).toString().contains('2 cluster representatives are not in present.faa: lost_1, lost_2') }
+                { assert (process.stdout + process.stderr).toString().contains('2 cluster representatives are not in input/present.faa: lost_1, lost_2') }
+            )
+        }
+    }
+
+    test("an input named like the output stays unchanged") {
+        when {
+            process {
+                """
+                def clustering = file('same.tsv')
+                clustering.text = 'a\\ta\\na\\tb\\n'
+                def fasta = file('same.faa')
+                fasta.text = '>a\\nMKV\\n>b\\nMKV\\n'
+                input[0] = channel.of([ [ id: 'same', family: 'same' ], clustering ])
+                input[1] = channel.of([ [ id: 'same', family: 'same' ], fasta ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("${launchDir}/same.faa").text == '>a\nMKV\n>b\nMKV\n' },
+                { assert path(process.out.fasta[0][1]).text == '>a\nMKV\n' }
             )
         }
     }

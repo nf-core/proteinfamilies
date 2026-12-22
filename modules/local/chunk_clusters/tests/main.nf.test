@@ -150,6 +150,56 @@ nextflow_process {
         }
     }
 
+    test("a description with a byte that is not UTF-8 - tsv") {
+        when {
+            process {
+                """
+                def clustering = file('latin.tsv')
+                clustering.setText('"a prot\u00e9ine"\\t"a prot\u00e9ine"\\n', 'ISO-8859-1')
+                def fasta = file('latin.faa')
+                fasta.setText('>a prot\u00e9ine\\nMKV\\n', 'ISO-8859-1')
+                input[0] = channel.of([ [ id: 'latin' ], clustering ])
+                input[1] = channel.of([ [ id: 'latin' ], fasta ])
+                input[2] = 1
+                input[3] = 'tsv'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.cluster_chunks[0][1]).text == 'a\ta\n' }
+            )
+        }
+    }
+
+    test("a plain FASTA with .gz inside its name") {
+        when {
+            process {
+                """
+                def clustering = file('plain.tsv')
+                clustering.text = 'a\\ta\\n'
+                def fasta = file('plain.gz.faa')
+                fasta.text = '>a\\nMKV\\n'
+                input[0] = channel.of([ [ id: 'plain' ], clustering ])
+                input[1] = channel.of([ [ id: 'plain' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.fasta_chunks[0][1]).text == '>a\nMKV\n' }
+            )
+        }
+    }
+
     test("a cluster file that cannot be written stops the task") {
         // The clustering file has the longest name a file can have, so the longer output names fail
         when {
