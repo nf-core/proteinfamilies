@@ -164,6 +164,46 @@ nextflow_workflow {
         }
     }
 
+    test("fasta - hmm only - near-duplicates - skip recruiting") {
+        // Ten near-copies hit existing_fam_1: redundancy removal keeps one, and the others are
+        // placed too, so only the sequence without hits goes to family creation
+        when {
+            workflow {
+                """
+                def lines = file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true).readLines()
+                def start = lines.indexOf('>1210819131_1_127') + 1
+                def member = lines.drop(start).takeWhile { line -> !line.startsWith('>') }.join('')
+                def copies = (0..9).collect { i -> ">copy\${i}\\n" + member.substring(0, 20 + i) + (member[20 + i] == 'A' ? 'G' : 'A') + member.substring(21 + i) }
+                def fasta = file('near_duplicates.faa')
+                fasta.text = (copies + ['>junk\\nWWWWWWWWWWWWWWWWWWWW']).join('\\n') + '\\n'
+                input[0] = channel.of([
+                    [ id: 'test_update' ],
+                    fasta,
+                    file(params.pipelines_testdata_base_path + 'test_data/v3/existing_hmms.tar.gz', checkIfExists: true),
+                    [],
+                    []
+                ])
+                input[1] = 0.9        // recruit_min_model_coverage
+                input[2] = false      // skip_sequence_redundancy_removal
+                input[3] = "linclust" // clustering_tool
+                input[4] = "famsa"    // alignment_tool
+                input[5] = false      // skip_seed_msa_trimming
+                input[6] = true       // skip_recruiting
+                input[7] = false      // skip_update_refinement
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fasta.collect { meta, faa -> [meta.family, path(faa.toString()).readLines().count { line -> line.startsWith('>') }] } == [['existing_fam_1', 1]] },
+                { assert workflow.out.no_hit_seqs.collect { _meta, faa -> path(faa.toString()).linesGzip.findAll { line -> line.startsWith('>') } } == [['>junk']] },
+                { assert workflow.out.passed_through_families == [[[id: 'test_update'], ['existing_fam_2', 'existing_fam_3', 'existing_fam_4', 'existing_fam_zero_hits'].collect { family -> [family, 'no hits'] }]] }
+            )
+        }
+    }
+
     test("msa named after hmm file, not NAME - fails") {
         // fam_a.hmm holds family fam_b: families are named by NAME, so fam_a.aln has no family
         when {
