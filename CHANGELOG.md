@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [#252](https://github.com/nf-core/proteinfamilies/issues/252)
   - An input FASTA named like an output (`<id>_<n>.faa.gz`, `<id>_unassigned.faa.gz` or `<id>_pool.faa`) is no longer overwritten in runs with `--skip_preprocessing`. (by @vagkaratzas)
+- [#253](https://github.com/nf-core/proteinfamilies/issues/253)
+  - Sequences with UniProt, NCBI or PDB names (`sp|P12345|NAME`, also `tr|`, `gb|`, `ref|`, `gi|`, `pdb|` and `lcl|`) are clustered correctly. Before, `standard` stopped in the alignment step and `iterative` finished without families. (by @vagkaratzas)
+- [#241](https://github.com/nf-core/proteinfamilies/issues/241)
+  - The pipeline stops when a cluster file cannot be written, instead of finishing without that cluster. `standard` and the removal of redundant sequences also stop when cluster members are not in the FASTA. (by @vagkaratzas)
+
+### `Changed`
+
+- [#253](https://github.com/nf-core/proteinfamilies/issues/253)
+  - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
 
 ## v3.0.1 - Feta - [2026/12/20]
 
