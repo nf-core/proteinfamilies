@@ -59,4 +59,29 @@ nextflow_process {
         }
 
     }
+
+    test("whole headers in quotes") {
+        // As written by mmseqs createtsv --full-header; one description holds a tab, one holds a single quote mark
+        when {
+            process {
+                """
+                def headers = ['sp|P11111|AAA_HUMAN', 'sp|P22222|BBB_HUMAN Protein with\\ta tab', 'tr|P33333|CCC_HUMAN Protein 5" long', 'plain_name x']
+                def fasta = file('headers.faa')
+                fasta.text = (headers + ['dropped']).collect { header -> ">" + header + "\\nMKV\\n" }.join()
+                def clustering = file('headers.tsv')
+                clustering.text = headers.collect { header -> '"' + header + '"\\t"' + header + '"\\n' }.join() + '"plain_name x"\\t"dropped"\\n'
+                input[0] = channel.of([ [ id: 'headers' ], clustering ])
+                input[1] = channel.of([ [ id: 'headers' ], fasta ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.fasta[0][1]).readLines().findAll { line -> line.startsWith('>') }.collect { line -> line.substring(1).split()[0] } ==
+                    ['sp|P11111|AAA_HUMAN', 'sp|P22222|BBB_HUMAN', 'tr|P33333|CCC_HUMAN', 'plain_name'] }
+            )
+        }
+    }
 }

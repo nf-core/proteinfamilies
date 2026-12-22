@@ -51,6 +51,20 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
+def read_names(line: str) -> list[str]:
+    """
+    Return the representative and member names of a clustering TSV row, i.e. the first
+    word of each column, as in the FASTA.
+    """
+    line = line.rstrip("\n")
+    if line.startswith('"') and '"\t"' in line:
+        # whole headers in quotes (--full-header); they can hold tabs and quotes themselves
+        headers = line[1:-1].split('"\t"')
+    else:
+        headers = line.split("\t")
+    return [header.split()[0] for header in headers]
+
+
 def collect_clusters(clustering_file: str, threshold: int) -> list[tuple[str, list[str]]]:
     """
     Read an MMSeqs2 TSV (col 0 = representative, col 1 = member) and return clusters at or
@@ -70,9 +84,10 @@ def collect_clusters(clustering_file: str, threshold: int) -> list[tuple[str, li
             sorted by representative ID.
     """
     clusters = defaultdict(list)
-    with open(clustering_file) as f:
+    # descriptions may hold bytes that are not UTF-8
+    with open(clustering_file, errors="surrogateescape") as f:
         for line in f:
-            rep, member = line.rstrip("\n").split("\t")
+            rep, member = read_names(line)
             clusters[rep].append(member)
     kept = [(rep, members) for rep, members in clusters.items() if len(members) >= threshold]
     del clusters

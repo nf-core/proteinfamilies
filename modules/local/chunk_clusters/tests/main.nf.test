@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process CHUNK_CLUSTERS"
     script "../main.nf"
     process "CHUNK_CLUSTERS"
+    config "./nextflow.config"
 
     test("proteinfamilies - tsv") {
 
@@ -98,4 +99,54 @@ nextflow_process {
         }
     }
 
+    ['fasta', 'tsv'].each { out_format ->
+        test("database-style names, clustered by mmseqs - ${out_format}") {
+            // Names must be the ones of the FASTA; one description holds a tab, one holds quotes
+
+            setup {
+                run("MMSEQS_FASTA_CLUSTER") {
+                    script "../../../../subworkflows/nf-core/mmseqs_fasta_cluster/main.nf"
+                    workflow {
+                        """
+                        def fasta = file('names.faa')
+                        fasta.text = [
+                            'sp|P11111|AAA_HUMAN',
+                            'sp|P22222|BBB_HUMAN Protein with\\ta tab',
+                            'tr|P33333|CCC_HUMAN Protein "quoted" twice "',
+                            'plain_name'
+                        ].collect { header -> ">" + header + "\\nMKVLAAGIVGLCAKAYLELGHKVTVLEKRDRVGG\\n" }.join()
+                        input[0] = channel.of([ [ id: 'names' ], fasta ])
+                        input[1] = 'linclust'
+                        """
+                    }
+                }
+            }
+
+            when {
+                params {
+                    names_out_format = out_format
+                }
+                process {
+                    """
+                    input[0] = MMSEQS_FASTA_CLUSTER.out.clusters
+                    input[1] = MMSEQS_FASTA_CLUSTER.out.seqs
+                    input[2] = 4
+                    input[3] = params.names_out_format
+                    input[4] = 1000
+                    """
+                }
+            }
+
+            then {
+                def names = ['plain_name', 'sp|P11111|AAA_HUMAN', 'sp|P22222|BBB_HUMAN', 'tr|P33333|CCC_HUMAN']
+                def written = out_format == 'fasta' ?
+                    path(process.out.fasta_chunks[0][1]).readLines().findAll { line -> line.startsWith('>') }.collect { line -> line.substring(1).split()[0] } :
+                    path(process.out.cluster_chunks[0][1]).readLines().collect { line -> line.split('\t')[1] }
+                assertAll(
+                    { assert process.success },
+                    { assert written.toSorted() == names }
+                )
+            }
+        }
+    }
 }
