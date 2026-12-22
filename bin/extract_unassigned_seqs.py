@@ -10,11 +10,13 @@ whole protein. An input sequence is assigned if some family member of the same p
 inside it, so a member cut from it (a hit, in parent coordinates) assigns it, while a member
 from another part of the protein does not.
 
-Family files and the input may be plain or gzipped FASTA. Writes a gzipped FASTA.
+Family files and the input may be plain or gzipped FASTA. Writes a gzipped FASTA, or no file if
+every sequence is assigned.
 """
 
 import sys
 import gzip
+import os
 import argparse
 import math
 import re
@@ -87,6 +89,8 @@ def extract_unassigned(fasta: str, families: Sequence[str], out_fasta: str) -> N
                 written += keep
             if keep:
                 out.write(line if line.endswith("\n") else line + "\n")
+    if not written:
+        os.remove(out_fasta)  # an empty FASTA would fail in the clustering
     print(f"Written {written} unassigned input sequences to {out_fasta}")
 
 

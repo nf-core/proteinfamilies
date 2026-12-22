@@ -17,6 +17,7 @@
     families. Every other family passes through as given (its full MSA's degapped members as the
     family FASTA) and is listed with a reason. Only input FASTA sequences (never pooled full-MSA
     members) that no returned family holds are emitted as no_hit_seqs for de-novo creation.
+    A sample with none left emits nothing there.
 */
 
 include { SPLIT_HMMS                     } from '../../../modules/local/split_hmms/main'
