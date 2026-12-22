@@ -21,13 +21,15 @@ process FILTER_RECRUITED {
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     filter_recruited.py \\
         --domtbl ${domtbl} \\
         --fasta ${fa} \\
         --length_threshold ${length_threshold} \\
-        --out_fasta ${prefix}.faa.gz
+        --out_fasta ${prefix}.faa.gz \\
+        ${args}
     """
 
     stub:

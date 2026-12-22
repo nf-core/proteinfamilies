@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The pipeline stops when a cluster file cannot be written, instead of finishing without that cluster. `standard` and the removal of redundant sequences also stop when cluster members are not in the FASTA. (by @vagkaratzas)
 - [#239](https://github.com/nf-core/proteinfamilies/issues/239)
   - `-resume` no longer repeats most of an update: the removal of redundant sequences wrote its output over the hits of the step before it. (by @vagkaratzas)
+- [#256](https://github.com/nf-core/proteinfamilies/issues/256)
+  - Families of the `standard` algorithm, updated families and merged families only take domains that are significant on their own: the independent E-value of the domain must be at most `--search_evalue_cutoff`. Before, only the whole sequence was tested, so a protein with one good domain could bring in a second, insignificant one. Results change slightly. (by @vagkaratzas)
 
 ### `Changed`
 

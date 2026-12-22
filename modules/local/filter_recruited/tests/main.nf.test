@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process FILTER_RECRUITED"
     script "../main.nf"
     process "FILTER_RECRUITED"
+    config "./nextflow.config"
 
     test("proteinfamilies - hmmsearch - fasta") {
 
@@ -80,6 +81,34 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.fasta[0][1]).linesGzip == ['>s/6-10', 'GHIKL'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - hmmsearch - fasta - insignificant domain") {
+        // Both domains of p are long enough, and p passes as a whole sequence, but the second
+        // domain is not significant by its own i-Evalue; q sits exactly on the cutoff
+        when {
+            process {
+                """
+                def fasta = file('weak.faa')
+                fasta.text = '>p\\nACDEFGHIKLMNPQRSTVWY\\n>q\\nMNPQRSTVWY\\n'
+                def domtbl = file('weak.domtbl.gz')
+                domtbl.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << [
+                    'p - 20 fam1 - 5 1e-30 90.0 0.0 1 2 1e-10 1e-10 50.0 0.0 1 5 1 5 1 5 0.99 -',
+                    'p - 20 fam1 - 5 1e-30 90.0 0.0 2 2 0.0009 4.2 2.0 0.0 1 5 11 15 11 15 0.99 -',
+                    'q - 10 fam1 - 5 1e-10 50.0 0.0 1 1 0.0001 0.001 50.0 0.0 1 5 1 10 1 10 0.99 -'
+                ].join('\\n') + '\\n' } }
+                input[0] = channel.of([ [ id: 'weak' ], domtbl, fasta ])
+                input[1] = 0.9
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.fasta[0][1]).linesGzip == ['>p/1-5', 'ACDEF', '>q', 'MNPQRSTVWY'] }
             )
         }
     }
