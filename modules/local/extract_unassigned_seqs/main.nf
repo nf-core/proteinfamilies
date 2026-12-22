@@ -12,7 +12,7 @@ process EXTRACT_UNASSIGNED_SEQS {
     tuple val(meta), path(fasta, stageAs: "input/*"), path(families, stageAs: "families/*") // families: [] if no family was updated
 
     output:
-    tuple val(meta), path("${prefix}.faa.gz"), emit: fasta
+    tuple val(meta), path("${prefix}.faa.gz"), emit: fasta, optional: true // none if every sequence is in a family
     tuple val("${task.process}"), val('python'), eval("python --version 2>&1 | sed 's/Python //'"), emit: versions_python, topic: versions
 
     when:

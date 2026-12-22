@@ -104,7 +104,8 @@ output:
   - no_hit_seqs:
       type: file
       description: |
-        Gzipped FASTA of the input sequences in no returned family, to go through the base family generation workflow
+        Gzipped FASTA of the input sequences in no returned family, to go through the base family generation workflow;
+        nothing for a sample whose sequences are all in one
   - pool:
       type: file
       description: |

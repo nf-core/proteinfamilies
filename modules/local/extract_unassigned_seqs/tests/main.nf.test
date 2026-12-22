@@ -77,6 +77,28 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - fasta - every sequence in a family") {
+
+        when {
+            process {
+                """
+                def fasta = file('all_assigned.faa')
+                fasta.text = '>p\\nACDEFGHIKL\\n>q\\nMNPQRSTV\\n'
+                def fam1 = file('all_fam1.faa')
+                fam1.text = '>p/3-8 fam1\\nDEFGHI\\n>q fam1\\nMNPQRSTV\\n'
+                input[0] = channel.of([ [ id: 'test' ], fasta, [ fam1 ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.fasta.size() == 0 }
+            )
+        }
+    }
+
     test("proteinfamilies - fasta - families - stub") {
 
         options "-stub"

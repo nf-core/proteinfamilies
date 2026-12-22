@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Redundancy removal keeps more families: only a family that is kept removes another, so proteins are no longer lost to a family that was itself removed. Families of equal size are decided by the length and ID of their representative, and by name only if these are equal too, so the result depends less on `--iterative_clusters_per_chunk`. (by @vagkaratzas)
 - [#244](https://github.com/nf-core/proteinfamilies/issues/244)
   - Family names such as `001`, `1e5` or `NA` are read as text in redundancy removal and family merging, and a sample whose families have no hits among each other no longer stops the run. (by @vagkaratzas)
+- [#240](https://github.com/nf-core/proteinfamilies/issues/240)
+  - An update no longer fails when every input sequence of a sample already belongs to one of its families; the sample keeps its updated families and creates none. (by @vagkaratzas)
 
 ### `Changed`
 
