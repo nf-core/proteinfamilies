@@ -19,6 +19,7 @@ Plain string operations only (no Biopython): all per-row work runs in C via str.
 itertools.compress.
 """
 
+import re
 import sys
 import argparse
 from itertools import compress
@@ -72,7 +73,8 @@ def read_fasta(path: str) -> list[tuple[str, str]]:
     with open(path, "r") as f:
         content = f.read()
     records = []
-    for record in content.split(">")[1:]:
+    # Only at a line start: descriptions can hold a '>'
+    for record in re.split(r"^>", content, flags=re.M)[1:]:
         header, _, seq = record.partition("\n")
         records.append((header.rstrip(), seq.replace("\n", "").replace("\r", "")))
     return records

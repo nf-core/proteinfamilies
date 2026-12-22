@@ -88,6 +88,28 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - aln - '>' in a description") {
+        when {
+            process {
+                """
+                def fam = file('arrow_test_1.aln')
+                fam.text = ">seq_1 3'->5' exoribonuclease\\nMKVLATGGH--KLS\\n>seq_2 a > b\\nMKVLA-GGHRRKLS\\n"
+
+                input[0] = channel.of([ [ id: 'test_similarities', merged_id: 'arrow_test' ], "arrow_test_1" ])
+                input[1] = channel.of([ [ id: 'test_aln' ], [ fam ] ])
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.merged_seed_msa[0][1]).text == ">seq_1 3'->5' exoribonuclease\nMKVLATGGHKLS\n>seq_2 a > b\nMKVLAGGHRRKLS\n" }
+            )
+        }
+    }
+
     test("proteinfamilies - fas.gz - clusters") {
         // The iterative algorithm's seed MSAs arrive gzipped, and its rebuild step consumes
         // the merged membership as a clusters TSV rather than the merged alignment.

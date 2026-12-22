@@ -84,7 +84,7 @@ def alignment_stem(filename: str) -> str:
     return os.path.splitext(filename)[0]
 
 
-def keep_non_empty_records(content: str) -> list[str]:
+def keep_non_empty_records(content: str) -> tuple[list[str], int]:
     """
     Split a FASTA alignment into ungapped records, dropping any that contain no residues.
 
@@ -96,18 +96,21 @@ def keep_non_empty_records(content: str) -> list[str]:
         content (str): Contents of a FASTA-format alignment file.
 
     Returns:
-        list[str]: Records that still hold at least one residue, as FASTA blocks without gaps.
+        tuple[list[str], int]: Records that still hold at least one residue, as FASTA blocks
+            without gaps, and the number of records dropped.
     """
     kept = []
+    # Only at a line start: descriptions can hold a '>'
+    records = re.split(r"^>", content, flags=re.M)[1:]
 
-    for record in content.split(">")[1:]:
+    for record in records:
         header, _, sequence = record.partition("\n")
         # '-' and '.' are both gap characters in the alignment formats handled here
         sequence = re.sub(r"[-.\s]", "", sequence)
         if sequence:
             kept.append(f">{header}\n{sequence}")
 
-    return kept
+    return kept, len(records) - len(kept)
 
 
 def region(name: str) -> tuple[str, int, float]:
@@ -184,8 +187,8 @@ def merge_selected_alignments(
             with open_func(fname, "rt") as f:
                 content = f.read().strip()
                 if content:
-                    kept = keep_non_empty_records(content)
-                    dropped_records += content.count(">") - len(kept)
+                    kept, dropped = keep_non_empty_records(content)
+                    dropped_records += dropped
                     if kept:
                         merged_contents.extend(kept)
                         merged_files += 1
