@@ -139,7 +139,7 @@ The `seqkit` module is used for initial preprocessing of the input amino acid se
 
 - `clustering/`
   - `<id>/`
-    - `<id>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+    - `<id>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members (whole FASTA headers, each in double quotes)
     - `<id>_clustering_distribution_mqc.csv`: CSV file with initial clustering metadata, from each sample, to print with MultiQC (column headers: Id,Cluster Size,Number of Clusters)
 - `intermediates/mmseqs/initial_clustering/`
   - `mmseqs_createdb/`
@@ -159,6 +159,7 @@ The `seqkit` module is used for initial preprocessing of the input amino acid se
 </details>
 
 The `clustering/<id>/<id>.tsv` contains the mmseqs clustering of sequences, which will then be filtered by size and split into chunks for further parallel processing.
+Each column holds the whole FASTA header in double quotes, e.g. `"sp|P12345|NAME Protein name"`. The first word is the sequence name.
 The `chunked_fasta` intermediate folder contains these fasta files of sequences for each cluster (`chunked_tsv` holds the cluster chunks of the iterative algorithm instead).
 These chunks act as input to produce downstream families in the next steps of the pipeline.
 The original mmseqs db and the clustered mmseqs db are intermediates, not further utilised in this pipeline.
@@ -413,7 +414,7 @@ The hmmsearch results of this step and the pooled seed MSAs of merges are not pu
   - `redundancy_clustering/`
     - `mmseqs_createtsv/`
       - `<id>/`
-        - `<id>_*.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+        - `<id>_*.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members (whole FASTA headers, each in double quotes)
 - `intermediates/fasta/`
   - `non_redundant_sequences_filtered/`
     - `<id>/`
@@ -522,7 +523,7 @@ Families with hits are rebuilt (see [Rebuilding updated families](#rebuilding-up
   - `update_families/`
     - `mmseqs_createtsv/`
       - `<id>/`
-        - `<family_id>.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+        - `<family_id>.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members (whole FASTA headers, each in double quotes)
 
 </details>
 
