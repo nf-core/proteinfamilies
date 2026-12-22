@@ -5,6 +5,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v3.1.0dev - [unreleased]
 
+### `Fixed`
+
+- [#252](https://github.com/nf-core/proteinfamilies/issues/252)
+  - An input FASTA named like an output (`<id>_<n>.faa.gz`, `<id>_unassigned.faa.gz` or `<id>_pool.faa`) is no longer overwritten in runs with `--skip_preprocessing`. (by @vagkaratzas)
+
 ## v3.0.1 - Feta - [2026/12/20]
 
 ### `Fixed`
