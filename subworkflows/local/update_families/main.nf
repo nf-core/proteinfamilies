@@ -16,7 +16,8 @@
     provided seed and HMM where the engine kept them, for redundancy removal next to created
     families. Every other family passes through as given (its full MSA's degapped members as the
     family FASTA) and is listed with a reason. Only input FASTA sequences (never pooled full-MSA
-    members) that no returned family holds are emitted as no_hit_seqs for de-novo creation.
+    members) that no returned family holds are emitted as no_hit_seqs for de-novo creation; with
+    skip_recruiting, a returned family also holds its hits dropped as near-duplicates.
     A sample with none left emits nothing there.
 */
 
@@ -188,10 +189,13 @@ workflow UPDATE_FAMILIES {
         .join(ch_passed_through_families, remainder: true)
         .map { meta, _folder, passed_through -> [meta, (passed_through ?: []).sort { family_reason -> family_reason[0] }] }
 
-    // Input sequences not in any returned family go to family creation
+    // Input sequences not in any returned family go to family creation. Without recruiting, a family's
+    // FASTA lacks the hits dropped as near-duplicates, so its hits are used
+    ch_placed = skip_recruiting ? byReturned(ch_hits, ch_engine_full_msa).returned : ch_fasta.returned
+
     EXTRACT_UNASSIGNED_SEQS(
         ch_input_fasta
-            .join(ch_fasta.returned.map { meta, faa -> [ [id: meta.id], faa ] }.groupTuple(by: 0), remainder: true)
+            .join(ch_placed.map { meta, faa -> [ [id: meta.id], faa ] }.groupTuple(by: 0), remainder: true)
             .map { meta, fasta, family_fastas -> [meta, fasta, family_fastas ?: []] }
     )
 

@@ -95,6 +95,28 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - '>' in a description") {
+        // Only a '>' at a line start begins a record
+        when {
+            process {
+                """
+                def fasta = file('arrow.faa')
+                fasta.text = '>p\\nACDEFGHIKL\\n'
+                def aln = file('arrow_fam1.aln')
+                aln.text = ">q 3'->5' exoribonuclease\\nMN-PQ\\n>r\\nMNAPQ\\n"
+                input[0] = channel.of([ [ id: 'arrow' ], fasta, [ aln ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.fasta[0][1]).readLines() == ['>p', 'ACDEFGHIKL', '>q', 'MNPQ', '>r', 'MNAPQ'] }
+            )
+        }
+    }
+
     test("proteinfamilies - fasta - full msas - stub") {
 
         options "-stub"

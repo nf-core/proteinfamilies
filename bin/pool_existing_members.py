@@ -94,7 +94,7 @@ def msa_rows(text: str) -> Iterator[tuple[str, str]]:
         for name, chunks in rows.items():
             yield name, "".join(chunks)
     else:
-        for record in text.split(">")[1:]:
+        for record in re.split(r"^>", text, flags=re.M)[1:]:
             header, _, seq = record.partition("\n")
             yield header.split(maxsplit=1)[0], seq.replace("\n", "").replace("\r", "")
 
