@@ -47,7 +47,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - "${prefix}.afa":
           type: file
-          description: Merged seed MSA file
+          description: FASTA of the merged seed MSA sequences, without gaps
           pattern: "*.afa"
   clusters:
     - - meta:

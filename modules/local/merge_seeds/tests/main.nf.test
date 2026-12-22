@@ -75,6 +75,8 @@ nextflow_process {
             def merged = file(process.out.merged_seed_msa[0][1]).text
             assertAll(
                 { assert process.success },
+                // Without recruiting, these records become the family's FASTA: no gaps
+                { assert merged == ">keep_1\nMKVLATGGHKLS\n>keep_2\nMKVLAGGHRRKLS\n>keep_3\nMKILATGGHKLS\n" },
                 // The three residue-carrying records survive, the two all-gap ones are gone
                 { assert snapshot(
                     merged.count('>'),
