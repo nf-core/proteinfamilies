@@ -373,7 +373,8 @@
                 "search_evalue_cutoff": {
                     "type": "number",
                     "default": 0.001,
-                    "description": "hmmsearch e-value cutoff threshold for reported results",
+                    "description": "Maximum hmmsearch E-value, for the whole sequence and for each of its domains",
+                    "help_text": "hmmsearch reports sequences up to this E-value. In the `standard` algorithm, in updates and in merging, each domain must also have an independent E-value (i-Evalue) up to this value to join a family.",
                     "fa_icon": "fas fa-filter"
                 },
                 "recruit_min_model_coverage": {
