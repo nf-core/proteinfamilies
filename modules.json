@@ -62,7 +62,7 @@
                     },
                     "mgnifam/generatefamilies": {
                         "branch": "master",
-                        "git_sha": "87ece67983443cf3aee31828f95376ca4af5df5c",
+                        "git_sha": "645ef60bf113cf9656e229cbe7418cf6f19bf9b8",
                         "installed_by": ["modules"]
                     },
                     "mmseqs/cluster": {

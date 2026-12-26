@@ -374,8 +374,8 @@
                 "search_evalue_cutoff": {
                     "type": "number",
                     "default": 0.001,
-                    "description": "Maximum hmmsearch E-value for the whole sequence and, except in the `iterative` algorithm, for each of its domains",
-                    "help_text": "hmmsearch reports sequences up to this E-value. In the `standard` algorithm, in updates and in merging, each domain must also have an independent E-value (i-Evalue) up to this value to join a family.",
+                    "description": "Maximum E-value for a whole sequence and for each of its domains",
+                    "help_text": "The search reports sequences up to this E-value. To join a family, each domain must also have an independent E-value (i-Evalue) up to this value. The `iterative` algorithm tests the domains only for the final members of a family, not in the rounds before.",
                     "fa_icon": "fas fa-filter"
                 },
                 "recruit_min_model_coverage": {

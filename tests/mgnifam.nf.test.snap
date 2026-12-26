@@ -68,7 +68,7 @@
                     "python": "3.13.1"
                 },
                 "MGNIFAM_GENERATEFAMILIES": {
-                    "mgnifam": "4.1.0"
+                    "mgnifam": "5.0.0"
                 },
                 "MMSEQS_CREATEDB": {
                     "mmseqs": "20.ae60e"
@@ -163,25 +163,25 @@
                 "intermediates/fasta/non_redundant_family_filtered/mgnifams_test",
                 "intermediates/fasta/non_redundant_family_filtered/mgnifams_test/mgnifams_test_1_1.fasta.gz",
                 "intermediates/fasta/non_redundant_family_filtered/mgnifams_test/mgnifams_test_1_2.fasta.gz",
-                "intermediates/fasta/non_redundant_family_filtered/mgnifams_test/mgnifams_test_2_1.fasta.gz",
                 "intermediates/fasta/non_redundant_family_filtered/mgnifams_test/mgnifams_test_2_2_4_1_1.fasta.gz",
                 "intermediates/fasta/non_redundant_family_filtered/mgnifams_test/mgnifams_test_3_1.fasta.gz",
+                "intermediates/fasta/non_redundant_family_filtered/mgnifams_test/mgnifams_test_3_2.fasta.gz",
                 "intermediates/fasta/non_redundant_sequences_filtered",
                 "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test",
                 "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test/mgnifams_test_1_1.faa",
                 "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test/mgnifams_test_1_2.faa",
-                "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test/mgnifams_test_2_1.faa",
                 "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test/mgnifams_test_2_2_4_1_1.faa",
                 "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test/mgnifams_test_3_1.faa",
+                "intermediates/fasta/non_redundant_sequences_filtered/mgnifams_test/mgnifams_test_3_2.faa",
                 "intermediates/full_msa",
                 "intermediates/full_msa/filtered",
                 "intermediates/full_msa/filtered/famsa_align",
                 "intermediates/full_msa/filtered/famsa_align/mgnifams_test",
                 "intermediates/full_msa/filtered/famsa_align/mgnifams_test/mgnifams_test_1_1.aln",
                 "intermediates/full_msa/filtered/famsa_align/mgnifams_test/mgnifams_test_1_2.aln",
-                "intermediates/full_msa/filtered/famsa_align/mgnifams_test/mgnifams_test_2_1.aln",
                 "intermediates/full_msa/filtered/famsa_align/mgnifams_test/mgnifams_test_2_2_4_1_1.aln",
                 "intermediates/full_msa/filtered/famsa_align/mgnifams_test/mgnifams_test_3_1.aln",
+                "intermediates/full_msa/filtered/famsa_align/mgnifams_test/mgnifams_test_3_2.aln",
                 "intermediates/full_msa/raw",
                 "intermediates/full_msa/raw/mgnifam",
                 "intermediates/full_msa/raw/mgnifam/mgnifams_test",
@@ -246,9 +246,9 @@
                 "intermediates/hmm/filtered/mgnifams_test",
                 "intermediates/hmm/filtered/mgnifams_test/mgnifams_test_1_1.hmm.gz",
                 "intermediates/hmm/filtered/mgnifams_test/mgnifams_test_1_2.hmm.gz",
-                "intermediates/hmm/filtered/mgnifams_test/mgnifams_test_2_1.hmm.gz",
                 "intermediates/hmm/filtered/mgnifams_test/mgnifams_test_2_2_4_1_1.hmm.gz",
                 "intermediates/hmm/filtered/mgnifams_test/mgnifams_test_3_1.hmm.gz",
+                "intermediates/hmm/filtered/mgnifams_test/mgnifams_test_3_2.hmm.gz",
                 "intermediates/hmm/raw",
                 "intermediates/hmm/raw/mgnifam",
                 "intermediates/hmm/raw/mgnifam/mgnifams_test",
@@ -284,9 +284,9 @@
                 "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test",
                 "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test/mgnifams_test_1_1.tsv",
                 "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test/mgnifams_test_1_2.tsv",
-                "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test/mgnifams_test_2_1.tsv",
                 "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test/mgnifams_test_2_2_4_1_1.tsv",
                 "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test/mgnifams_test_3_1.tsv",
+                "intermediates/mmseqs/redundancy_clustering/mmseqs_createtsv/mgnifams_test/mgnifams_test_3_2.tsv",
                 "intermediates/remove_redundancy",
                 "intermediates/remove_redundancy/merge_families",
                 "intermediates/remove_redundancy/merge_families/full_msa",
@@ -315,9 +315,9 @@
                 "intermediates/seed_msa/filtered/mgnifams_test",
                 "intermediates/seed_msa/filtered/mgnifams_test/mgnifams_test_1_1.fas.gz",
                 "intermediates/seed_msa/filtered/mgnifams_test/mgnifams_test_1_2.fas.gz",
-                "intermediates/seed_msa/filtered/mgnifams_test/mgnifams_test_2_1.fas.gz",
                 "intermediates/seed_msa/filtered/mgnifams_test/mgnifams_test_2_2_4_1_1.fas.gz",
                 "intermediates/seed_msa/filtered/mgnifams_test/mgnifams_test_3_1.fas.gz",
+                "intermediates/seed_msa/filtered/mgnifams_test/mgnifams_test_3_2.fas.gz",
                 "intermediates/seed_msa/raw",
                 "intermediates/seed_msa/raw/mgnifam",
                 "intermediates/seed_msa/raw/mgnifam/mgnifams_test",
@@ -378,12 +378,12 @@
                 "qc/mgnifams_test/mgnifams_test_before_mqc.txt"
             ],
             [
-                "mgnifams_test_members.tsv:md5,1613d7f5105891f7ee64c2d11ec71b02",
+                "mgnifams_test_members.tsv:md5,cabb3de80bb545ae0ad3cf2147e66471",
                 "mgnifams_test_merged_families.tsv:md5,3a802c12671535196717555160788709",
-                "mgnifams_test_meta_mqc.csv:md5,c1fe170fc48571b61f46c596e8851356",
-                "mgnifams_test_reps.faa:md5,537313a04d59698d96edcf3c9590f1f0",
+                "mgnifams_test_meta_mqc.csv:md5,09702da496bb9fa1ef88577cdbef421e",
+                "mgnifams_test_reps.faa:md5,c39b4287450d01f03928c14ed2f1cf5d",
                 "pooled_components.txt:md5,b12ee8db1dc04246360eaad3848b675c",
-                "redundant_fam_ids.txt:md5,444cadb003e2ce4d974563ba7af49606",
+                "redundant_fam_ids.txt:md5,64ce8ec49f86328efbbdc772acce1ceb",
                 "similar_fam_ids.txt:md5,a3cc7ed9bdb6bc8718523e029295e0cb",
                 "similarities.csv:md5,ec9af5bc0997d84591a271f621ae12a7",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
@@ -396,15 +396,15 @@
                 "mgnifams_test_before_mqc.txt:md5,45de3e3c31c354347494309581b9ad2a"
             ],
             [
-                "mgnifams_test_faa.tar.gz: mgnifams_test_1_1.faa, mgnifams_test_1_2.faa, mgnifams_test_2_1.faa, mgnifams_test_2_2_4_1_1.faa, mgnifams_test_3_1.faa",
-                "mgnifams_test_full_msas.tar.gz: mgnifams_test_1_1.aln, mgnifams_test_1_2.aln, mgnifams_test_2_1.aln, mgnifams_test_2_2_4_1_1.aln, mgnifams_test_3_1.aln",
-                "mgnifams_test_seed_msas.tar.gz: mgnifams_test_1_1.fas.gz, mgnifams_test_1_2.fas.gz, mgnifams_test_2_1.fas.gz, mgnifams_test_2_2_4_1_1.fas.gz, mgnifams_test_3_1.fas.gz"
+                "mgnifams_test_faa.tar.gz: mgnifams_test_1_1.faa, mgnifams_test_1_2.faa, mgnifams_test_2_2_4_1_1.faa, mgnifams_test_3_1.faa, mgnifams_test_3_2.faa",
+                "mgnifams_test_full_msas.tar.gz: mgnifams_test_1_1.aln, mgnifams_test_1_2.aln, mgnifams_test_2_2_4_1_1.aln, mgnifams_test_3_1.aln, mgnifams_test_3_2.aln",
+                "mgnifams_test_seed_msas.tar.gz: mgnifams_test_1_1.fas.gz, mgnifams_test_1_2.fas.gz, mgnifams_test_2_2_4_1_1.fas.gz, mgnifams_test_3_1.fas.gz, mgnifams_test_3_2.fas.gz"
             ],
             [
-                "mgnifams_test.lib.gz: mgnifams_test_1_1, mgnifams_test_1_2, mgnifams_test_2_1, mgnifams_test_2_2_4_1_1, mgnifams_test_3_1"
+                "mgnifams_test.lib.gz: mgnifams_test_1_1, mgnifams_test_1_2, mgnifams_test_2_2_4_1_1, mgnifams_test_3_1, mgnifams_test_3_2"
             ]
         ],
-        "timestamp": "2026-12-26T17:01:30.051147871",
+        "timestamp": "2026-12-26T17:16:41.52368421",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

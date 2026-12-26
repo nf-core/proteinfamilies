@@ -361,7 +361,7 @@ Only produced when `--family_generation_algorithm iterative` is set, in place of
 
 </details>
 
-Each file is named after the chunk of clusters it came from and the family's position within it, so `<id>_2_5` is the fifth family of the sample's second chunk.
+Each file is named after the chunk of clusters it came from and the family's position within it, so `<id>_2_5` is the fifth family of the sample's second chunk. The roster, the metadata and the converged records use the same names.
 
 The discarded records are the main way to tell why a cluster produced no family: mgnifam drops clusters whose representative falls outside the length bounds, or whose starting membership does not survive recruitment.
 

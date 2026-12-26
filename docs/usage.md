@@ -37,6 +37,9 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 
 Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences.
 
+> [!WARNING]
+> With `--family_generation_algorithm iterative`, the range of a slice must match its length: `seqA/10-200` must have 191 residues. Otherwise the run stops when a family takes in that sequence. Two usual causes are a stop codon (`*`) at the end of a slice, and rows of an `existing_full_msas` file that were trimmed without changing their names. The reason is in the `.log` file that mgnifam writes in the work directory of the failed task.
+
 ### Updating existing families
 
 #### Naming rules
