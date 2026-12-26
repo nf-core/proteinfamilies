@@ -146,7 +146,7 @@ The parameters both algorithms share are mapped onto their mgnifam equivalents:
 mgnifam counts residues and not gaps, so `--min_column_occupancy` gets 1 minus `seed_msa_trimming_max_gap_fraction`: 0.2 becomes `--min_column_occupancy 0.8`. Two edges to know:
 
 - A column at an end is kept only if its share of residues is above that value, so a column with exactly `seed_msa_trimming_max_gap_fraction` gaps is dropped, as in the `standard` algorithm.
-- With a gap fraction of 0 no column can be above 1, and mgnifam then leaves the alignment whole.
+- With a gap fraction of 0 no column can be above 1, and mgnifam then leaves the alignment whole. In the `standard` algorithm, 0 trims every column: use `--skip_seed_msa_trimming` to keep the alignment whole.
 
 mgnifam's remaining options (`--discard_min_starting_membership`, `--max_seed_seqs`, `--batch_size`, `--prefetch_targets`) keep their tool defaults and can be set through `ext.args`, as described in [Custom Tool Arguments](#custom-tool-arguments).
 
