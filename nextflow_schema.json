@@ -353,7 +353,8 @@
                     "default": 0.5,
                     "minimum": 0.0,
                     "maximum": 1.0,
-                    "description": "Multiple Sequence Alignment (MSA) positions with gappiness greater than this threshold will be trimmed",
+                    "description": "Multiple Sequence Alignment (MSA) positions with at least this share of gaps will be trimmed",
+                    "help_text": "The `iterative` algorithm trims only the ends of an alignment, and 0 leaves the alignment whole there.",
                     "fa_icon": "fas fa-filter"
                 }
             }
