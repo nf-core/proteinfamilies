@@ -13,7 +13,7 @@
     Every chunk gets its meta here, and nothing downstream reads it back from a name:
       family - the family's name, unique within its sample ('s_3')
       label  - the name without its stem ('3'), from which merged names are built
-      stem   - what the sample's new families are named after ('s')
+      stem   - what the sample's new families are named after ('s', see nameStem)
       origin - 'created', next to 'updated' (UPDATE_FAMILIES) and 'merged' (MERGE_FAMILIES)
     The iterative algorithm extends family and label by '_<n>' for each family of a chunk.
 */
@@ -21,6 +21,7 @@
 include { CHUNK_CLUSTERS               } from '../../../modules/local/chunk_clusters/main'
 include { GENERATE_FAMILIES            } from '../../../subworkflows/local/generate_families'
 include { GENERATE_FAMILIES_ITERATIVELY } from '../../../subworkflows/local/generate_families_iteratively'
+include { validateNameStems            } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 
 workflow CHUNK_AND_GENERATE_FAMILIES {
     take:
@@ -33,8 +34,11 @@ workflow CHUNK_AND_GENERATE_FAMILIES {
     skip_seed_msa_trimming              // boolean
     skip_recruiting                     // boolean
     recruit_min_model_coverage          // number [0.0, 1.0]
+    name_stems                          // tuple val(meta), val(stem)
 
     main:
+    validateNameStems( name_stems )
+
     def iterative = family_generation_algorithm == 'iterative'
 
     CHUNK_CLUSTERS( clusters, sequences, clustering_min_cluster_size, iterative ? 'tsv' : 'fasta', iterative_clusters_per_chunk )
@@ -42,9 +46,10 @@ workflow CHUNK_AND_GENERATE_FAMILIES {
     // tokenize('_').last() extracts the numeric suffix from filenames like 'sample_1.faa.gz' as the chunk ID.
     ch_chunks = ( iterative ? CHUNK_CLUSTERS.out.cluster_chunks : CHUNK_CLUSTERS.out.fasta_chunks )
         .transpose()
-        .map { meta, file_path ->
+        .combine(name_stems, by: 0)
+        .map { meta, file_path, stem ->
             def label = file(file_path, checkIfExists: true).baseName.tokenize('_').last()
-            [ [id: meta.id, family: "${meta.id}_${label}".toString(), label: label, stem: meta.id, origin: 'created'], file_path ]
+            [ [id: meta.id, family: "${stem}_${label}".toString(), label: label, stem: stem, origin: 'created'], file_path ]
         }
 
     def ch_stats = channel.empty()

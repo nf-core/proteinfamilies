@@ -295,27 +295,28 @@ def validateReportNames(samplesheet) {
 }
 
 //
-// Whether a family name is one this run creates for the sample: created and merged families are
-// named `<id>_<digit>...`. Existing families never are (validateHmmNames), so any other name in a
-// sample's families is an updated family.
+// What a sample's new families are named after ('<stem>_<n>'): its id, or '<id>_r2', '<id>_r3'... if
+// existing families are named '<id>_<digit>...' (e.g. from a previous run with the same id), so
+// that a new family never takes the name of an existing one.
 //
-def isCreatedFamily(id, family) {
-    def prefix = id + '_'
-    return family.length() > prefix.length() && family.startsWith(prefix) && family[prefix.length()] in ('0'..'9')
+def nameStem(id, existing) {
+    def stems = [id] + (2..existing.size() + 2).collect { n -> "${id}_r${n}".toString() }
+    return stems.find { stem ->
+        !existing.any { family -> family.startsWith("${stem}_") && family.substring(stem.length() + 1) ==~ /[0-9].*/ }
+    }
 }
 
 //
-// Validate a sample's existing HMMs (one <NAME>.hmm.gz per model, from SPLIT_HMMS, which already
-// rejects duplicate NAMEs): no NAME may look like a name this run can create for the sample
-// (isCreatedFamily). An existing family named that way (e.g. from a previous run with the same id)
-// would collide with a new one in the HMM library and the archives, and be taken for a created one.
+// Validate that no two samples name their new families after the same stem (a sample 's_r2' next to
+// a reused 's', see nameStem): the MultiQC report has one row per family name, for all samples.
 //
-def validateHmmNames(ch_hmm_folders) {
-    ch_hmm_folders
-        .map { meta, folder ->
-            def colliding = folder.listFiles().collect { hmm -> fileStem(hmm) }.findAll { stem -> isCreatedFamily(meta.id, stem) }.sort()
-            if (colliding) {
-                error("[nf-core/proteinfamilies] ERROR: Existing families ${colliding.join(', ')} are named like families created for sample '${meta.id}' ('${meta.id}_<number>...'). Use a new id for this update run (e.g. '${meta.id}_r2').")
+def validateNameStems(ch_name_stems) {
+    ch_name_stems
+        .map { meta, stem -> [ stem, meta.id ] }
+        .groupTuple()
+        .map { stem, ids ->
+            if (ids.size() > 1) {
+                error("[nf-core/proteinfamilies] ERROR: Samples ${ids.sort().join(', ')} would all name their new families '${stem}_<number>', because existing families already use the name of a sample. Rename one of those samples.")
             }
         }
 }

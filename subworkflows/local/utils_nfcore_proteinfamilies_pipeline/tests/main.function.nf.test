@@ -45,4 +45,30 @@ nextflow_function {
             assert function.success
         }
     }
+
+    [
+        [ [ 'Ank', 's_', 's_x1', 't_1' ], 's' ],
+        [ [ 's_3' ], 's_r2' ],
+        [ [ 's_3', 's_r2_1' ], 's_r3' ]
+    ].each { existing, stem ->
+        test("nameStem - existing families ${existing.join(', ')}") {
+            function "nameStem"
+
+            when {
+                function {
+                    """
+                    input[0] = 's'
+                    input[1] = ${existing.inspect()}
+                    """
+                }
+            }
+
+            then {
+                assertAll(
+                    { assert function.success },
+                    { assert function.result == stem }
+                )
+            }
+        }
+    }
 }

@@ -24,7 +24,7 @@
 include { SPLIT_HMMS                     } from '../../../modules/local/split_hmms/main'
 include { UNTAR as UNTAR_SEED_MSA       } from '../../../modules/nf-core/untar/main'
 include { UNTAR as UNTAR_FULL_MSA       } from '../../../modules/nf-core/untar/main'
-include { validateHmmNames              } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
+include { nameStem                      } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { validateMsaStems              } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { FIND_CONCATENATE as CAT_HMM   } from '../../../modules/nf-core/find/concatenate/main'
 include { GUNZIP                        } from '../../../modules/nf-core/gunzip/main'
@@ -63,9 +63,12 @@ workflow UPDATE_FAMILIES {
     UNTAR_FULL_MSA( ch_input_for_untar.full_msa.filter { _meta, archive -> archive } )
 
     // Families are named by HMM NAME; MSAs are matched to them by file stem
-    validateHmmNames( SPLIT_HMMS.out.hmms )
     validateMsaStems( SPLIT_HMMS.out.hmms, UNTAR_SEED_MSA.out.untar )
     validateMsaStems( SPLIT_HMMS.out.hmms, UNTAR_FULL_MSA.out.untar )
+
+    // New families of the sample may not take an existing family's name
+    ch_name_stems = SPLIT_HMMS.out.hmms
+        .map { meta, folder -> [meta, nameStem(meta.id, folder.listFiles().collect { hmm -> fileStem(hmm) })] }
 
     // Squeeze the HMMs into a single file
     CAT_HMM( SPLIT_HMMS.out.hmms.map { meta, folder -> [meta, file("${folder.toUriString()}/*", checkIfExists: true)] } )
@@ -209,6 +212,7 @@ workflow UPDATE_FAMILIES {
     passed_through_hmm      = ch_hmm.passed_through
     passed_through_families = ch_passed_through_families // [meta, [[family, reason], ...]], [] if every family was returned
     no_hit_seqs             = EXTRACT_UNASSIGNED_SEQS.out.fasta
+    name_stems              = ch_name_stems // [meta, stem]: what the families created from no_hit_seqs are named after
     pool                    = ch_pool
     existing_hmm            = ch_existing_hmm // one per provided model
 }

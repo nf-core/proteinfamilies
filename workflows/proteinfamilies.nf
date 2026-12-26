@@ -126,6 +126,11 @@ workflow PROTEINFAMILIES {
     )
     ch_multiqc_files = ch_multiqc_files.mix( GENERATION_STATS_UPDATE.out.multiqc.map { _meta, files -> files } )
 
+    // New families are named after their sample, or as the update found free
+    ch_name_stems = ch_samplesheet_for_create
+        .map { meta, _fasta -> [ meta, meta.id ] }
+        .mix( UPDATE_FAMILIES.out.name_stems )
+
     // Sequences not assigned to any existing family during update feed the de-novo creation path.
     ch_samplesheet_for_create = ch_samplesheet_for_create.mix( UPDATE_FAMILIES.out.no_hit_seqs )
 
@@ -147,7 +152,8 @@ workflow PROTEINFAMILIES {
         params.alignment_tool,
         params.skip_seed_msa_trimming,
         params.skip_recruiting,
-        params.recruit_min_model_coverage
+        params.recruit_min_model_coverage,
+        ch_name_stems
     )
 
     // Generation-stage report of the standard algorithm, mirroring the MultiQC mgnifam module that

@@ -5,105 +5,105 @@
                 [
                     {
                         "id": "test",
-                        "family": "test_1",
+                        "family": "test_r2_1",
                         "label": "1",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_1.aln:md5,a1b65edd8f76cecdb9820736b0b17de7"
+                    "test_r2_1.aln:md5,a1b65edd8f76cecdb9820736b0b17de7"
                 ],
                 [
                     {
                         "id": "test",
-                        "family": "test_2",
+                        "family": "test_r2_2",
                         "label": "2",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_2.aln:md5,9ed492167b964f3de2162c3a65576997"
+                    "test_r2_2.aln:md5,9ed492167b964f3de2162c3a65576997"
                 ],
                 [
                     {
                         "id": "test",
-                        "family": "test_3",
+                        "family": "test_r2_3",
                         "label": "3",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_3.aln:md5,50618360be42be8504ca78e6663b0565"
+                    "test_r2_3.aln:md5,50618360be42be8504ca78e6663b0565"
                 ]
             ],
             [
                 [
                     {
                         "id": "test",
-                        "family": "test_1",
+                        "family": "test_r2_1",
                         "label": "1",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_1.sto.gz:md5,4b616e1389916da9ae158b430031f312"
+                    "test_r2_1.sto.gz:md5,4b616e1389916da9ae158b430031f312"
                 ],
                 [
                     {
                         "id": "test",
-                        "family": "test_2",
+                        "family": "test_r2_2",
                         "label": "2",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_2.sto.gz:md5,527da264094d56c607ea43f583f4eb6f"
+                    "test_r2_2.sto.gz:md5,527da264094d56c607ea43f583f4eb6f"
                 ],
                 [
                     {
                         "id": "test",
-                        "family": "test_3",
+                        "family": "test_r2_3",
                         "label": "3",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_3.sto.gz:md5,94db7d5c13e42ef21b89dc73d768015f"
+                    "test_r2_3.sto.gz:md5,94db7d5c13e42ef21b89dc73d768015f"
                 ]
             ],
             [
                 [
                     {
                         "id": "test",
-                        "family": "test_1",
+                        "family": "test_r2_1",
                         "label": "1",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_1.faa.gz:md5,4570bbef44de75bb782e6c10f2c76830"
+                    "test_r2_1.faa.gz:md5,4570bbef44de75bb782e6c10f2c76830"
                 ],
                 [
                     {
                         "id": "test",
-                        "family": "test_2",
+                        "family": "test_r2_2",
                         "label": "2",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_2.faa.gz:md5,c9fe014e644bd9d810827d353252db22"
+                    "test_r2_2.faa.gz:md5,c9fe014e644bd9d810827d353252db22"
                 ],
                 [
                     {
                         "id": "test",
-                        "family": "test_3",
+                        "family": "test_r2_3",
                         "label": "3",
-                        "stem": "test",
+                        "stem": "test_r2",
                         "origin": "created"
                     },
-                    "test_3.faa.gz:md5,7a819e2a93063213240e193eccd51945"
+                    "test_r2_3.faa.gz:md5,7a819e2a93063213240e193eccd51945"
                 ]
             ],
             [
-                "test_1.hmm.gz",
-                "test_2.hmm.gz",
-                "test_3.hmm.gz"
+                "test_r2_1.hmm.gz",
+                "test_r2_2.hmm.gz",
+                "test_r2_3.hmm.gz"
             ]
         ],
-        "timestamp": "2026-12-27T00:47:14.810862833",
+        "timestamp": "2026-12-27T00:36:16.634092121",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -213,7 +213,7 @@
                 "test_2_1.hmm.gz"
             ]
         ],
-        "timestamp": "2026-12-27T00:47:27.389252335",
+        "timestamp": "2026-12-27T00:36:39.271763356",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

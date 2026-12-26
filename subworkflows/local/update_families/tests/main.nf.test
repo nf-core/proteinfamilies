@@ -244,23 +244,22 @@ nextflow_workflow {
         }
     }
 
-    test("hmm names like created families - fail") {
-        // test_update_1 could be created for sample test_update; test_update_ and test_update_x1 could not
+    test("existing family named like a created one") {
+        // test_update_1, e.g. from a previous run with the same id: it keeps its name, and the
+        // sample's new families are named after test_update_r2
         when {
             workflow {
                 """
-                def f2 = file('colliding_hmms/hmm/test_update_.hmm')
-                f2.parent.mkdirs()
-                f2.text = 'HMMER3/f [3.4 | Aug 2023]\\nNAME  test_update_\\nLENG  1\\n//\\n'
-                def f6 = file('colliding_hmms/hmm/test_update_x1.hmm')
-                f6.text = 'HMMER3/f [3.4 | Aug 2023]\\nNAME  test_update_x1\\nLENG  1\\n//\\n'
-                def f7 = file('colliding_hmms/hmm/test_update_1.hmm')
-                f7.text = 'HMMER3/f [3.4 | Aug 2023]\\nNAME  test_update_1\\nLENG  1\\n//\\n'
-                ['tar', '-czf', file('colliding_hmms.tar.gz').toString(), '-C', file('colliding_hmms').toString(), 'hmm'].execute().waitFor()
+                def archive = file('renamed_hmm/existing_hmms.tar.gz')
+                archive.parent.mkdirs()
+                file(params.pipelines_testdata_base_path + 'test_data/v3/existing_hmms.tar.gz', checkIfExists: true).copyTo(archive)
+                ['tar', '-xzf', archive.toString(), '-C', archive.parent.toString()].execute().waitFor()
+                def hmm = file('renamed_hmm/library.hmm')
+                hmm.text = new java.util.zip.GZIPInputStream(file('renamed_hmm/hmm/existing_fam_1.hmm.gz').newInputStream()).text.replace('NAME  existing_fam_1', 'NAME  test_update_1')
                 input[0] = channel.of([
                     [ id: 'test_update' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
-                    file('colliding_hmms.tar.gz'),
+                    hmm,
                     [],
                     []
                 ])
@@ -277,8 +276,11 @@ nextflow_workflow {
 
         then {
             assertAll(
-                { assert workflow.failed },
-                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Existing families test_update_1 are named like families created for sample 'test_update'") } }
+                { assert workflow.success },
+                { assert workflow.out.hmm.collect { meta, _model -> meta } == [ [ id: 'test_update', family: 'test_update_1', label: 'test_update_1', origin: 'updated' ] ] },
+                { assert path(workflow.out.hmm[0][1]).linesGzip.contains('NAME  test_update_1') },
+                { assert workflow.out.passed_through_hmm == [] },
+                { assert workflow.out.name_stems == [ [ [ id: 'test_update' ], 'test_update_r2' ] ] }
             )
         }
     }
