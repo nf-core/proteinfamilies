@@ -9,6 +9,13 @@
 
     Both algorithms emit the same per-family channels, so everything downstream is unaware
     of which one ran. The iterative one also emits mgnifam's per-chunk run summaries for MultiQC.
+
+    Every chunk gets its meta here, and nothing downstream reads it back from a name:
+      family - the family's name, unique within its sample ('s_3')
+      label  - the name without its stem ('3'), from which merged names are built
+      stem   - what the sample's new families are named after ('s')
+      origin - 'created', next to 'updated' (UPDATE_FAMILIES) and 'merged' (MERGE_FAMILIES)
+    The iterative algorithm extends family and label by '_<n>' for each family of a chunk.
 */
 
 include { CHUNK_CLUSTERS               } from '../../../modules/local/chunk_clusters/main'
@@ -36,7 +43,8 @@ workflow CHUNK_AND_GENERATE_FAMILIES {
     ch_chunks = ( iterative ? CHUNK_CLUSTERS.out.cluster_chunks : CHUNK_CLUSTERS.out.fasta_chunks )
         .transpose()
         .map { meta, file_path ->
-            [ [id: meta.id, chunk: file(file_path, checkIfExists: true).baseName.tokenize('_').last()], file_path ]
+            def label = file(file_path, checkIfExists: true).baseName.tokenize('_').last()
+            [ [id: meta.id, family: "${meta.id}_${label}".toString(), label: label, stem: meta.id, origin: 'created'], file_path ]
         }
 
     def ch_stats = channel.empty()

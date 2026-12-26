@@ -59,7 +59,7 @@ workflow MERGE_FAMILIES {
                 : newId
             // Keep original id, add new field merged_id, and the pool to recruit from: a merge
             // holding an updated family recruits from its sample's update pool
-            def newMeta = meta + [merged_id: merged_id, pool: updated ? 'update' : 'create']
+            def newMeta = meta + [family: merged_id.toString(), label: merged_id - "${meta.id}_", stem: meta.id, origin: 'merged', merged_id: merged_id, pool: updated ? 'update' : 'create']
             return [newMeta, components.join(',')]
         }
 

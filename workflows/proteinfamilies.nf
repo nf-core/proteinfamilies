@@ -8,7 +8,6 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
-include { fileStem               } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 
 include { FAA_SEQFU_SEQKIT                                    } from '../subworkflows/nf-core/faa_seqfu_seqkit/main'
 include { UPDATE_FAMILIES                                     } from '../subworkflows/local/update_families'
@@ -177,14 +176,14 @@ workflow PROTEINFAMILIES {
         ch_multiqc_files = ch_multiqc_files.mix( GENERATION_STATS_CREATE.out.multiqc.map { _meta, files -> files } )
     }
 
-    // Created and updated families, keyed [id, family] by file stem
+    // Created and updated families
     REMOVE_REDUNDANCY (
         ch_samplesheet_for_create,
         UPDATE_FAMILIES.out.pool,
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.seed_msa ).mix( UPDATE_FAMILIES.out.seed_msa ),
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.full_msa ).mix( UPDATE_FAMILIES.out.full_msa ),
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.fasta ).mix( UPDATE_FAMILIES.out.fasta ),
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.hmm ).mix( UPDATE_FAMILIES.out.hmm ),
+        CHUNK_AND_GENERATE_FAMILIES.out.seed_msa.mix( UPDATE_FAMILIES.out.seed_msa ),
+        CHUNK_AND_GENERATE_FAMILIES.out.full_msa.mix( UPDATE_FAMILIES.out.full_msa ),
+        CHUNK_AND_GENERATE_FAMILIES.out.fasta.mix( UPDATE_FAMILIES.out.fasta ),
+        CHUNK_AND_GENERATE_FAMILIES.out.hmm.mix( UPDATE_FAMILIES.out.hmm ),
         params.family_redundancy_removal,
         params.family_merging,
         params.family_redundancy_min_model_coverage,
@@ -376,11 +375,6 @@ def seqfuStageSections(ch_seqfu_mqc) {
         }
         [ "${meta.id}_seqfu_${stage}_mqc.txt", lines.join('\n') + '\n' ]
     }
-}
-
-// [id, family] meta from a family file's stem, as updated families have
-def addFamilyMeta(ch_files) {
-    ch_files.map { meta, file -> [ [id: meta.id, family: fileStem(file)], file ] }
 }
 
 /*

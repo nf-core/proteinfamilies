@@ -10,6 +10,10 @@
                 [
                     {
                         "id": "sampleA",
+                        "family": "sampleA_1_2",
+                        "label": "1_2",
+                        "stem": "sampleA",
+                        "origin": "merged",
                         "merged_id": "sampleA_1_2",
                         "pool": "create"
                     },
@@ -18,6 +22,10 @@
                 [
                     {
                         "id": "sampleA",
+                        "family": "sampleA_3_5",
+                        "label": "3_5",
+                        "stem": "sampleA",
+                        "origin": "merged",
                         "merged_id": "sampleA_3_5",
                         "pool": "create"
                     },
@@ -26,6 +34,10 @@
                 [
                     {
                         "id": "sampleB",
+                        "family": "sampleB_90fams_cef0de0010",
+                        "label": "90fams_cef0de0010",
+                        "stem": "sampleB",
+                        "origin": "merged",
                         "merged_id": "sampleB_90fams_cef0de0010",
                         "pool": "create"
                     },
@@ -36,6 +48,10 @@
                 [
                     {
                         "id": "sampleA",
+                        "family": "sampleA_1_2",
+                        "label": "1_2",
+                        "stem": "sampleA",
+                        "origin": "merged",
                         "merged_id": "sampleA_1_2",
                         "pool": "create"
                     },
@@ -44,6 +60,10 @@
                 [
                     {
                         "id": "sampleA",
+                        "family": "sampleA_3_5",
+                        "label": "3_5",
+                        "stem": "sampleA",
+                        "origin": "merged",
                         "merged_id": "sampleA_3_5",
                         "pool": "create"
                     },
@@ -52,6 +72,10 @@
                 [
                     {
                         "id": "sampleB",
+                        "family": "sampleB_90fams_cef0de0010",
+                        "label": "90fams_cef0de0010",
+                        "stem": "sampleB",
+                        "origin": "merged",
                         "merged_id": "sampleB_90fams_cef0de0010",
                         "pool": "create"
                     },
@@ -62,6 +86,10 @@
                 [
                     {
                         "id": "sampleA",
+                        "family": "sampleA_1_2",
+                        "label": "1_2",
+                        "stem": "sampleA",
+                        "origin": "merged",
                         "merged_id": "sampleA_1_2",
                         "pool": "create"
                     },
@@ -70,6 +98,10 @@
                 [
                     {
                         "id": "sampleA",
+                        "family": "sampleA_3_5",
+                        "label": "3_5",
+                        "stem": "sampleA",
+                        "origin": "merged",
                         "merged_id": "sampleA_3_5",
                         "pool": "create"
                     },
@@ -78,6 +110,10 @@
                 [
                     {
                         "id": "sampleB",
+                        "family": "sampleB_90fams_cef0de0010",
+                        "label": "90fams_cef0de0010",
+                        "stem": "sampleB",
+                        "origin": "merged",
                         "merged_id": "sampleB_90fams_cef0de0010",
                         "pool": "create"
                     },
@@ -85,7 +121,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-26T17:07:54.502482482",
+        "timestamp": "2026-12-27T00:49:43.511019656",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -98,6 +134,10 @@
                 [
                     {
                         "id": "mgnifams_test",
+                        "family": "mgnifams_test_1_2",
+                        "label": "1_2",
+                        "stem": "mgnifams_test",
+                        "origin": "merged",
                         "merged_id": "mgnifams_test_1_2",
                         "pool": "create"
                     },
@@ -108,6 +148,10 @@
                 [
                     {
                         "id": "mgnifams_test",
+                        "family": "mgnifams_test_1_2",
+                        "label": "1_2",
+                        "stem": "mgnifams_test",
+                        "origin": "merged",
                         "merged_id": "mgnifams_test_1_2",
                         "pool": "create"
                     },
@@ -118,6 +162,10 @@
                 [
                     {
                         "id": "mgnifams_test",
+                        "family": "mgnifams_test_1_2",
+                        "label": "1_2",
+                        "stem": "mgnifams_test",
+                        "origin": "merged",
                         "merged_id": "mgnifams_test_1_2",
                         "pool": "create"
                     },
@@ -125,7 +173,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-26T17:07:22.163086113",
+        "timestamp": "2026-12-27T00:47:53.389730844",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

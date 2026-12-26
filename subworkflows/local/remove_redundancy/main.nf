@@ -8,9 +8,9 @@
        then re-aligns the remaining members.
     Either or both stages can be skipped via parameters.
 
-    Created and updated families enter together, keyed [id, family] by file stem. Updated
-    families (existing NAMEs, never `<id>_<digit>...`) are never dropped: a created family
-    redundant with an updated one is. Families without a seed MSA cannot merge.
+    Created and updated families enter together, told apart by their meta's origin. Updated
+    families are never dropped: a created family redundant with an updated one is. Families
+    without a seed MSA cannot merge.
 */
 
 include { EXTRACT_FAMILY_REPS                                        } from '../../../modules/local/extract_family_reps/main'
@@ -20,7 +20,6 @@ include { IDENTIFY_REDUNDANT_FAMS                                    } from '../
 include { MERGE_FAMILIES                                             } from '../../../subworkflows/local/merge_families/main'
 include { FIND_CONCATENATE as FIND_CONCATENATE_SKIP_IDS              } from '../../../modules/nf-core/find/concatenate'
 include { fileStem                                                   } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
-include { isCreatedFamily                                            } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { FILTER_NON_REDUNDANT_FAMS as FILTER_NON_REDUNDANT_HMM      } from '../../../modules/local/filter_non_redundant_fams/main'
 include { FILTER_NON_REDUNDANT_FAMS as FILTER_NON_REDUNDANT_SEED_MSA } from '../../../modules/local/filter_non_redundant_fams/main'
 include { FILTER_NON_REDUNDANT_FAMS as FILTER_NON_REDUNDANT_FULL_MSA } from '../../../modules/local/filter_non_redundant_fams/main'
@@ -35,10 +34,10 @@ workflow REMOVE_REDUNDANCY {
     take:
     sequences                                    // tuple val(meta), path(faa): the sequences families were created from
     update_pool                                  // tuple val(meta), path(fasta): update samples' searched pool
-    seed_msa                                     // tuple val(meta), path({aln,fas}), meta [id, family]
-    full_msa                                     // tuple val(meta), path({sto.gz,aln,fas}), meta [id, family]
-    fasta                                        // tuple val(meta), path(faa.gz), meta [id, family]
-    hmm                                          // tuple val(meta), path(hmm.gz), meta [id, family]
+    seed_msa                                     // tuple val(meta), path({aln,fas}), meta [id, family, label, origin], and stem if created
+    full_msa                                     // tuple val(meta), path({sto.gz,aln,fas}), same meta
+    fasta                                        // tuple val(meta), path(faa.gz), same meta
+    hmm                                          // tuple val(meta), path(hmm.gz), same meta
     family_redundancy_removal                    // string ["all", "created_only", "none"]
     family_merging                               // string ["all", "created_only", "none"]
     family_redundancy_min_model_coverage         // number [0.0, 1.0]
@@ -86,9 +85,9 @@ workflow REMOVE_REDUNDANCY {
 
         // Per sample: the updated families
         ch_updated_families = hmm
-            .map { meta, model -> [[id: meta.id], fileStem(model)] }
+            .map { meta, _model -> [[id: meta.id], meta] }
             .groupTuple()
-            .map { meta, families -> [meta, families.findAll { family -> !isCreatedFamily(meta.id, family) }.sort()] }
+            .map { meta, families -> [meta, families.findAll { family -> family.origin == 'updated' }.collect { family -> family.family }.sort()] }
 
         // Join to ensure in sync
         ch_input_for_redundant_fam_identification = EXTRACT_FAMILY_REPS.out.map

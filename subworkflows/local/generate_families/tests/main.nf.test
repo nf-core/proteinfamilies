@@ -15,13 +15,13 @@ nextflow_workflow {
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.of([
-                        [ id: 'test', chunk: "chunk_1" ],
+                        [ id: 'test', family: 'test_chunk_1' ],
                         [
                             file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa', checkIfExists: true)
                         ]
                     ],
                     [
-                        [ id: 'test', chunk: "chunk_2" ],
+                        [ id: 'test', family: 'test_chunk_2' ],
                         [
                             file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa', checkIfExists: true)
                         ]
@@ -57,7 +57,7 @@ nextflow_workflow {
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.of([
-                    [ id: 'test', chunk: "chunk_1" ],
+                    [ id: 'test', family: 'test_chunk_1' ],
                     [
                         file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa', checkIfExists: true)
                     ]

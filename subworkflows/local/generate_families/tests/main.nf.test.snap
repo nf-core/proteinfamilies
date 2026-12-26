@@ -6,14 +6,14 @@
                 [
                     {
                         "id": "test",
-                        "chunk": "chunk_1"
+                        "family": "test_chunk_1"
                     },
                     "test_chunk_1.aln:md5,2a7a1fdc734e5eb18fb6daa2af115269"
                 ],
                 [
                     {
                         "id": "test",
-                        "chunk": "chunk_2"
+                        "family": "test_chunk_2"
                     },
                     "test_chunk_2.aln:md5,69293e673ad8bddc4306a863ac728c33"
                 ]
@@ -22,14 +22,14 @@
                 [
                     {
                         "id": "test",
-                        "chunk": "chunk_1"
+                        "family": "test_chunk_1"
                     },
                     "test_chunk_1.sto.gz:md5,186b0130b623c3460750b87b106898a0"
                 ],
                 [
                     {
                         "id": "test",
-                        "chunk": "chunk_2"
+                        "family": "test_chunk_2"
                     },
                     "test_chunk_2.sto.gz:md5,37b8fa3c1bbc1f968a61626a43ea08d1"
                 ]
@@ -38,20 +38,20 @@
                 [
                     {
                         "id": "test",
-                        "chunk": "chunk_1"
+                        "family": "test_chunk_1"
                     },
                     "test_chunk_1.faa.gz:md5,3a906bd3279906a8f30f32b3c4199d21"
                 ],
                 [
                     {
                         "id": "test",
-                        "chunk": "chunk_2"
+                        "family": "test_chunk_2"
                     },
                     "test_chunk_2.faa.gz:md5,c00eb93cdcaeab3dcd9ee0b7ac5ca79a"
                 ]
             ]
         ],
-        "timestamp": "2026-12-26T17:06:57.86796447",
+        "timestamp": "2026-12-27T00:33:59.205885285",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
