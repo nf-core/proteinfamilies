@@ -63,7 +63,7 @@
                     {
                         "id": "extract_family_reps"
                     },
-                    "extract_family_reps_reps.faa:md5,5030c8c880e49f3abcdd90e5d8ffa1bf"
+                    "extract_family_reps_reps.faa:md5,551a7c727b4676c570a04370ca8c2754"
                 ]
             ],
             [
@@ -71,7 +71,7 @@
                     {
                         "id": "extract_family_reps"
                     },
-                    "extract_family_reps_meta_mqc.csv:md5,5b6b107537701fc08e19898a23fca6bb"
+                    "extract_family_reps_meta_mqc.csv:md5,5a8887b4d31485c73ce8f80b7ab28cff"
                 ]
             ],
             {
@@ -84,10 +84,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-11T10:14:20.185928078",
+        "timestamp": "2026-12-26T16:44:59.108888933",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

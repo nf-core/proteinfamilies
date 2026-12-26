@@ -12,7 +12,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mgnifams_test_1' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true)
                 ])
                 input[1] = 'clipkit'
                 input[2] = []
@@ -28,7 +28,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mgnifams_test_1' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true)
                 ])
                 .join(CLIPKIT.out.log)
                 """
@@ -104,7 +104,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mgnifams_test_1' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true)
                 ])
                 .join(CLIPKIT.out.log)
                 """

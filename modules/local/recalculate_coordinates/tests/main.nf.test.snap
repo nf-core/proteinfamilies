@@ -6,7 +6,7 @@
                     {
                         "id": "mgnifams_test_1"
                     },
-                    "mgnifams_test_1_null.aln:md5,9df7ec7df67f9c88a9c61301f10c209a"
+                    "mgnifams_test_1_null.aln:md5,7a887cc63ee6e7057fc6fa9c5252cca8"
                 ]
             ],
             [
@@ -14,7 +14,7 @@
                     {
                         "id": "mgnifams_test_1"
                     },
-                    "mgnifams_test_1_null.faa:md5,9df7ec7df67f9c88a9c61301f10c209a"
+                    "mgnifams_test_1_null.faa:md5,7a887cc63ee6e7057fc6fa9c5252cca8"
                 ]
             ],
             {
@@ -27,10 +27,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-02T15:32:35.177546544",
+        "timestamp": "2026-12-26T17:00:21.815167542",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - aln - stub": {

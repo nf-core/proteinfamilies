@@ -47,7 +47,7 @@
                     {
                         "id": "extract_family_members"
                     },
-                    "extract_family_members_members.tsv:md5,520d0a3dec8439ac4544b34d52bd15b3"
+                    "extract_family_members_members.tsv:md5,5aabb73e1fc9073ac5eef6176ed3623a"
                 ]
             ],
             {
@@ -60,10 +60,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-08T12:25:26.970544452",
+        "timestamp": "2026-12-26T16:44:38.09763523",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

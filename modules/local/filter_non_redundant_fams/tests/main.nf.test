@@ -12,8 +12,8 @@ nextflow_process {
                 input[0] = channel.of([
                     [ id: 'aln' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ],
                     []
                 ])
@@ -43,7 +43,7 @@ nextflow_process {
                 """
                 def seeds = (1..2).collect { n ->
                     def f = file("run.v2_\${n}.aln")
-                    file(params.pipelines_testdata_base_path + "test_data/modules/mgnifams_test_\${n}.aln", checkIfExists: true).copyTo(f)
+                    file(params.pipelines_testdata_base_path + "test_data/v3.1/modules/mgnifams_test_\${n}.aln", checkIfExists: true).copyTo(f)
                     f
                 }
                 def redundant_ids = file('redundant_ids_dotted.txt')
@@ -134,8 +134,8 @@ nextflow_process {
                 input[0] = channel.of([
                     [ id: 'aln' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ],
                     []
                 ])

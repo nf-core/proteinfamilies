@@ -16,8 +16,8 @@ nextflow_process {
                 input[1] = channel.of([
                     [ id: 'test_aln' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
                 input[2] = []
@@ -239,11 +239,11 @@ nextflow_process {
                 input[1] = channel.of([
                     [ id: 'test_aln' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
-                input[2] = file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                input[2] = file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 """
             }
         }

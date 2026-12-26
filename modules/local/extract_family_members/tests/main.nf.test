@@ -12,8 +12,8 @@ nextflow_process {
                 input[0] = channel.of([
                     [ id: 'extract_family_members' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.faa', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.faa', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.faa', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.faa', checkIfExists: true)
                     ]
                 ])
                 """
@@ -38,7 +38,7 @@ nextflow_process {
                 """
                 def faas = (1..2).collect { n ->
                     def f = file("run.v2_\${n}.faa")
-                    file(params.pipelines_testdata_base_path + "test_data/modules/mgnifams_test_\${n}.faa", checkIfExists: true).copyTo(f)
+                    file(params.pipelines_testdata_base_path + "test_data/v3.1/modules/mgnifams_test_\${n}.faa", checkIfExists: true).copyTo(f)
                     f
                 }
                 input[0] = channel.of([ [ id: 'extract_family_members' ], faas ])
@@ -64,8 +64,8 @@ nextflow_process {
                 input[0] = channel.of([
                     [ id: 'extract_family_members' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.faa', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.faa', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.faa', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.faa', checkIfExists: true)
                     ]
                 ])
                 """
