@@ -12,11 +12,11 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[2]  = "standard" // family_generation_algorithm
                 input[3]  = 5          // clustering_min_cluster_size
@@ -50,11 +50,11 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[2]  = "iterative" // family_generation_algorithm
                 input[3]  = 5           // clustering_min_cluster_size

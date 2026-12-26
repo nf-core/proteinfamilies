@@ -22,6 +22,7 @@ process EXTRACT_UNASSIGNED_SEQS {
     prefix = task.ext.prefix ?: "${meta.id}_unassigned"
     def families_arg = families ? "--families ${families}" : ''
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     extract_unassigned_seqs.py \\
         --fasta ${fasta} \\
         ${families_arg} \\

@@ -37,7 +37,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true),
                     []
                 ])
                 """
@@ -108,7 +108,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true),
                     []
                 ])
                 """

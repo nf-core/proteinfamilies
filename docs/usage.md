@@ -37,6 +37,9 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 
 Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences.
 
+> [!WARNING]
+> With `--family_generation_algorithm iterative`, the range of a slice must match its length: `seqA/10-200` must have 191 residues. Otherwise the run stops when a family takes in that sequence. Two usual causes are a stop codon (`*`) at the end of a slice, and rows of an `existing_full_msas` file that were trimmed without changing their names. The reason is in the `.log` file that mgnifam writes in the work directory of the failed task.
+
 ### Updating existing families
 
 #### Naming rules
@@ -110,19 +113,19 @@ Whole chunks of clusters, `iterative_clusters_per_chunk` at a time, are handed t
 
 mgnifam performs each step in-process with its own libraries rather than by calling the pipeline's tools:
 
-| Step               | Library                                          |
-| ------------------ | ------------------------------------------------ |
-| Alignment          | [pyfamsa](https://github.com/althonos/pyfamsa)   |
-| Trimming           | [pytrimal](https://github.com/althonos/pytrimal) |
-| HMM build & search | [pyhmmer](https://github.com/althonos/pyhmmer)   |
+| Step                | Library                                          |
+| ------------------- | ------------------------------------------------ |
+| Alignment           | [pyfamsa](https://github.com/althonos/pyfamsa)   |
+| Redundant sequences | [pytrimal](https://github.com/althonos/pytrimal) |
+| HMM build & search  | [pyhmmer](https://github.com/althonos/pyhmmer)   |
 
 Because of that, the parameters below are honoured only by the `standard` algorithm. They are ignored when the `iterative` path creates or merges families, which always behaves as stated:
 
 | Parameter                     | Behaviour of the `iterative` algorithm                                                             |
 | ----------------------------- | -------------------------------------------------------------------------------------------------- |
 | `alignment_tool`              | Always FAMSA, through pyfamsa                                                                      |
-| `skip_seed_msa_trimming`      | Trimming is always applied, through pytrimal                                                       |
-| `seed_msa_trimming_ends_only` | ClipKIT is not used; pytrimal trims by column gap occupancy (`seed_msa_trimming_max_gap_fraction`) |
+| `skip_seed_msa_trimming`      | Trimming is always applied                                                                         |
+| `seed_msa_trimming_ends_only` | ClipKIT is not used; only ends are trimmed, by gap fraction (`seed_msa_trimming_max_gap_fraction`) |
 | `skip_recruiting`             | Recruitment is always performed, and repeated until convergence                                    |
 
 > [!NOTE]
@@ -136,9 +139,14 @@ The parameters both algorithms share are mapped onto their mgnifam equivalents:
 | `min_seq_length`                     | `--discard_min_rep_length`        |
 | `max_seq_length`                     | `--discard_max_rep_length`        |
 | `seq_redundancy_min_seq_identity`    | `--max_seq_identity`              |
-| `seed_msa_trimming_max_gap_fraction` | `--max_gap_occupancy`             |
+| `seed_msa_trimming_max_gap_fraction` | `--min_column_occupancy`          |
 | `search_evalue_cutoff`               | `--recruit_evalue_cutoff`         |
 | `recruit_min_model_coverage`         | `--recruit_hit_length_percentage` |
+
+mgnifam counts residues and not gaps, so `--min_column_occupancy` gets 1 minus `seed_msa_trimming_max_gap_fraction`: 0.2 becomes `--min_column_occupancy 0.8`. Two edges to know:
+
+- A column at an end is kept only if its share of residues is above that value, so a column with exactly `seed_msa_trimming_max_gap_fraction` gaps is dropped, as in the `standard` algorithm.
+- With a gap fraction of 0 no column can be above 1, and mgnifam then leaves the alignment whole.
 
 mgnifam's remaining options (`--discard_min_starting_membership`, `--max_seed_seqs`, `--batch_size`, `--prefetch_targets`) keep their tool defaults and can be set through `ext.args`, as described in [Custom Tool Arguments](#custom-tool-arguments).
 

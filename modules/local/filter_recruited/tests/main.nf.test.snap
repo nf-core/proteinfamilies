@@ -7,7 +7,7 @@
                         "id": "filtering",
                         "chunk": 1
                     },
-                    "filtering_1.faa.gz:md5,f16cfee56648f3badb715ba571abec45"
+                    "filtering_1.faa.gz:md5,3fecd479eb634259a089096f3afd9217"
                 ]
             ],
             {
@@ -27,7 +27,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-22T12:51:55.458646945",
+        "timestamp": "2026-12-26T16:58:18.768824284",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

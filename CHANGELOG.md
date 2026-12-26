@@ -29,13 +29,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Merging families works with `--alignment_tool mafft`, and with `--skip_seed_msa_trimming --skip_recruiting` the FASTA files of merged families no longer contain alignment gaps. (by @vagkaratzas)
 - [#254](https://github.com/nf-core/proteinfamilies/issues/254)
   - A `>` inside a sequence description, such as `3'->5' exoribonuclease`, no longer stops the `standard` algorithm or gives wrong records when families are merged or updated. (by @vagkaratzas)
+- [#242](https://github.com/nf-core/proteinfamilies/issues/242)
+  - `--seed_msa_trimming_max_gap_fraction` means the same in both algorithms: `iterative` used it as the lowest share of residues instead of the highest share of gaps. Only values other than the default 0.5 were affected. (by @vagkaratzas)
 
 ### `Changed`
 
+- [#231](https://github.com/nf-core/proteinfamilies/issues/231)
+  - Results of `--family_generation_algorithm iterative` change with mgnifam 5.0.0: each domain of a final member must be significant on its own (`--search_evalue_cutoff`), the published HMM is the one that found the members, and the first seed alignment is trimmed at its ends like the later ones. (by @vagkaratzas)
+  - `iterative` no longer reads names like `<protein>_<start>_<end>` as slices; use `<protein>/<start>-<end>`. The run stops if a family takes in a sequence whose name starts with `#` or `//`, or ends like a slice that does not match its length, for example because of a `*` at its end. (by @vagkaratzas)
+  - The representative of an `iterative` family is no longer a fragment or much longer than the model when a better member exists, and `U`, `O` or `J` in a sequence no longer stops the run. Some families differed from run to run; now they do not. (by @vagkaratzas)
+  - The tables and records of mgnifam in `intermediates/` name families like their files do (`<id>_<chunk>_<n>`, before only `<n>`). (by @vagkaratzas)
 - [#253](https://github.com/nf-core/proteinfamilies/issues/253)
   - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
 - [#245](https://github.com/nf-core/proteinfamilies/issues/245)
   - `--iterative_clusters_per_chunk` must be at least 1 (`-1` was accepted and gave no families and no error), and `hmmsearch` no longer writes alignments to its text output, which saves disk space in the work directory. (by @vagkaratzas)
+- [#200](https://github.com/nf-core/proteinfamilies/issues/200)
+  - Six scripts share the reading of `<protein>/<start>-<end>` names and the extraction of hmmsearch hits, in `bin/slice_names.py`. Outputs do not change. (by @vagkaratzas)
+- [#230](https://github.com/nf-core/proteinfamilies/issues/230)
+  - The tests use the v3.1 test data, which names slices `<protein>/<start>-<end>`. (by @vagkaratzas)
+- [#236](https://github.com/nf-core/proteinfamilies/issues/236)
+  - Continuous integration tests a pipeline run that merges families. (by @vagkaratzas)
+
+### `Dependencies`
+
+| Tool    | Previous version | New version |
+| ------- | ---------------- | ----------- |
+| mgnifam | 4.1.0            | 5.0.0       |
 
 ## v3.0.1 - Feta - [2026/12/20]
 

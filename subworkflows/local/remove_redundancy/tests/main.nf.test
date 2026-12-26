@@ -12,49 +12,49 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.empty() // update_pool
                 input[2] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[3] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.sto.gz', checkIfExists: true)
                     ]
                 )
                 input[4] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.faa.gz', checkIfExists: true)
                     ]
                 )
                 input[5] = channel.of(
@@ -107,49 +107,49 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'chunk' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.empty() // update_pool
                 input[2] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[3] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.sto.gz', checkIfExists: true)
                     ]
                 )
                 input[4] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.faa.gz', checkIfExists: true)
                     ]
                 )
                 input[5] = channel.of(
@@ -201,49 +201,49 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'chunk' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.empty() // update_pool
                 input[2] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[3] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.sto.gz', checkIfExists: true)
                     ]
                 )
                 input[4] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.faa.gz', checkIfExists: true)
                     ]
                 )
                 input[5] = channel.of(
@@ -293,49 +293,49 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.empty() // update_pool
                 input[2] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[3] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.sto.gz', checkIfExists: true)
                     ]
                 )
                 input[4] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.faa.gz', checkIfExists: true)
                     ]
                 )
                 input[5] = channel.of(
@@ -386,49 +386,49 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.empty() // update_pool
                 input[2] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[3] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[4] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.faa.gz', checkIfExists: true)
                     ]
                 )
                 input[5] = channel.of(
@@ -481,49 +481,49 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.empty() // update_pool
                 input[2] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.clipkit', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.clipkit', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.clipkit', checkIfExists: true)
                     ]
                 )
                 input[3] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.sto.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.sto.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.sto.gz', checkIfExists: true)
                     ]
                 )
                 input[4] = channel.of(
                     [
                         [ id: 'chunk', family: 'chunk_1' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_1.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_2' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_2.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_2.faa.gz', checkIfExists: true)
                     ],
                     [
                         [ id: 'chunk', family: 'chunk_3' ],
-                        file(params.pipelines_testdata_base_path + 'test_data/subworkflows/chunk_3.faa.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_3.faa.gz', checkIfExists: true)
                     ]
                 )
                 input[5] = channel.of(

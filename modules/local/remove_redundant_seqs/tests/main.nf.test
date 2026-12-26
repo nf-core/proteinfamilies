@@ -11,11 +11,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test_tsv', family: 'test_tsv_1' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test_fasta' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 """
             }
@@ -41,11 +41,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test_tsv', family: 'test_tsv_1' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test_fasta' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 """
             }

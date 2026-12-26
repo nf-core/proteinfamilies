@@ -9,13 +9,13 @@ Writes a MultiQC-compatible metadata CSV and a FASTA of representative sequences
 
 import sys
 import os
-import gzip
 import argparse
 import csv
-import re
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from typing import Sequence
+
+from slice_names import SLICE, open_text
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -59,17 +59,13 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-# A representative cut from a longer sequence is named '<name>/<start>-<end>' (1-based, inclusive)
-SLICE_PATTERN = re.compile(r"/(\d+)-(\d+)$")
-
-
 def representative_region(header: str, length: int) -> str:
     """
     Region of the representative within its source sequence: the slice coordinates in its name,
     or the whole sequence ('1-<length>') when it is not a slice.
     """
-    match = SLICE_PATTERN.search(header)
-    return f"{match.group(1)}-{match.group(2)}" if match else f"1-{length}"
+    match = SLICE.match(header)
+    return f"{match[2]}-{match[3]}" if match else f"1-{length}"
 
 
 def extract_data(filepath: str) -> tuple[str | None, str | None, int]:
@@ -87,13 +83,12 @@ def extract_data(filepath: str) -> tuple[str | None, str | None, int]:
                             downstream FASTA use.
             size (int): Total number of sequences in the file.
     """
-    open_func = gzip.open if filepath.endswith(".gz") else open
     header = None
     seq_lines = []
     size = 0
     collecting = True  # collect sequence until second header
 
-    with open_func(filepath, "rt") as f:
+    with open_text(filepath) as f:
         for line in f:
             line = line.strip()
             if not line:

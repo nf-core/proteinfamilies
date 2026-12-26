@@ -21,13 +21,13 @@ first, then the kept members. Optionally also writes every member of each MSA, d
 import sys
 import gzip
 import argparse
-import math
 import re
 from pathlib import Path
 from typing import Iterator, Sequence
 
+from slice_names import open_text, ordered_region
+
 GAPS = str.maketrans("", "", "-.~")
-RANGE = re.compile(r"^(.+)/(\d+)-(\d+)$")
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -66,19 +66,6 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def open_text(path: Path):
-    return (gzip.open if path.name.endswith(".gz") else open)(path, "rt")
-
-
-def region(name: str) -> tuple[str, int, float]:
-    """The protein a name belongs to and the residue range it covers (whole protein if no range)."""
-    match = RANGE.match(name)
-    if not match:
-        return name, 1, math.inf
-    start, end = sorted((int(match[2]), int(match[3])))
-    return match[1], start, end
-
-
 def contained(start: float, end: float, ranges: list[tuple[float, float]]) -> bool:
     return any(s <= start and end <= e for s, e in ranges)
 
@@ -108,10 +95,10 @@ def pool_members(fasta: str, msas: Sequence[str], out_fasta: str, out_members: P
         # Streamed: the input can be far larger than memory, only its names are kept
         input_ranges: dict[str, list[tuple[float, float]]] = {}
         line = "\n"
-        with open_text(Path(fasta)) as f:
+        with open_text(fasta) as f:
             for line in f:
                 if line.startswith(">"):
-                    protein, start, end = region(line[1:].split(maxsplit=1)[0])
+                    protein, start, end = ordered_region(line[1:].split(maxsplit=1)[0])
                     input_ranges.setdefault(protein, []).append((start, end))
                 out.write(line)
         if not line.endswith("\n"):
@@ -125,7 +112,7 @@ def pool_members(fasta: str, msas: Sequence[str], out_fasta: str, out_members: P
                 rows = [(name, seq.translate(GAPS).upper()) for name, seq in msa_rows(f.read())]
             rows = [(name, residues) for name, residues in rows if residues]
             for name, residues in rows:
-                protein, start, end = region(name)
+                protein, start, end = ordered_region(name)
                 members.setdefault(protein, []).append((start, end, order, name, residues))
                 order += 1
             if out_members:

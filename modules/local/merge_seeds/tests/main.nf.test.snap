@@ -7,7 +7,7 @@
                         "id": "test_similarities",
                         "merged_id": "1_2"
                     },
-                    "1_2.afa:md5,6ed512b35108c7825ee03038d45ba689"
+                    "1_2.afa:md5,0dc533e1d7104b0685f4a2ef6011d412"
                 ]
             ],
             {
@@ -20,10 +20,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-08T10:58:38.9924806",
+        "timestamp": "2026-12-26T16:58:28.021610858",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - aln - stub": {

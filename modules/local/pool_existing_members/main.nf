@@ -22,6 +22,7 @@ process POOL_EXISTING_MEMBERS {
     script:
     prefix = task.ext.prefix ?: "${meta.id}_pool"
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     pool_existing_members.py \\
         --fasta ${fasta} \\
         --msas ${msas} \\

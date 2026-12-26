@@ -13,7 +13,7 @@
                         "merged_id": "sampleA_1_2",
                         "pool": "create"
                     },
-                    "sampleA_1_2.aln:md5,34b9b55c500ab37d4846e013732a0586"
+                    "sampleA_1_2.aln:md5,71c64fd481812254382dd820d7fabb1a"
                 ],
                 [
                     {
@@ -21,7 +21,7 @@
                         "merged_id": "sampleA_3_5",
                         "pool": "create"
                     },
-                    "sampleA_3_5.aln:md5,262e2f4809eed2c7ce8bf74d8497be66"
+                    "sampleA_3_5.aln:md5,90e5d2e7ce1b028d9c00436f0ca1c89f"
                 ],
                 [
                     {
@@ -29,7 +29,7 @@
                         "merged_id": "sampleB_90fams_cef0de0010",
                         "pool": "create"
                     },
-                    "sampleB_90fams_cef0de0010.aln:md5,1e212911d4fa51e7ed8fb278af7269e9"
+                    "sampleB_90fams_cef0de0010.aln:md5,ac8ef524e42bf9735db47069f4955e9b"
                 ]
             ],
             [
@@ -39,7 +39,7 @@
                         "merged_id": "sampleA_1_2",
                         "pool": "create"
                     },
-                    "sampleA_1_2.sto.gz:md5,e3f8714af2c2c9a2b18a8e142ff85a66"
+                    "sampleA_1_2.sto.gz:md5,24e23f061f7f20d4b82f9b2d21f00dce"
                 ],
                 [
                     {
@@ -47,7 +47,7 @@
                         "merged_id": "sampleA_3_5",
                         "pool": "create"
                     },
-                    "sampleA_3_5.sto.gz:md5,fd5058c9f8c79e135a0dd372bc7cb422"
+                    "sampleA_3_5.sto.gz:md5,6ec5b3ef25939d93b0ebb2fcceffd469"
                 ],
                 [
                     {
@@ -55,7 +55,7 @@
                         "merged_id": "sampleB_90fams_cef0de0010",
                         "pool": "create"
                     },
-                    "sampleB_90fams_cef0de0010.sto.gz:md5,b432795e4a56a2284d2bce48066beb99"
+                    "sampleB_90fams_cef0de0010.sto.gz:md5,b213f6734d416cf9890d9f8bb9f51d7a"
                 ]
             ],
             [
@@ -65,7 +65,7 @@
                         "merged_id": "sampleA_1_2",
                         "pool": "create"
                     },
-                    "sampleA_1_2.faa.gz:md5,bc97ed94ff93c7dc09e3163f241e649e"
+                    "sampleA_1_2.faa.gz:md5,3920dc17747a4c4bf1c879f68756dac3"
                 ],
                 [
                     {
@@ -73,7 +73,7 @@
                         "merged_id": "sampleA_3_5",
                         "pool": "create"
                     },
-                    "sampleA_3_5.faa.gz:md5,3a7a0927b59800049ba84b30600820a2"
+                    "sampleA_3_5.faa.gz:md5,103bc88950729c752a895244a36c407e"
                 ],
                 [
                     {
@@ -81,14 +81,14 @@
                         "merged_id": "sampleB_90fams_cef0de0010",
                         "pool": "create"
                     },
-                    "sampleB_90fams_cef0de0010.faa.gz:md5,f398708f15b7e8a5e28dcb7c4f653e40"
+                    "sampleB_90fams_cef0de0010.faa.gz:md5,85eb127952af2ee872671d3687fee52a"
                 ]
             ]
         ],
-        "timestamp": "2026-10-09T14:50:37.134390706",
+        "timestamp": "2026-12-26T17:07:54.502482482",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "fasta": {
@@ -101,7 +101,7 @@
                         "merged_id": "mgnifams_test_1_2",
                         "pool": "create"
                     },
-                    "mgnifams_test_1_2.aln:md5,0bfa39c7da46d80cdb61e7e2f3198c37"
+                    "mgnifams_test_1_2.aln:md5,0fad1e42f0be6ffc84577860ea950d7e"
                 ]
             ],
             [
@@ -111,7 +111,7 @@
                         "merged_id": "mgnifams_test_1_2",
                         "pool": "create"
                     },
-                    "mgnifams_test_1_2.sto.gz:md5,e3f8714af2c2c9a2b18a8e142ff85a66"
+                    "mgnifams_test_1_2.sto.gz:md5,24e23f061f7f20d4b82f9b2d21f00dce"
                 ]
             ],
             [
@@ -121,14 +121,14 @@
                         "merged_id": "mgnifams_test_1_2",
                         "pool": "create"
                     },
-                    "mgnifams_test_1_2.faa.gz:md5,bc97ed94ff93c7dc09e3163f241e649e"
+                    "mgnifams_test_1_2.faa.gz:md5,3920dc17747a4c4bf1c879f68756dac3"
                 ]
             ]
         ],
-        "timestamp": "2026-10-09T09:46:22.934541268",
+        "timestamp": "2026-12-26T17:07:22.163086113",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }
