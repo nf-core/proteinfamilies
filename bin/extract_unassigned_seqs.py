@@ -18,12 +18,9 @@ import sys
 import gzip
 import os
 import argparse
-import math
-import re
-from pathlib import Path
 from typing import Sequence
 
-RANGE = re.compile(r"^(.+)/(\d+)-(\d+)$")
+from slice_names import open_text, ordered_region
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -56,26 +53,13 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def open_text(path: str):
-    return (gzip.open if path.endswith(".gz") else open)(path, "rt")
-
-
-def region(name: str) -> tuple[str, int, float]:
-    """The protein a name belongs to and the residue range it covers (whole protein if no range)."""
-    match = RANGE.match(name)
-    if not match:
-        return name, 1, math.inf
-    start, end = sorted((int(match[2]), int(match[3])))
-    return match[1], start, end
-
-
 def extract_unassigned(fasta: str, families: Sequence[str], out_fasta: str) -> None:
     members: dict[str, list[tuple[float, float]]] = {}
     for family in families:
         with open_text(family) as f:
             for line in f:
                 if line.startswith(">"):
-                    protein, start, end = region(line[1:].split(maxsplit=1)[0])
+                    protein, start, end = ordered_region(line[1:].split(maxsplit=1)[0])
                     members.setdefault(protein, []).append((start, end))
 
     # Streamed: the input can be far larger than memory
@@ -84,7 +68,7 @@ def extract_unassigned(fasta: str, families: Sequence[str], out_fasta: str) -> N
     with open_text(fasta) as f, gzip.open(out_fasta, "wt") as out:
         for line in f:
             if line.startswith(">"):
-                protein, start, end = region(line[1:].split(maxsplit=1)[0])
+                protein, start, end = ordered_region(line[1:].split(maxsplit=1)[0])
                 keep = not any(start <= s and e <= end for s, e in members.get(protein, []))
                 written += keep
             if keep:

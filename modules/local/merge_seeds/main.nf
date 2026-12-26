@@ -25,6 +25,7 @@ process MERGE_SEEDS {
     prefix = task.ext.prefix ?: "${meta.id}"
     def clusters_args = sequences ? "--sequences ${sequences} --out_clusters ${prefix}_clusters.tsv" : ''
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     merge_seeds.py \\
         --list "${similarities}" \\
         --folder seed_msa \\

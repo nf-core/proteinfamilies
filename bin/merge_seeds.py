@@ -13,13 +13,10 @@ are the searched sequences the seed records were cut from, each once.
 import sys
 import os
 import re
-import gzip
-import math
 import argparse
 from typing import Sequence
 
-# A name `seq/start-end` is the slice start..end of protein `seq`
-RANGE = re.compile(r"^(.+)/(\d+)-(\d+)$")
+from slice_names import open_text, region
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -113,12 +110,6 @@ def keep_non_empty_records(content: str) -> tuple[list[str], int]:
     return kept, len(records) - len(kept)
 
 
-def region(name: str) -> tuple[str, int, float]:
-    """The protein a name belongs to and the residue range it covers (whole protein if no range)."""
-    match = RANGE.match(name)
-    return (match[1], int(match[2]), int(match[3])) if match else (name, 1, math.inf)
-
-
 def source_sequences(members: list[str], sequences: str) -> list[str]:
     """
     Names of the searched sequences that the members were cut from, each once, in member order.
@@ -132,7 +123,7 @@ def source_sequences(members: list[str], sequences: str) -> list[str]:
     names = set()
     slices: dict[str, list[tuple[int, float, str]]] = {}
     # Streamed: the sequences can be far larger than memory
-    with (gzip.open if sequences.endswith(".gz") else open)(sequences, "rt") as f:
+    with open_text(sequences) as f:
         for line in f:
             if line.startswith(">"):
                 name = line[1:].split(maxsplit=1)[0]
@@ -183,8 +174,7 @@ def merge_selected_alignments(
     for fam in family_ids:
         fname = next((os.path.join(folder, f) for f in os.listdir(folder) if alignment_stem(f) == fam), None)
         if fname and os.path.exists(fname):
-            open_func = gzip.open if fname.endswith(".gz") else open
-            with open_func(fname, "rt") as f:
+            with open_text(fname) as f:
                 content = f.read().strip()
                 if content:
                     kept, dropped = keep_non_empty_records(content)
