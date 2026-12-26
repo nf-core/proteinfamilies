@@ -29,7 +29,7 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 
 | Column               | Description                                                                                                                                                                                                                                                                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                 | Custom sample name. Only letters, digits, dots (`.`), underscores (`_`) and dashes (`-`) are allowed, since the sample name is used to build output paths and to parse family names back out of them.                                                                                                                               |
+| `id`                 | Custom sample name. Only letters, digits, dots (`.`), underscores (`_`) and dashes (`-`) are allowed, since the sample name is used to build output paths and family names.                                                                                                                                                         |
 | `fasta`              | Full path to amino acid fasta file. Allowed extensions are ".faa", ".fasta", ".fa" and ".fas", with or without a following ".gz" for gzipped files.                                                                                                                                                                                 |
 | `existing_hmms`      | (Optional) Full path to a ".tar.gz" archive of HMM files, or to one HMM library (".hmm", ".hmm.gz", ".lib" or ".lib.gz", e.g. this pipeline's `<id>.lib.gz`). A sample with existing HMMs is updated: its sequences are searched against these families, and only the sequences without hits go on to create new families.          |
 | `existing_seed_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with seed MSAs (aligned FASTA, as this pipeline writes them; optionally gzipped), each named after its family's HMM `NAME` (as file name stem).                                                                                                                  |
@@ -50,7 +50,7 @@ Family members cut from an input sequence are named `<sequence>/<start>-<end>` (
 - Not every family needs an MSA, but every MSA file needs a family.
 
 > [!WARNING]
-> hmmsearch reports hits by HMM `NAME`, while MSAs are matched to their family by file name. The pipeline stops if two models share a `NAME`, if two MSA files give the same family, or if an MSA file is not named after an existing HMM `NAME`. It also stops if an existing family is named like the families this run creates for the sample (`<id>_<number>...`, e.g. after a previous run with the same `id`): use a new `id` for the update run, such as `<id>_r2`.
+> hmmsearch reports hits by HMM `NAME`, while MSAs are matched to their family by file name. The pipeline stops if two models share a `NAME`, if two MSA files give the same family, or if an MSA file is not named after an existing HMM `NAME`.
 > HMM and MSA archives written by nf-core/proteinfamilies already follow these rules and can be used as they are.
 
 #### How an update runs
@@ -89,12 +89,14 @@ Updated families go through redundancy removal together with the families create
 
 #### Updating the families of a previous run
 
-Every run writes each sample's final families to `families/<id>/`: the HMM library `<id>.lib.gz` and the archives `<id>_{seed_msas,full_msas,faa}.tar.gz` (see [output](output.md#final-families)). To update them later, give the library and the two MSA archives in the existing columns (the FASTA archive is not needed, as the full MSAs hold the same members), with the new sequences in `fasta` and a new `id` (the families created for `<id>` are named `<id>_<number>`, so reusing it would clash):
+Every run writes each sample's final families to `families/<id>/`: the HMM library `<id>.lib.gz` and the archives `<id>_{seed_msas,full_msas,faa}.tar.gz` (see [output](output.md#final-families)). To update them later, give the library and the two MSA archives in the existing columns (the FASTA archive is not needed, as the full MSAs hold the same members), with the new sequences in `fasta` and preferably a new `id`:
 
 ```csv title="samplesheet.csv"
 id,fasta,existing_hmms,existing_seed_msas,existing_full_msas
 s1_r2,new_sequences.faa.gz,results/families/s1/s1.lib.gz,results/families/s1/s1_seed_msas.tar.gz,results/families/s1/s1_full_msas.tar.gz
 ```
+
+The `id` can also stay the same. New families are normally named `<id>_<number>`; if existing families already have such names, the new ones are named `<id>_r2_<number>` instead (`<id>_r3_<number>` if those are taken too, and so on), and the existing families keep theirs. The pipeline stops if another sample of the samplesheet would name its new families the same, such as a new sample `s1_r2` next to a reused `s1`.
 
 ## Family generation algorithms
 

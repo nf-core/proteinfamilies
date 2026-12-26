@@ -29,7 +29,8 @@ input:
   - seed_msa:
       type: file
       description: |
-        Initial seed multiple sequence alignment files that will be merged according to similarities
+        Initial seed multiple sequence alignment files that will be merged according to similarities, one per
+        family, meta [id, family, label, origin], and stem if created
   - sequences:
       type: file
       description: |
@@ -66,7 +67,9 @@ output:
         Versions file containing the software versions used in the workflow
   - seed_msa:
       type: file
-      description: Generated seed multiple sequence alignment files of merged families
+      description: |
+        Generated seed multiple sequence alignment files of merged families. The meta of every merged family
+        is [id, family, label, stem, origin: 'merged', merged_id, members, pool]
   - full_msa:
       type: file
       description: Full multiple sequence alignment files of merged families

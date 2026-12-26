@@ -32,19 +32,19 @@ input:
   - seed_msa:
       type: file
       description: |
-        Seed MSA files of created and updated families, meta [id, family] (family = file stem)
+        Seed MSA files of created and updated families, meta [id, family, label, origin], and stem if created
   - full_msa:
       type: file
       description: |
-        Full MSA files of created and updated families, meta [id, family]
+        Full MSA files of created and updated families, same meta
   - fasta:
       type: file
       description: |
-        FASTA files of created and updated families, meta [id, family]
+        FASTA files of created and updated families, same meta
   - hmm:
       type: file
       description: |
-        HMM files of created and updated families, meta [id, family]
+        HMM files of created and updated families, same meta
   - family_redundancy_removal:
       type: string
       description: |
@@ -118,6 +118,11 @@ output:
       type: file
       description: |
         HMMs of the kept families
+  - family_names:
+      type: list
+      description: |
+        Per sample, [family, origin, comma separated members] of every created, updated and merged family,
+        dropped ones included; members of merged families only
   - counts:
       type: map
       description: |

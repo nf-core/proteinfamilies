@@ -26,7 +26,8 @@ input:
   - clusters_chunks:
       type: file
       description: |
-        Headerless representative<TAB>member TSV files, each holding the clusters of one chunk
+        Headerless representative<TAB>member TSV files, each holding the clusters of one chunk.
+        The meta's family is the prefix of the names mgnifam gives
 output:
   - versions:
       type: file
@@ -35,7 +36,8 @@ output:
   - seed_msa:
       type: file
       description: |
-        Per-family seed MSA files, reformatted from Stockholm to aligned FASTA
+        Per-family seed MSA files, reformatted from Stockholm to aligned FASTA. The meta of every
+        family file is that of its chunk, with '_<n>' added to family and label
   - full_msa:
       type: file
       description: |

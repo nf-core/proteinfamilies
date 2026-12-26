@@ -24,6 +24,7 @@ Final results are published at the same paths whatever the parameters; files of 
 │       ├── <id>_members.tsv                    family members
 │       ├── <id>_reps.faa                       family representatives
 │       ├── <id>_meta_mqc.csv                   family metadata for MultiQC
+│       ├── <id>_family_names.tsv               every created, updated and merged family, with its origin
 │       ├── <id>_merged_families.tsv
 │       ├── <id>_passed_through_existing_families.tsv
 │       └── redundancy/                         redundant and similar family ids, similarities, merge pools
@@ -38,7 +39,7 @@ A file is published when it has content, so some are absent for some samples:
 - `<id>.lib.gz` needs at least one final family (every final family has an HMM). It is absent only for a sample with no final families (e.g. every cluster below `--clustering_min_cluster_size` and no families to update).
 - `<id>_full_msas.tar.gz` needs at least one final family with a full MSA; `<id>_seed_msas.tar.gz` at least one with a seed MSA.
 - `<id>_faa.tar.gz`, `<id>_members.tsv`, `<id>_reps.faa` and `<id>_meta_mqc.csv` need at least one final family with a FASTA (that is, with a full MSA). A sample whose only final families are HMM-only pass-throughs gets the library only and is not listed in `families/samplesheet.csv`.
-- `<id>_merged_families.tsv` is written only when a merge produced a family, `<id>_passed_through_existing_families.tsv` only for samples with families to update.
+- `<id>_family_names.tsv` is written for samples with a created or updated family, `<id>_merged_families.tsv` only when a merge produced a family, `<id>_passed_through_existing_families.tsv` only for samples with families to update.
 - `redundancy/redundant_fam_ids.txt` and `redundancy/similar_fam_ids.txt` are written unless both `--family_redundancy_removal` and `--family_merging` are `none` (they may be empty); `redundancy/similarities.csv` only when similar family pairs are found; `redundancy/pooled_components.txt` when similar families are pooled for merging (it may be empty when every pool is dropped). A pool whose merge produces no family is listed there only, and its families stay.
 
 The archives and the library have the shape of the samplesheet's `existing_hmms`, `existing_seed_msas` and `existing_full_msas` columns, so a later run can update these families with new sequences (see [Updating existing families](usage.md#updating-existing-families)). To browse an archive, extract it with `tar -xzf <archive>`.
@@ -382,6 +383,7 @@ The converged records indicate which of the families optimized their model withi
       - `similarities.csv`: CSV file containing pairwise family similarities above user-defined threshold
       - `pooled_components.txt`: comma separated clusters of similar family ids, each merged into one family if the merge produces one
     - `<id>_merged_families.tsv`: each merged family (`merged_family`) with the comma separated families it replaces (`members`); written for samples with a merge that produced a family. With `--family_generation_algorithm iterative`, the families built from a merge are named `<merged_family>_<n>`
+    - `<id>_family_names.tsv`: every family that was created, updated or merged for the sample, also those that these steps dropped, with its name (`family`), its `origin` (`created`, `updated` or `merged`) and, for a merged family, the comma separated families it was built from (`members`). A merged family that keeps the name of an updated family is listed next to it, so that name appears twice. Families passed through unchanged are not listed
 
 </details>
 
@@ -392,7 +394,7 @@ Unless both `--family_redundancy_removal` and `--family_merging` are set to `non
   - Pooled families are replaced by their merged family; similar families left out of every pool are kept.
   - A merged family recruits from the sequences its families were built from.
 
-Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families. They keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families.
+Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families. They keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families. If existing families are already named `<id>_<number>`, the created ones are named `<id>_r2_<number>` (see [Updating the families of a previous run](usage.md#updating-the-families-of-a-previous-run)).
 
 - An updated family is never flagged as redundant: a created family redundant with it is removed, and two redundant updated families are both kept. With `--family_redundancy_removal created_only`, updated families bypass the redundancy check.
 - A merge holds at most one updated family. When created families link several updated families, those updated families are left out and the created families are pooled among themselves.
@@ -604,7 +606,7 @@ The generated treefiles can be visualized externally with any Newick phylogeneti
     - `<id>_members.tsv`: 2-column TSV file with family ids and all sequence member ids
     - `<id>_reps.faa`: fasta file of all family representative sequences (one sequence per family)
     - `<id>_meta_mqc.csv`: CSV file with metadata to print with MultiQC (column headers: Sample Name,Family Id,Size,Representative Length,Representative Id,Region,Sequence)
-    - `<id>_merged_families.tsv`, `<id>_passed_through_existing_families.tsv`, `redundancy/`: see [hmmer for redundancy removal](#hmmer-for-redundancy-removal) and [hmmer for updating families](#hmmer-for-updating-families)
+    - `<id>_family_names.tsv`, `<id>_merged_families.tsv`, `<id>_passed_through_existing_families.tsv`, `redundancy/`: see [hmmer for redundancy removal](#hmmer-for-redundancy-removal) and [hmmer for updating families](#hmmer-for-updating-families)
 
 </details>
 

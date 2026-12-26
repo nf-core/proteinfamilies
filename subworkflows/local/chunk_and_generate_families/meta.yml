@@ -57,6 +57,10 @@ input:
         Query length threshold for hmmsearch additional sequence filtering (between 0.0 and 1.0)
       minimum: 0.0
       maximum: 1.0
+  - name_stems:
+      type: string
+      description: |
+        Per sample, what its new families are named after ('<stem>_<n>'), unique among the samples
 output:
   - versions:
       type: file
@@ -65,7 +69,8 @@ output:
   - seed_msa:
       type: file
       description: |
-        Seed MSA files containing the multiple sequence alignment of the seed clusters
+        Seed MSA files containing the multiple sequence alignment of the seed clusters.
+        The meta of every family file is [id, family, label, stem, origin: 'created']
   - full_msa:
       type: file
       description: |
