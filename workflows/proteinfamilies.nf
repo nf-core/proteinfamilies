@@ -210,6 +210,12 @@ workflow PROTEINFAMILIES {
             [ "${meta.id}_merged_families.tsv", "merged_family\tmembers\n" + merges.sort(false) { merge -> merge[0] }.collect { merged_id, members -> "${merged_id}\t${members}\n" }.join() ]
         }
 
+    // Every created, updated and merged family, listed per sample (published in main.nf)
+    ch_family_names = REMOVE_REDUNDANCY.out.family_names
+        .collectFile { meta, families ->
+            [ "${meta.id}_family_names.tsv", "family\torigin\tmembers\n" + families.collect { family -> "${family.join('\t')}\n" }.join() ]
+        }
+
     // Collect all final HMMs per sample and concatenate into a .lib.gz library
     ch_hmm_for_library = finalFilesPerSample( UPDATE_FAMILIES.out.passed_through_hmm, REMOVE_REDUNDANCY.out.hmm )
 
@@ -316,6 +322,7 @@ workflow PROTEINFAMILIES {
     family_reps             = EXTRACT_FAMILY_REPS.out.fasta
     passed_through_families = ch_passed_through_families
     merged_families         = ch_merged_families
+    family_names            = ch_family_names
     multiqc_report          = MULTIQC.out.report.map { _meta, report -> report } // channel: /path/to/multiqc_report.html
 }
 

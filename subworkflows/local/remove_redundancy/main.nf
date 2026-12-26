@@ -64,6 +64,7 @@ workflow REMOVE_REDUNDANCY {
     ch_produced_count  = channel.empty()
     // Families entering
     ch_generated_count = countPerSample( fasta )
+    ch_entering        = fasta
 
     // FAMILY REDUNDANCY REMOVAL MECHANISM
     // Block runs if either feature is enabled — both share the same HMM-search infrastructure.
@@ -220,6 +221,20 @@ workflow REMOVE_REDUNDANCY {
             [ meta, counts ]
         }
 
+    // Per sample: every family that entered or was merged here, also those dropped since
+    ch_family_names = ch_entering
+        .mix( ch_merged_fasta )
+        .map { meta, _fasta -> [[id: meta.id], meta] }
+        .groupTuple()
+        .map { meta, families ->
+            def repeated = repeatedNames(families)
+            if (repeated) {
+                error("[nf-core/proteinfamilies] ERROR: More than one family of sample '${meta.id}' is named ${repeated.join(', ')}.")
+            }
+            def rows = families.collect { family -> [family.family, family.origin, (family.members ?: []).join(',')] }
+            [meta, rows.sort { a, b -> a[0] <=> b[0] ?: a[1] <=> b[1] }]
+        }
+
     if (!skip_sequence_redundancy_removal) {
         // SEQUENCE REDUNDANCY REMOVAL MECHANISM
         MMSEQS_FASTA_CLUSTER( fasta, clustering_tool ) // fasta channel contains all sequences of full MSA
@@ -255,7 +270,21 @@ workflow REMOVE_REDUNDANCY {
     full_msa        = full_msa
     hmm             = ch_output_hmm
     merged_families = ch_merged_families // [meta, [[merged_id, 'member,...'], ...]], samples with merges only
+    family_names    = ch_family_names    // [meta, [[family, origin, 'member,...'], ...]], members of merged families only
     counts          = ch_counts          // [meta, [generated, final_families, removed_redundant, merged_away]], for MultiQC
+}
+
+// Names that several of a sample's families (metas) share. A merged family may have the name of
+// the updated family it replaces
+def repeatedNames(families) {
+    families
+        .groupBy { family -> family.family }
+        .findAll { name, same ->
+            def merged = same.findAll { family -> family.origin == 'merged' && name in family.members }
+            same.size() > 1 && !(same.size() == 2 && merged.size() == 1)
+        }
+        .keySet()
+        .sort()
 }
 
 // One [[id], number of files] per sample

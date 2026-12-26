@@ -186,6 +186,7 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert workflow.out.merged_families == [[[id: 'chunk'], [['chunk_2_3', 'chunk_2,chunk_3']]]] },
+                { assert workflow.out.family_names == [[[id: 'chunk'], [['chunk_1', 'created', ''], ['chunk_2', 'created', ''], ['chunk_2_3', 'merged', 'chunk_2,chunk_3'], ['chunk_3', 'created', '']]]] },
                 { assert workflow.out.fasta.collect { meta, f -> file(f).name }.sort() == ['chunk_1.faa', 'chunk_2_3.faa'] },
                 { assert workflow.out.counts == [[[id: 'chunk'], [generated: 3, final_families: 2, removed_redundant: 0, merged_away: 1]]] }
             )

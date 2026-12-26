@@ -1,0 +1,33 @@
+nextflow_function {
+
+    name "Test Functions REMOVE_REDUNDANCY"
+    script "../main.nf"
+
+    test("repeatedNames - only a merge may repeat a name, of the family it replaces") {
+        // Allowed: the merge Ank replaces the updated Ank. Not: two s_1, and a merge s_2 without s_2 in it
+        function "repeatedNames"
+
+        when {
+            function {
+                """
+                input[0] = [
+                    [ id: 's', family: 'Ank', origin: 'updated' ],
+                    [ id: 's', family: 'Ank', origin: 'merged', members: [ 'Ank', 's_3' ] ],
+                    [ id: 's', family: 's_1', origin: 'created' ],
+                    [ id: 's', family: 's_1', origin: 'created' ],
+                    [ id: 's', family: 's_2', origin: 'updated' ],
+                    [ id: 's', family: 's_2', origin: 'merged', members: [ 's_4', 's_5' ] ],
+                    [ id: 's', family: 's_3', origin: 'created' ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [ 's_1', 's_2' ] }
+            )
+        }
+    }
+}
