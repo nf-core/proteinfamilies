@@ -7,12 +7,11 @@
     and 'sample_7'); for very large pools it collapses to a stable hash so the
     resulting output filename stays within the filesystem's name-length limit. With
     merged_family_name 'existing', a merge holding an updated family (at most one, see
-    POOL_SIMILAR_COMPONENTS) takes its name instead.
+    POOL_SIMILAR_COMPONENTS) takes its name instead. A merged family's meta holds the
+    merged_id and members of its merge, so no output is matched to a merge by name.
 */
 
 include { POOL_SIMILAR_COMPONENTS       } from '../../../modules/local/pool_similar_components/main'
-include { fileStem                      } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
-include { isCreatedFamily               } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { MERGE_SEEDS                   } from '../../../modules/local/merge_seeds/main'
 include { GENERATE_FAMILIES             } from '../../../subworkflows/local/generate_families'
 include { GENERATE_FAMILIES_ITERATIVELY } from '../../../subworkflows/local/generate_families_iteratively'
@@ -20,7 +19,7 @@ include { GENERATE_FAMILIES_ITERATIVELY } from '../../../subworkflows/local/gene
 workflow MERGE_FAMILIES {
     take:
     similarities                        // tuple val(meta), path(csv), val(updated_families)
-    seed_msa                            // tuple val(meta), path(aln)
+    seed_msa                            // tuple val(meta), path(aln), one per family, meta [id, family, label, origin], and stem if created
     sequences                           // tuple val(meta), path(fasta), meta [id, pool: 'create' or 'update']
     family_generation_algorithm         // string ["standard", "iterative"]
     alignment_tool                      // string ["famsa", "mafft"]
@@ -33,47 +32,29 @@ workflow MERGE_FAMILIES {
 
     POOL_SIMILAR_COMPONENTS( similarities )
 
-    ch_pooled_components = POOL_SIMILAR_COMPONENTS.out.pooled_components
-        .splitCsv( by:1 )
-        .map { meta, components ->
-            // Extract each created component's family suffix, the part after the sample id.
-            // Splitting on the last underscore instead would collapse the compound suffixes the
-            // iterative algorithm produces ('2_1' and '3_1' would both become '1'). Updated
-            // families keep their whole name and come last, so the merged name still starts
-            // like a created one ('<id>_<digit>...').
-            def created = components.findAll { component -> isCreatedFamily(meta.id, component) }
-            def suffixes = created.collect { component -> component.substring(meta.id.length() + 1) } + (components - created)
-            // Readable id encoding every combined family, e.g. 'sample_1_7'
-            def readableId = "${meta.id}_${suffixes.join('_')}"
-            // merged_id becomes the output-file prefix for every merged-family process, so it
-            // must fit the filesystem's 255-byte name limit. Large pools (dozens of families)
-            // would overflow it; in that case fall back to a short, stable hash of the members.
-            def newId = readableId.length() <= 200
-                ? readableId
-                : "${meta.id}_${suffixes.size()}fams_${suffixes.join('_').md5().take(10)}"
-            // A merge holding an updated family (at most one) keeps its name (standard algorithm
-            // only: mgnifam names every family it builds `<prefix>_<n>`)
-            def updated = (components - created).sort()
-            def merged_id = merged_family_name == 'existing' && family_generation_algorithm == 'standard' && updated
-                ? updated[0]
-                : newId
-            // Keep original id, add new field merged_id, and the pool to recruit from: a merge
-            // holding an updated family recruits from its sample's update pool
-            def newMeta = meta + [family: merged_id.toString(), label: merged_id - "${meta.id}_", stem: meta.id, origin: 'merged', merged_id: merged_id, pool: updated ? 'update' : 'create']
-            return [newMeta, components.join(',')]
-        }
-
     // Pair each pool with its own sample's seeds, keeping only the pool's members: staging every
     // seed of the sample into every task exhausts the head job's heap on large samples.
-    // Seeds are keyed by family ID once per sample, so each pool is a lookup, not a scan.
-    ch_input_for_merge_seeds = ch_pooled_components
-        .map { meta, components -> [ [id: meta.id], meta, components ] }
-        .combine(seed_msa.map { id, seeds -> [ id, seeds.collectEntries { seed -> [ fileStem(seed), seed ] } ] }, by: 0)
-        .map { _id, meta, components, seedsByFamily -> [ meta.subMap('id', 'pool'), meta, components, seedsByFamily ] }
+    // Seeds are keyed by family once per sample, so each pool is a lookup, not a scan.
+    ch_seeds_by_family = seed_msa
+        .map { meta, seed -> [ [id: meta.id], [ meta, seed ] ] }
+        .groupTuple()
+        .map { meta, families -> [ meta, families.collectEntries { family, seed -> [ family.family, [ family, seed ] ] } ] }
+
+    // A merge recruits from the pool in its meta. A merge holding an updated family keeps that
+    // name in the standard algorithm only: mgnifam names every family it builds `<prefix>_<n>`
+    def keep_updated_name = merged_family_name == 'existing' && family_generation_algorithm == 'standard'
+    ch_input_for_merge_seeds = POOL_SIMILAR_COMPONENTS.out.pooled_components
+        .splitCsv( by:1 )
+        .combine(ch_seeds_by_family, by: 0)
+        .map { meta, components, seedsByFamily ->
+            def members = components.collect { component -> seedsByFamily[component] }
+            def merged  = mergedMeta(meta.id, members.collect { family, _seed -> family }, keep_updated_name)
+            [ merged.subMap('id', 'pool'), merged, members.collect { _family, seed -> seed } ]
+        }
         .combine(sequences, by: 0)
-        .multiMap { key, meta, components, seedsByFamily, fasta ->
-            components: [ meta, components ]
-            seed_msa  : [ [id: key.id], seedsByFamily.subMap(components.split(',')).values() as List ]
+        .multiMap { key, meta, seeds, fasta ->
+            components: [ meta, meta.members.join(',') ]
+            seed_msa  : [ [id: key.id], seeds ]
             sequences : family_generation_algorithm == 'iterative' ? fasta : []
         }
 
@@ -97,21 +78,11 @@ workflow MERGE_FAMILIES {
         ch_families = GENERATE_FAMILIES.out
     }
 
-    // Only a pool that produced a family replaces its source families. Standard names it exactly
-    // <merged_id> (so updated 'Ank' must not claim 'Ank_2'); iterative names it <merged_id>_<n>.
-    ch_merged_stems = ch_families.fasta
-        .map { meta, fasta -> [ [id: meta.id], fileStem(fasta) ] }
-        .groupTuple()
-
-    ch_merged_pools = ch_pooled_components
-        .map { meta, components -> [ [id: meta.id], meta.merged_id, components ] }
-        .combine(ch_merged_stems, by: 0)
-        .filter { _id, merged_id, _components, stems ->
-            family_generation_algorithm == 'iterative'
-                ? stems.any { stem -> stem.startsWith("${merged_id}_") && stem.substring(merged_id.length() + 1).isInteger() }
-                : merged_id in stems
-        }
-        .map { id, merged_id, components, _stems -> [ id, [ merged_id, components ] ] }
+    // Only a pool that produced a family replaces its source families. unique: the iterative
+    // algorithm can build several families from one merge
+    ch_merged_pools = ch_families.fasta
+        .map { meta, _fasta -> [ [id: meta.id], [ meta.merged_id, meta.members.join(',') ] ] }
+        .unique()
         .groupTuple(sort: { a, b -> a[0] <=> b[0] })
 
     // The source families each sample's merges replace, one per line
@@ -126,4 +97,32 @@ workflow MERGE_FAMILIES {
     hmm             = ch_families.hmm
     pooled_ids      = ch_merged_component_ids // [meta, txt], samples with a merge that produced a family only
     merged_families = ch_merged_pools         // [meta, [[merged_id, 'member,...'], ...]], idem
+}
+
+// Meta of the family merged from the given ones (their metas). It is named after the labels of its
+// created families, then its updated one's (at most one), e.g. 'sample_1_7' or 'sample_1_Ank'
+def mergedMeta(id, families, keep_updated_name) {
+    def created  = families.findAll { family -> family.origin == 'created' }
+    def updated  = families.findAll { family -> family.origin == 'updated' }
+    def stem     = created[0].stem
+    def readable = (created + updated).collect { family -> family.label }.join('_')
+    // The name becomes the output-file prefix of every merged-family process, so it must fit the
+    // filesystem's 255-byte name limit. Large pools (dozens of families) would overflow it; in
+    // that case fall back to a short, stable hash of the members.
+    def label    = "${stem}_${readable}".length() <= 200 ? readable : "${families.size()}fams_${readable.md5().take(10)}".toString()
+    def name     = "${stem}_${label}".toString()
+    if (keep_updated_name && updated) {
+        label = updated[0].label
+        name  = updated[0].family
+    }
+    return [
+        id: id,
+        family: name,
+        label: label,
+        stem: stem,
+        origin: 'merged',
+        merged_id: name,
+        members: families.collect { family -> family.family },
+        pool: updated ? 'update' : 'create' // the sequences its families were built from
+    ]
 }

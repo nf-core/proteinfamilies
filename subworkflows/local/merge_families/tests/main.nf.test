@@ -20,13 +20,10 @@ nextflow_workflow {
                     similarities_file,
                     []
                 ]
-                input[1] = channel.of([
-                    [ id: 'mgnifams_test' ],
-                    [
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
-                    ]
-                ])
+                input[1] = channel.of(
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_1', label: '1', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true) ],
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_2', label: '2', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true) ]
+                )
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'create' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
@@ -63,13 +60,10 @@ nextflow_workflow {
                 similarities_file.text = "family_1,family_2,similarity_score\\nmgnifams_test_1,mgnifams_test_2,0.94\\n"
 
                 input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [] ]
-                input[1] = channel.of([
-                    [ id: 'mgnifams_test' ],
-                    [
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
-                    ]
-                ])
+                input[1] = channel.of(
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_1', label: '1', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true) ],
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_2', label: '2', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true) ]
+                )
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'create' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
@@ -103,13 +97,10 @@ nextflow_workflow {
                 similarities_file.text = "family_1,family_2,similarity_score\\nmgnifams_test_1,mgnifams_test_2,0.94\\n"
 
                 input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [] ]
-                input[1] = channel.of([
-                    [ id: 'mgnifams_test' ],
-                    [
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
-                    ]
-                ])
+                input[1] = channel.of(
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_1', label: '1', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true) ],
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_2', label: '2', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true) ]
+                )
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'create' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
@@ -135,7 +126,7 @@ nextflow_workflow {
     }
 
     test("pool with an updated family - existing name") {
-        // 'fam_x' is an updated family (not named '<id>_<digit>...'): the merge recruits from the
+        // 'fam_x' is an updated family: the merge recruits from the
         // update pool only, and keeps the updated family's name
         when {
             workflow {
@@ -146,13 +137,10 @@ nextflow_workflow {
                 file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true).copyTo(updated_seed)
 
                 input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [ 'fam_x' ] ]
-                input[1] = channel.of([
-                    [ id: 'mgnifams_test' ],
-                    [
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        updated_seed
-                    ]
-                ])
+                input[1] = channel.of(
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_1', label: '1', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true) ],
+                    [ [ id: 'mgnifams_test', family: 'fam_x', label: 'fam_x', origin: 'updated' ], updated_seed ]
+                )
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'update' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
@@ -187,13 +175,10 @@ nextflow_workflow {
                 file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true).copyTo(updated_seed)
 
                 input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [ 'fam_x' ] ]
-                input[1] = channel.of([
-                    [ id: 'mgnifams_test' ],
-                    [
-                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        updated_seed
-                    ]
-                ])
+                input[1] = channel.of(
+                    [ [ id: 'mgnifams_test', family: 'mgnifams_test_1', label: '1', stem: 'mgnifams_test', origin: 'created' ], file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true) ],
+                    [ [ id: 'mgnifams_test', family: 'fam_x', label: 'fam_x', origin: 'updated' ], updated_seed ]
+                )
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'update' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
@@ -217,8 +202,9 @@ nextflow_workflow {
     }
 
     test("updated families sharing a name prefix - merge that produces no family") {
-        // Pools {fams_1, Ank} and {fams_2, Ank_2}: the update pool holds only Ank_2-like proteins,
-        // so the Ank merge recruits nothing, and family Ank_2 must not count as its output
+        // Pools {fams_r2_1, Ank} and {fams_r2_2, Ank_2}: the update pool holds only Ank_2-like proteins,
+        // so the Ank merge recruits nothing, and family Ank_2 must not count as its output.
+        // Pool {fams_r2_3, fams_3}: fams_3 is updated, although named like a family of sample 'fams'
         when {
             workflow {
                 """
@@ -232,12 +218,15 @@ nextflow_workflow {
                     f
                 }
                 def similarities_file = file('similarities_prefix.csv')
-                similarities_file.text = "family_1,family_2,similarity_score\\nfams_1,Ank,0.94\\nfams_2,Ank_2,0.94\\n"
+                similarities_file.text = "family_1,family_2,similarity_score\\nfams_r2_1,Ank,0.94\\nfams_r2_2,Ank_2,0.94\\nfams_r2_3,fams_3,0.94\\n"
                 def update_pool = file('update_pool.faa')
                 update_pool.text = alns[1].replaceAll('/[0-9]+-[0-9]+', '').replace('-', '') // ungapped seed rows
 
-                input[0] = channel.of([ [ id: 'fams' ], similarities_file, [ 'Ank', 'Ank_2' ] ])
-                input[1] = channel.of([ [ id: 'fams' ], [ seed.call('fams_1', 0), seed.call('Ank', 0), seed.call('fams_2', 1), seed.call('Ank_2', 1) ] ])
+                def created = { label, n -> [ [ id: 'fams', family: 'fams_r2_' + label, label: label, stem: 'fams_r2', origin: 'created' ], seed.call('fams_r2_' + label, n) ] }
+                def updated = { name, n -> [ [ id: 'fams', family: name, label: name, origin: 'updated' ], seed.call(name, n) ] }
+
+                input[0] = channel.of([ [ id: 'fams' ], similarities_file, [ 'Ank', 'Ank_2', 'fams_3' ] ])
+                input[1] = channel.of(created.call('1', 0), updated.call('Ank', 0), created.call('2', 1), updated.call('Ank_2', 1), created.call('3', 1), updated.call('fams_3', 1))
                 input[2] = channel.of([ [ id: 'fams', pool: 'update' ], update_pool ])
                 input[3] = "standard" // family_generation_algorithm
                 input[4] = "famsa"    // alignment_tool
@@ -252,9 +241,9 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert workflow.out.fasta.collect { meta, fasta -> file(fasta).name } == [ 'Ank_2.faa.gz' ] },
-                { assert workflow.out.merged_families.collect { meta, merges -> merges.collect { merge -> merge[0] } } == [ [ 'Ank_2' ] ] },
-                { assert path(workflow.out.pooled_ids[0][1]).readLines() == [ 'Ank_2', 'fams_2' ] }
+                { assert workflow.out.fasta.collect { meta, fasta -> file(fasta).name }.sort() == [ 'Ank_2.faa.gz', 'fams_3.faa.gz' ] },
+                { assert workflow.out.merged_families == [ [ [ id: 'fams' ], [ [ 'Ank_2', 'Ank_2,fams_r2_2' ], [ 'fams_3', 'fams_3,fams_r2_3' ] ] ] ] },
+                { assert path(workflow.out.pooled_ids[0][1]).readLines() == [ 'Ank_2', 'fams_3', 'fams_r2_2', 'fams_r2_3' ] }
             )
         }
     }
@@ -265,7 +254,7 @@ nextflow_workflow {
         //   (sampleA: pools {1, 2} and {3, 5}, 4 unpooled; gzipped 5 covers the '.fas.gz' stem)
         // - MERGE_SEEDS got the first sample's seeds for every sample, which needs >= 2 samples
         // - 'File name too long' in MERGE_SEEDS: sampleB chains 90 families into one pool, so
-        //   merged_id must collapse to the bounded hash form
+        //   merged_id must collapse to the bounded hash form, and still replace all 90
         when {
             workflow {
                 """
@@ -295,7 +284,8 @@ nextflow_workflow {
 
                 def sequences = file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 input[0] = channel.of([ [ id: 'sampleA' ], similaritiesA, [] ], [ [ id: 'sampleB' ], similaritiesB, [] ])
-                input[1] = channel.of([ [ id: 'sampleA' ], seedsA ], [ [ id: 'sampleB' ], seedsB ])
+                def families = { id, seeds -> seeds.withIndex(1).collect { file, n -> [ [ id: id, family: id + '_' + n, label: n.toString(), stem: id, origin: 'created' ], file ] } }
+                input[1] = channel.fromList(families.call('sampleA', seedsA) + families.call('sampleB', seedsB))
                 input[2] = channel.of([ [ id: 'sampleA', pool: 'create' ], sequences ], [ [ id: 'sampleB', pool: 'create' ], sequences ])
                 input[3] = "standard" // family_generation_algorithm
                 input[4] = "famsa"    // alignment_tool
@@ -321,7 +311,12 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert seedsById.keySet() == ['sampleA_1_2', 'sampleA_3_5', idB] as Set },
-                { assert idB ==~ /sampleB_90fams_[0-9a-f]{10}/ },
+                { assert idB == 'sampleB_90fams_' + (1..90).collect { n -> "sampleB_${n}".toString() }.sort().collect { family -> family - 'sampleB_' }.join('_').md5().take(10) },
+                { assert workflow.out.hmm.collect { meta, hmm -> file(hmm).name }.contains("${idB}.hmm.gz".toString()) },
+                { assert workflow.out.pooled_ids.collectEntries { meta, ids -> [ (meta.id): file(ids).readLines() ] } == [
+                    sampleA: ['sampleA_1', 'sampleA_2', 'sampleA_3', 'sampleA_5'],
+                    sampleB: (1..90).collect { n -> "sampleB_${n}".toString() }.sort()
+                ] },
                 { assert seedsById.sampleA_1_2.contains('>sampleA_1_') && seedsById.sampleA_1_2.contains('>sampleA_2_') },
                 { assert !(seedsById.sampleA_1_2 =~ />sampleA_[345]_|>sampleB_/) },
                 // '>sampleA_5_': the gzipped seed survived the filter

@@ -116,7 +116,7 @@ workflow REMOVE_REDUNDANCY {
 
             MERGE_FAMILIES (
                 IDENTIFY_REDUNDANT_FAMS.out.similarities.join(ch_updated_families),
-                ch_seed_msa,
+                seed_msa,
                 ch_merge_sequences,
                 family_generation_algorithm,
                 alignment_tool,

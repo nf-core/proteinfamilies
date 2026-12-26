@@ -1,0 +1,56 @@
+nextflow_function {
+
+    name "Test Functions MERGE_FAMILIES"
+    script "../main.nf"
+
+    test("mergedMeta - name length limit with the stem of a reused sample id") {
+        // 's_r2_' and 195 characters make a name of 200, the longest that stays readable
+        function "mergedMeta"
+
+        when {
+            function {
+                """
+                input[0] = 's'
+                input[1] = [
+                    [ id: 's', family: 's_r2_1', label: '1', stem: 's_r2', origin: 'created' ],
+                    [ id: 's', family: 'F' * 193, label: 'F' * 193, origin: 'updated' ]
+                ]
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [ id: 's', family: 's_r2_1_' + 'F' * 193, label: '1_' + 'F' * 193, stem: 's_r2', origin: 'merged', merged_id: 's_r2_1_' + 'F' * 193, members: [ 's_r2_1', 'F' * 193 ], pool: 'update' ] }
+            )
+        }
+    }
+
+    test("mergedMeta - name over the length limit") {
+        // One character more: the hash of the labels replaces them
+        function "mergedMeta"
+
+        when {
+            function {
+                """
+                input[0] = 's'
+                input[1] = [
+                    [ id: 's', family: 's_r2_1', label: '1', stem: 's_r2', origin: 'created' ],
+                    [ id: 's', family: 'F' * 194, label: 'F' * 194, origin: 'updated' ]
+                ]
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.family == 's_r2_2fams_' + ('1_' + 'F' * 194).md5().take(10) },
+                { assert function.result.merged_id == function.result.family }
+            )
+        }
+    }
+}
