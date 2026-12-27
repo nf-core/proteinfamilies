@@ -1,7 +1,7 @@
 {
     "-profile test": {
         "content": [
-            101,
+            102,
             {
                 "CALCULATE_CLUSTER_DISTRIBUTION": {
                     "sed": 4.7
@@ -69,6 +69,9 @@
                     "pandas": "2.3.0",
                     "python": "3.13.1"
                 },
+                "MGNIFAM_COMPUTECLANS": {
+                    "mgnifam": "5.0.0"
+                },
                 "MMSEQS_CREATEDB": {
                     "mmseqs": "20.ae60e"
                 },
@@ -120,6 +123,11 @@
                 "clustering/mgnifams_test/mgnifams_test_clustering_distribution_mqc.csv",
                 "families",
                 "families/mgnifams_test",
+                "families/mgnifams_test/clans",
+                "families/mgnifams_test/clans/mgnifams_test_clan_edges.csv",
+                "families/mgnifams_test/clans/mgnifams_test_clans.csv",
+                "families/mgnifams_test/clans/mgnifams_test_clans.log",
+                "families/mgnifams_test/clans/mgnifams_test_clans_summary.json",
                 "families/mgnifams_test/mgnifams_test.lib.gz",
                 "families/mgnifams_test/mgnifams_test_faa.tar.gz",
                 "families/mgnifams_test/mgnifams_test_family_names.tsv",
@@ -139,6 +147,7 @@
                 "multiqc/multiqc_data/multiqc.parquet",
                 "multiqc/multiqc_data/multiqc_citations.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_family-clans-table.txt",
                 "multiqc/multiqc_data/multiqc_family-generation-full-msa-size-plot.txt",
                 "multiqc/multiqc_data/multiqc_family-generation-model-length-plot.txt",
                 "multiqc/multiqc_data/multiqc_family-generation-outcomes-plot.txt",
@@ -152,6 +161,7 @@
                 "multiqc/multiqc_data/multiqc_sources.txt",
                 "multiqc/multiqc_plots",
                 "multiqc/multiqc_plots/pdf",
+                "multiqc/multiqc_plots/pdf/family-clans-table.pdf",
                 "multiqc/multiqc_plots/pdf/family-generation-full-msa-size-plot.pdf",
                 "multiqc/multiqc_plots/pdf/family-generation-model-length-plot.pdf",
                 "multiqc/multiqc_plots/pdf/family-generation-outcomes-plot-cnt.pdf",
@@ -163,6 +173,7 @@
                 "multiqc/multiqc_plots/pdf/seqfu_after.pdf",
                 "multiqc/multiqc_plots/pdf/seqfu_before.pdf",
                 "multiqc/multiqc_plots/png",
+                "multiqc/multiqc_plots/png/family-clans-table.png",
                 "multiqc/multiqc_plots/png/family-generation-full-msa-size-plot.png",
                 "multiqc/multiqc_plots/png/family-generation-model-length-plot.png",
                 "multiqc/multiqc_plots/png/family-generation-outcomes-plot-cnt.png",
@@ -174,6 +185,7 @@
                 "multiqc/multiqc_plots/png/seqfu_after.png",
                 "multiqc/multiqc_plots/png/seqfu_before.png",
                 "multiqc/multiqc_plots/svg",
+                "multiqc/multiqc_plots/svg/family-clans-table.svg",
                 "multiqc/multiqc_plots/svg/family-generation-full-msa-size-plot.svg",
                 "multiqc/multiqc_plots/svg/family-generation-model-length-plot.svg",
                 "multiqc/multiqc_plots/svg/family-generation-outcomes-plot-cnt.svg",
@@ -197,6 +209,9 @@
                 "qc/mgnifams_test/mgnifams_test_before_mqc.txt"
             ],
             [
+                "mgnifams_test_clan_edges.csv:md5,88312786174baf9e9eaf568fbc50ea73",
+                "mgnifams_test_clans.csv:md5,747c6f86b7fac84b2cf9cace3553b857",
+                "mgnifams_test_clans_summary.json:md5,4c550636302c924616cf89444a76e75d",
                 "mgnifams_test_family_names.tsv:md5,54f6716d015a5a51a74ef6be15713166",
                 "mgnifams_test_members.tsv:md5,b39e1110bc4d2e33d405cde1ffd971aa",
                 "mgnifams_test_meta_mqc.csv:md5,9e18e9299658de0ad593d9af9aa154e8",
@@ -204,6 +219,7 @@
                 "redundant_fam_ids.txt:md5,2fc9ba986ce8e89a503223712b9481c7",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
+                "multiqc_family-clans-table.txt:md5,1e17c346948b04689d8b81b641a6d97d",
                 "multiqc_family-generation-full-msa-size-plot.txt:md5,7e765cde4317064a56839c7bab7ac4f1",
                 "multiqc_family-generation-model-length-plot.txt:md5,0ae1e86ed89f80c9c8cf59b67b095381",
                 "multiqc_family-generation-outcomes-plot.txt:md5,6913d90cba8c3ad1df6f6496476cb67d",
@@ -225,7 +241,7 @@
                 "mgnifams_test.lib.gz: mgnifams_test_1, mgnifams_test_2, mgnifams_test_5, mgnifams_test_6, mgnifams_test_7"
             ]
         ],
-        "timestamp": "2026-12-27T00:52:29.825472799",
+        "timestamp": "2026-12-27T12:18:13.429031217",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
