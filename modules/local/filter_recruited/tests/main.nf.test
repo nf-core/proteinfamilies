@@ -11,7 +11,7 @@ nextflow_process {
             process {
                 """
                 input[0] = channel.of([
-                    [ id: 'filtering', chunk: 1 ],  // meta map
+                    [ id: 'filtering', family: 'filtering_1' ],  // meta map
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/chunk.domtbl.gz', checkIfExists: true),
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
@@ -124,7 +124,7 @@ nextflow_process {
                 domtbl.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w <<
                     'p - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 3 8 3 8 0.99 -\\n'
                 } }
-                input[0] = channel.of([ [ id: 'same', chunk: 1 ], domtbl, fasta ])
+                input[0] = channel.of([ [ id: 'same', family: 'same_1' ], domtbl, fasta ])
                 input[1] = 0.9
                 """
             }
@@ -148,7 +148,7 @@ nextflow_process {
             process {
                 """
                 input[0] = channel.of([
-                    [ id: 'filtering', chunk: 1 ],  // meta map
+                    [ id: 'filtering', family: 'filtering_1' ],  // meta map
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/chunk.domtbl.gz', checkIfExists: true),
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])

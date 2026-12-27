@@ -67,7 +67,7 @@ output:
   - seed_msa:
       type: file
       description: |
-        Seed MSA of each returned family: new where rebuilt, else the provided one (skip_update_refinement)
+        Seed MSA of each returned family (meta [id, family, label, origin: 'updated']): new where rebuilt, else the provided one (skip_update_refinement)
   - full_msa:
       type: file
       description: |
@@ -106,6 +106,11 @@ output:
       description: |
         Gzipped FASTA of the input sequences in no returned family, to go through the base family generation workflow;
         nothing for a sample whose sequences are all in one
+  - name_stems:
+      type: string
+      description: |
+        What the families created from no_hit_seqs are named after: the sample id, or '<id>_r<n>' if
+        existing families are already named '<id>_<number>'
   - pool:
       type: file
       description: |
@@ -113,7 +118,7 @@ output:
   - existing_hmm:
       type: file
       description: |
-        The provided HMMs, one gzipped HMM per existing family ([id, family] meta)
+        The provided HMMs, one gzipped HMM per existing family
 authors:
   - "@vagkaratzas"
 maintainers:

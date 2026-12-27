@@ -8,7 +8,6 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
-include { fileStem               } from '../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 
 include { FAA_SEQFU_SEQKIT                                    } from '../subworkflows/nf-core/faa_seqfu_seqkit/main'
 include { UPDATE_FAMILIES                                     } from '../subworkflows/local/update_families'
@@ -127,6 +126,11 @@ workflow PROTEINFAMILIES {
     )
     ch_multiqc_files = ch_multiqc_files.mix( GENERATION_STATS_UPDATE.out.multiqc.map { _meta, files -> files } )
 
+    // New families are named after their sample, or as the update found free
+    ch_name_stems = ch_samplesheet_for_create
+        .map { meta, _fasta -> [ meta, meta.id ] }
+        .mix( UPDATE_FAMILIES.out.name_stems )
+
     // Sequences not assigned to any existing family during update feed the de-novo creation path.
     ch_samplesheet_for_create = ch_samplesheet_for_create.mix( UPDATE_FAMILIES.out.no_hit_seqs )
 
@@ -148,7 +152,8 @@ workflow PROTEINFAMILIES {
         params.alignment_tool,
         params.skip_seed_msa_trimming,
         params.skip_recruiting,
-        params.recruit_min_model_coverage
+        params.recruit_min_model_coverage,
+        ch_name_stems
     )
 
     // Generation-stage report of the standard algorithm, mirroring the MultiQC mgnifam module that
@@ -177,14 +182,14 @@ workflow PROTEINFAMILIES {
         ch_multiqc_files = ch_multiqc_files.mix( GENERATION_STATS_CREATE.out.multiqc.map { _meta, files -> files } )
     }
 
-    // Created and updated families, keyed [id, family] by file stem
+    // Created and updated families
     REMOVE_REDUNDANCY (
         ch_samplesheet_for_create,
         UPDATE_FAMILIES.out.pool,
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.seed_msa ).mix( UPDATE_FAMILIES.out.seed_msa ),
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.full_msa ).mix( UPDATE_FAMILIES.out.full_msa ),
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.fasta ).mix( UPDATE_FAMILIES.out.fasta ),
-        addFamilyMeta( CHUNK_AND_GENERATE_FAMILIES.out.hmm ).mix( UPDATE_FAMILIES.out.hmm ),
+        CHUNK_AND_GENERATE_FAMILIES.out.seed_msa.mix( UPDATE_FAMILIES.out.seed_msa ),
+        CHUNK_AND_GENERATE_FAMILIES.out.full_msa.mix( UPDATE_FAMILIES.out.full_msa ),
+        CHUNK_AND_GENERATE_FAMILIES.out.fasta.mix( UPDATE_FAMILIES.out.fasta ),
+        CHUNK_AND_GENERATE_FAMILIES.out.hmm.mix( UPDATE_FAMILIES.out.hmm ),
         params.family_redundancy_removal,
         params.family_merging,
         params.family_redundancy_min_model_coverage,
@@ -203,6 +208,12 @@ workflow PROTEINFAMILIES {
     ch_merged_families = REMOVE_REDUNDANCY.out.merged_families
         .collectFile { meta, merges ->
             [ "${meta.id}_merged_families.tsv", "merged_family\tmembers\n" + merges.sort(false) { merge -> merge[0] }.collect { merged_id, members -> "${merged_id}\t${members}\n" }.join() ]
+        }
+
+    // Every created, updated and merged family, listed per sample (published in main.nf)
+    ch_family_names = REMOVE_REDUNDANCY.out.family_names
+        .collectFile { meta, families ->
+            [ "${meta.id}_family_names.tsv", "family\torigin\tmembers\n" + families.collect { family -> "${family.join('\t')}\n" }.join() ]
         }
 
     // Collect all final HMMs per sample and concatenate into a .lib.gz library
@@ -311,6 +322,7 @@ workflow PROTEINFAMILIES {
     family_reps             = EXTRACT_FAMILY_REPS.out.fasta
     passed_through_families = ch_passed_through_families
     merged_families         = ch_merged_families
+    family_names            = ch_family_names
     multiqc_report          = MULTIQC.out.report.map { _meta, report -> report } // channel: /path/to/multiqc_report.html
 }
 
@@ -376,11 +388,6 @@ def seqfuStageSections(ch_seqfu_mqc) {
         }
         [ "${meta.id}_seqfu_${stage}_mqc.txt", lines.join('\n') + '\n' ]
     }
-}
-
-// [id, family] meta from a family file's stem, as updated families have
-def addFamilyMeta(ch_files) {
-    ch_files.map { meta, file -> [ [id: meta.id, family: fileStem(file)], file ] }
 }
 
 /*

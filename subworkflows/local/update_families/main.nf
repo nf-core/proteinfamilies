@@ -24,7 +24,7 @@
 include { SPLIT_HMMS                     } from '../../../modules/local/split_hmms/main'
 include { UNTAR as UNTAR_SEED_MSA       } from '../../../modules/nf-core/untar/main'
 include { UNTAR as UNTAR_FULL_MSA       } from '../../../modules/nf-core/untar/main'
-include { validateHmmNames              } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
+include { nameStem                      } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { validateMsaStems              } from '../../../subworkflows/local/utils_nfcore_proteinfamilies_pipeline'
 include { FIND_CONCATENATE as CAT_HMM   } from '../../../modules/nf-core/find/concatenate/main'
 include { GUNZIP                        } from '../../../modules/nf-core/gunzip/main'
@@ -63,14 +63,17 @@ workflow UPDATE_FAMILIES {
     UNTAR_FULL_MSA( ch_input_for_untar.full_msa.filter { _meta, archive -> archive } )
 
     // Families are named by HMM NAME; MSAs are matched to them by file stem
-    validateHmmNames( SPLIT_HMMS.out.hmms )
     validateMsaStems( SPLIT_HMMS.out.hmms, UNTAR_SEED_MSA.out.untar )
     validateMsaStems( SPLIT_HMMS.out.hmms, UNTAR_FULL_MSA.out.untar )
+
+    // New families of the sample may not take an existing family's name
+    ch_name_stems = SPLIT_HMMS.out.hmms
+        .map { meta, folder -> [meta, nameStem(meta.id, folder.listFiles().collect { hmm -> fileStem(hmm) })] }
 
     // Squeeze the HMMs into a single file
     CAT_HMM( SPLIT_HMMS.out.hmms.map { meta, folder -> [meta, file("${folder.toUriString()}/*", checkIfExists: true)] } )
 
-    // Provided family files, [id, family] meta
+    // Provided family files, one updatedFamily meta each
     ch_existing_hmm      = familyFiles( SPLIT_HMMS.out.hmms )
     ch_existing_seed_msa = familyFiles( UNTAR_SEED_MSA.out.untar )
     ch_existing_full_msa = familyFiles( UNTAR_FULL_MSA.out.untar )
@@ -117,10 +120,9 @@ workflow UPDATE_FAMILIES {
 
     SPLIT_FAMILY_HITS ( ch_input_for_split_hits.fasta, ch_input_for_split_hits.domtbl, recruit_min_model_coverage )
 
-    // [id, family] meta, as for created families' chunks
     ch_hits = SPLIT_FAMILY_HITS.out.hits
         .transpose()
-        .map { meta, file -> [[id: meta.id, family: fileStem(file)], file] }
+        .map { meta, file -> [updatedFamily(meta, file), file] }
 
     if (skip_update_refinement) {
         // The existing HMMs stay as they are and align their own hits into the new full MSAs
@@ -210,16 +212,23 @@ workflow UPDATE_FAMILIES {
     passed_through_hmm      = ch_hmm.passed_through
     passed_through_families = ch_passed_through_families // [meta, [[family, reason], ...]], [] if every family was returned
     no_hit_seqs             = EXTRACT_UNASSIGNED_SEQS.out.fasta
+    name_stems              = ch_name_stems // [meta, stem]: what the families created from no_hit_seqs are named after
     pool                    = ch_pool
-    existing_hmm            = ch_existing_hmm // [id, family] meta, one per provided model
+    existing_hmm            = ch_existing_hmm // one per provided model
 }
 
-// One [[id, family], file] per file of each sample's folder
+// One [meta, file] per file of each sample's folder
 def familyFiles(ch_folders) {
-    ch_folders.flatMap { meta, folder -> folder.listFiles().collect { file -> [[id: meta.id, family: fileStem(file)], file] } }
+    ch_folders.flatMap { meta, folder -> folder.listFiles().collect { file -> [updatedFamily(meta, file), file] } }
 }
 
-// A provided family file ([id, family] meta) unless the engine built a new one for that family
+// Meta of an existing family, whose files are named after its NAME
+def updatedFamily(meta, file) {
+    def name = fileStem(file)
+    return [id: meta.id, family: name, label: name, origin: 'updated']
+}
+
+// A provided family file unless the engine built a new one for that family
 def passThrough(ch_existing_files, ch_engine_files) {
     ch_engine_files.mix(
         ch_existing_files

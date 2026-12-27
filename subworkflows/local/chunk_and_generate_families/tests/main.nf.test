@@ -25,6 +25,7 @@ nextflow_workflow {
                 input[6]  = false      // skip_seed_msa_trimming
                 input[7] = false      // skip_recruiting
                 input[8]  = 0.9        // recruit_min_model_coverage
+                input[9]  = channel.of([ [ id: 'test' ], 'test_r2' ]) // name_stems
                 """
             }
         }
@@ -32,6 +33,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
+                { assert workflow.out.fasta.size() > 1 && workflow.out.fasta.every { meta, fasta -> file(fasta).name == "test_r2_${meta.label}.faa.gz".toString() } },
                 { assert snapshot(
                     workflow.out.seed_msa,
                     workflow.out.full_msa,
@@ -63,6 +65,7 @@ nextflow_workflow {
                 input[6]  = false       // skip_seed_msa_trimming
                 input[7] = false       // skip_recruiting
                 input[8]  = 0.9         // recruit_min_model_coverage
+                input[9]  = channel.of([ [ id: 'test' ], 'test' ]) // name_stems
                 """
             }
         }
@@ -79,6 +82,33 @@ nextflow_workflow {
                     // hmmbuild stamps a build date into the model, so only the names are stable
                     workflow.out.hmm.collect { _meta, model -> model.tokenize('/').last() }
                 ).match() }
+            )
+        }
+    }
+
+    test("two samples with the same name stem - fail") {
+        // Sample 's' has existing families named 's_<n>', so its new ones would be named like those of sample 's_r2'
+        when {
+            workflow {
+                """
+                input[0] = channel.empty()
+                input[1] = channel.empty()
+                input[2] = "standard" // family_generation_algorithm
+                input[3] = 5          // clustering_min_cluster_size
+                input[4] = 2          // iterative_clusters_per_chunk
+                input[5] = "famsa"    // alignment_tool
+                input[6] = false      // skip_seed_msa_trimming
+                input[7] = false      // skip_recruiting
+                input[8] = 0.9        // recruit_min_model_coverage
+                input[9] = channel.of([ [ id: 's' ], 's_r2' ], [ [ id: 's_r2' ], 's_r2' ], [ [ id: 't' ], 't' ]) // name_stems
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Samples s, s_r2 would all name their new families 's_r2_<number>'") } }
             )
         }
     }

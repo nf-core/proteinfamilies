@@ -120,6 +120,7 @@ workflow NFCORE_PROTEINFAMILIES {
     family_reps             = PROTEINFAMILIES.out.family_reps
     passed_through_families = PROTEINFAMILIES.out.passed_through_families
     merged_families         = PROTEINFAMILIES.out.merged_families
+    family_names            = PROTEINFAMILIES.out.family_names
     multiqc_report          = PROTEINFAMILIES.out.multiqc_report // channel: /path/to/multiqc_report.html
 }
 /*
@@ -176,6 +177,7 @@ workflow {
     family_reps                  = protein_reps_samplesheet
     passed_through_families      = NFCORE_PROTEINFAMILIES.out.passed_through_families
     merged_families              = NFCORE_PROTEINFAMILIES.out.merged_families
+    family_names                 = NFCORE_PROTEINFAMILIES.out.family_names
 }
 
 output {
@@ -187,6 +189,11 @@ output {
 
     merged_families {
         path { report -> "families/${report.name - '_merged_families.tsv'}/" }
+        mode params.publish_dir_mode
+    }
+
+    family_names {
+        path { report -> "families/${report.name - '_family_names.tsv'}/" }
         mode params.publish_dir_mode
     }
 

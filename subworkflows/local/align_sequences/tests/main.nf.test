@@ -13,7 +13,7 @@ nextflow_workflow {
                 alignment_tool = 'famsa'
 
                 input[0] = channel.of([
-                    [ id: 'test_famsa', chunk: 1 ],
+                    [ id: 'test_famsa', family: 'test_famsa_1' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa', checkIfExists: true)
                 ])
                 input[1] = alignment_tool
@@ -38,7 +38,7 @@ nextflow_workflow {
                 alignment_tool = 'mafft'
 
                 input[0] = channel.of([
-                    [ id: 'test_mafft', chunk: 1 ],
+                    [ id: 'test_mafft', family: 'test_mafft_1' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa', checkIfExists: true)
                 ])
                 input[1] = alignment_tool
@@ -61,7 +61,7 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = channel.of([
-                    [ id: 'test_famsa_trimmed', chunk: 1 ],
+                    [ id: 'test_famsa_trimmed', family: 'test_famsa_trimmed_1' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa', checkIfExists: true)
                 ])
                 input[1] = 'famsa'
@@ -94,7 +94,7 @@ nextflow_workflow {
                 alignment_tool = 'famsa'
 
                 input[0] = channel.of([
-                    [ id: 'test_famsa_stub', chunk: 1 ],
+                    [ id: 'test_famsa_stub', family: 'test_famsa_stub_1' ],
                     file(params.pipelines_testdata_base_path + 'test_data/v3.1/subworkflows/chunk_1.faa', checkIfExists: true)
                 ])
                 input[1] = alignment_tool

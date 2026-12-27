@@ -20,7 +20,7 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'sample1', chunk:'1' ]`
+          e.g. `[ id:'sample1', family:'sample1_1' ]`
     - untrimmed:
         type: file
         description: Untrimmed MSA in FASTA format
@@ -35,7 +35,7 @@ output:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', chunk:'1' ]`
+            e.g. `[ id:'sample1', family:'sample1_1' ]`
       - "${prefix}.aln":
           type: file
           description: Trimmed MSA with recalculated `name/start-end` coordinates; rows without residues dropped
@@ -45,7 +45,7 @@ output:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', chunk:'1' ]`
+            e.g. `[ id:'sample1', family:'sample1_1' ]`
       - "${prefix}.faa":
           type: file
           description: Degapped sequences of the output MSA, same names and order

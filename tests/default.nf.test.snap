@@ -122,6 +122,7 @@
                 "families/mgnifams_test",
                 "families/mgnifams_test/mgnifams_test.lib.gz",
                 "families/mgnifams_test/mgnifams_test_faa.tar.gz",
+                "families/mgnifams_test/mgnifams_test_family_names.tsv",
                 "families/mgnifams_test/mgnifams_test_full_msas.tar.gz",
                 "families/mgnifams_test/mgnifams_test_members.tsv",
                 "families/mgnifams_test/mgnifams_test_meta_mqc.csv",
@@ -196,6 +197,7 @@
                 "qc/mgnifams_test/mgnifams_test_before_mqc.txt"
             ],
             [
+                "mgnifams_test_family_names.tsv:md5,54f6716d015a5a51a74ef6be15713166",
                 "mgnifams_test_members.tsv:md5,b39e1110bc4d2e33d405cde1ffd971aa",
                 "mgnifams_test_meta_mqc.csv:md5,9e18e9299658de0ad593d9af9aa154e8",
                 "mgnifams_test_reps.faa:md5,bd471e1b30c58b0974a1e18dcec36876",
@@ -223,7 +225,7 @@
                 "mgnifams_test.lib.gz: mgnifams_test_1, mgnifams_test_2, mgnifams_test_5, mgnifams_test_6, mgnifams_test_7"
             ]
         ],
-        "timestamp": "2026-12-26T17:00:05.880706099",
+        "timestamp": "2026-12-27T00:52:29.825472799",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
