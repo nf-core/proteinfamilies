@@ -7,21 +7,21 @@
                         "id": "chunk",
                         "family": "chunk_1"
                     },
-                    "/nf-core/test-datasets/proteinfamilies/test_data/subworkflows/chunk_1.faa.gz"
+                    "/nf-core/test-datasets/proteinfamilies/test_data/v3.1/subworkflows/chunk_1.faa.gz"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_2"
                     },
-                    "/nf-core/test-datasets/proteinfamilies/test_data/subworkflows/chunk_2.faa.gz"
+                    "/nf-core/test-datasets/proteinfamilies/test_data/v3.1/subworkflows/chunk_2.faa.gz"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_3"
                     },
-                    "/nf-core/test-datasets/proteinfamilies/test_data/subworkflows/chunk_3.faa.gz"
+                    "/nf-core/test-datasets/proteinfamilies/test_data/v3.1/subworkflows/chunk_3.faa.gz"
                 ]
             ],
             [
@@ -30,28 +30,28 @@
                         "id": "chunk",
                         "family": "chunk_1"
                     },
-                    "/nf-core/test-datasets/proteinfamilies/test_data/subworkflows/chunk_1.clipkit"
+                    "/nf-core/test-datasets/proteinfamilies/test_data/v3.1/subworkflows/chunk_1.clipkit"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_2"
                     },
-                    "/nf-core/test-datasets/proteinfamilies/test_data/subworkflows/chunk_2.clipkit"
+                    "/nf-core/test-datasets/proteinfamilies/test_data/v3.1/subworkflows/chunk_2.clipkit"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_3"
                     },
-                    "/nf-core/test-datasets/proteinfamilies/test_data/subworkflows/chunk_3.clipkit"
+                    "/nf-core/test-datasets/proteinfamilies/test_data/v3.1/subworkflows/chunk_3.clipkit"
                 ]
             ]
         ],
-        "timestamp": "2026-10-05T15:58:11.304582115",
+        "timestamp": "2026-12-26T17:09:59.632546646",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "faa - skip none - stub": {
@@ -89,14 +89,14 @@
                         "id": "chunk",
                         "family": "chunk_1"
                     },
-                    "chunk_1.faa.gz:md5,7ae62909eb81f92c331b2048a8ac34d3"
+                    "chunk_1.faa.gz:md5,c00eb93cdcaeab3dcd9ee0b7ac5ca79a"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_2"
                     },
-                    "chunk_2.faa.gz:md5,40cd2c9c2ff618bb1d0ed29852499db8"
+                    "chunk_2.faa.gz:md5,7a819e2a93063213240e193eccd51945"
                 ]
             ],
             [
@@ -105,21 +105,21 @@
                         "id": "chunk",
                         "family": "chunk_1"
                     },
-                    "chunk_1.fas.gz:md5,8ccd10b05b1d224b57df77dc2b1077ce"
+                    "chunk_1.fas.gz:md5,d63f6c91ff8e1a0132d809c088809393"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_2"
                     },
-                    "chunk_2.fas.gz:md5,eaf8104240fcfb46752ceabaf989b661"
+                    "chunk_2.fas.gz:md5,623f33a28a16ddc7d06f13c8da679523"
                 ]
             ]
         ],
-        "timestamp": "2026-10-05T15:57:06.412625625",
+        "timestamp": "2026-12-26T17:08:41.599589382",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "faa - skip none": {
@@ -130,14 +130,14 @@
                         "id": "chunk",
                         "family": "chunk_1"
                     },
-                    "chunk_1.faa:md5,22182a8394d6d390b613ff61942a876b"
+                    "chunk_1.faa:md5,b5205a823a03a4d481a8f1ab79550d1f"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_2"
                     },
-                    "chunk_2.faa:md5,ef80505ac2967a3e9009f41035cd17bb"
+                    "chunk_2.faa:md5,e72377b5b3d0476e451cc7de68f9bf86"
                 ]
             ],
             [
@@ -146,21 +146,21 @@
                         "id": "chunk",
                         "family": "chunk_1"
                     },
-                    "chunk_1.aln:md5,32a700973a129710534b9697e628b87c"
+                    "chunk_1.aln:md5,6a5231f4f4153f166829d67ec6459586"
                 ],
                 [
                     {
                         "id": "chunk",
                         "family": "chunk_2"
                     },
-                    "chunk_2.aln:md5,56e62027cfc14aea9f7ba5de12dd853a"
+                    "chunk_2.aln:md5,dd1361d00b9a228c2df2c5602cfe12aa"
                 ]
             ]
         ],
-        "timestamp": "2026-10-05T15:56:22.171357095",
+        "timestamp": "2026-12-26T17:08:21.912056494",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

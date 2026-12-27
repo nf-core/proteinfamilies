@@ -196,9 +196,9 @@
                 "qc/mgnifams_test/mgnifams_test_before_mqc.txt"
             ],
             [
-                "mgnifams_test_members.tsv:md5,430b32fdbf762f923fd6661039d4d4a4",
-                "mgnifams_test_meta_mqc.csv:md5,80b0640cc2e964bd5d378dc796564827",
-                "mgnifams_test_reps.faa:md5,4c174f94f680557956c4bfb84e1b92c3",
+                "mgnifams_test_members.tsv:md5,b39e1110bc4d2e33d405cde1ffd971aa",
+                "mgnifams_test_meta_mqc.csv:md5,9e18e9299658de0ad593d9af9aa154e8",
+                "mgnifams_test_reps.faa:md5,bd471e1b30c58b0974a1e18dcec36876",
                 "redundant_fam_ids.txt:md5,2fc9ba986ce8e89a503223712b9481c7",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
@@ -223,7 +223,7 @@
                 "mgnifams_test.lib.gz: mgnifams_test_1, mgnifams_test_2, mgnifams_test_5, mgnifams_test_6, mgnifams_test_7"
             ]
         ],
-        "timestamp": "2026-12-22T15:04:12.47355049",
+        "timestamp": "2026-12-26T17:00:05.880706099",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

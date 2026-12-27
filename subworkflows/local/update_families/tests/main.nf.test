@@ -12,10 +12,10 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
                     file(params.pipelines_testdata_base_path + 'test_data/v3/existing_hmms.tar.gz', checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + 'test_data/v3/existing_seed_msas.tar.gz', checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + 'test_data/v3/existing_full_msas.tar.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/existing_seed_msas.tar.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/existing_full_msas.tar.gz', checkIfExists: true)
                 ])
                 input[1] = 0.9        // recruit_min_model_coverage
                 input[2] = false      // skip_sequence_redundancy_removal
@@ -51,10 +51,10 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
                     file(params.pipelines_testdata_base_path + 'test_data/v3/existing_hmms.tar.gz', checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + 'test_data/v3/existing_seed_msas.tar.gz', checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + 'test_data/v3/existing_full_msas.tar.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/existing_seed_msas.tar.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/existing_full_msas.tar.gz', checkIfExists: true)
                 ])
                 input[1] = 0.9        // recruit_min_model_coverage
                 input[2] = false      // skip_sequence_redundancy_removal
@@ -90,7 +90,7 @@ nextflow_workflow {
                 """
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true),
                     file(params.pipelines_testdata_base_path + 'test_data/v3/existing_hmms.tar.gz', checkIfExists: true),
                     [],
                     []
@@ -170,8 +170,8 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                def lines = file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true).readLines()
-                def start = lines.indexOf('>1210819131_1_127') + 1
+                def lines = file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true).readLines()
+                def start = lines.indexOf('>1210819131/1-127') + 1
                 def member = lines.drop(start).takeWhile { line -> !line.startsWith('>') }.join('')
                 def copies = (0..9).collect { i -> ">copy\${i}\\n" + member.substring(0, 20 + i) + (member[20 + i] == 'A' ? 'G' : 'A') + member.substring(21 + i) }
                 def fasta = file('near_duplicates.faa')
@@ -220,7 +220,7 @@ nextflow_workflow {
                 ['tar', '-czf', file('bad_msas.tar.gz').toString(), '-C', file('bad_msas').toString(), 'full_msa'].execute().waitFor()
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
                     archive,
                     [],
                     file('bad_msas.tar.gz')
@@ -259,7 +259,7 @@ nextflow_workflow {
                 ['tar', '-czf', file('colliding_hmms.tar.gz').toString(), '-C', file('colliding_hmms').toString(), 'hmm'].execute().waitFor()
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
                     file('colliding_hmms.tar.gz'),
                     [],
                     []
@@ -301,7 +301,7 @@ nextflow_workflow {
                 ['tar', '-czf', file('stray_msas.tar.gz').toString(), '-C', file('stray_msas').toString(), 'full_msa'].execute().waitFor()
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
                     file('one_hmm.tar.gz'),
                     [],
                     file('stray_msas.tar.gz')
@@ -341,7 +341,7 @@ nextflow_workflow {
                 ['tar', '-czf', file('stray_msas.tar.gz').toString(), '-C', file('stray_msas').toString(), 'full_msa'].execute().waitFor()
                 input[0] = channel.of([
                     [ id: 'test_update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa', checkIfExists: true),
                     file('one_hmm.tar.gz'),
                     [],
                     file('stray_msas.tar.gz')

@@ -47,7 +47,7 @@
                     {
                         "id": "aln"
                     },
-                    "mgnifams_test_2.aln:md5,62ba4732047ba75151f735c2399973a4"
+                    "mgnifams_test_2.aln:md5,a8461fa5312a11ff6bbfe32113ca2b78"
                 ]
             ],
             {
@@ -60,10 +60,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-06T16:50:01.997126464",
+        "timestamp": "2026-12-26T16:54:16.197498158",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     }
 }

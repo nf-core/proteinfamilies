@@ -23,13 +23,13 @@ nextflow_workflow {
                 input[1] = channel.of([
                     [ id: 'mgnifams_test' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'create' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[3] = "standard" // family_generation_algorithm
                 input[4] = "famsa"    // alignment_tool
@@ -66,13 +66,13 @@ nextflow_workflow {
                 input[1] = channel.of([
                     [ id: 'mgnifams_test' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'create' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[3] = "standard" // family_generation_algorithm
                 input[4] = "mafft"    // alignment_tool
@@ -106,13 +106,13 @@ nextflow_workflow {
                 input[1] = channel.of([
                     [ id: 'mgnifams_test' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true)
                     ]
                 ])
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'create' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[3] = "iterative" // family_generation_algorithm
                 input[4] = "famsa"     // alignment_tool
@@ -143,19 +143,19 @@ nextflow_workflow {
                 def similarities_file = file('similarities_updated.csv')
                 similarities_file.text = "family_1,family_2,similarity_score\\nmgnifams_test_1,fam_x,0.94\\n"
                 def updated_seed = file('fam_x.aln')
-                file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true).copyTo(updated_seed)
+                file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true).copyTo(updated_seed)
 
                 input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [ 'fam_x' ] ]
                 input[1] = channel.of([
                     [ id: 'mgnifams_test' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
                         updated_seed
                     ]
                 ])
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[3] = "standard" // family_generation_algorithm
                 input[4] = "famsa"    // alignment_tool
@@ -184,19 +184,19 @@ nextflow_workflow {
                 def similarities_file = file('similarities_updated.csv')
                 similarities_file.text = "family_1,family_2,similarity_score\\nmgnifams_test_1,fam_x,0.94\\n"
                 def updated_seed = file('fam_x.aln')
-                file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true).copyTo(updated_seed)
+                file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true).copyTo(updated_seed)
 
                 input[0] = [ [ id: 'mgnifams_test' ], similarities_file, [ 'fam_x' ] ]
                 input[1] = channel.of([
                     [ id: 'mgnifams_test' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true),
                         updated_seed
                     ]
                 ])
                 input[2] = channel.of([
                     [ id: 'mgnifams_test', pool: 'update' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[3] = "standard" // family_generation_algorithm
                 input[4] = "famsa"    // alignment_tool
@@ -223,8 +223,8 @@ nextflow_workflow {
             workflow {
                 """
                 def alns = [
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true).text,
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true).text
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true).text,
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true).text
                 ]
                 def seed = { fam, n ->
                     def f = file("\${fam}.aln")
@@ -270,8 +270,8 @@ nextflow_workflow {
             workflow {
                 """
                 def alns = [
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.aln', checkIfExists: true).text,
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.aln', checkIfExists: true).text
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.aln', checkIfExists: true).text,
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.aln', checkIfExists: true).text
                 ]
                 def seed = { fam, n ->
                     def f = file("\${fam}.aln")
@@ -293,7 +293,7 @@ nextflow_workflow {
                 def similaritiesB = file('similarities_sampleB.csv')
                 similaritiesB.text = "family_1,family_2,similarity_score\\n" + (0..<89).collect { i -> "\${famsB[i]},\${famsB[i + 1]},0.94" }.join('\\n') + "\\n"
 
-                def sequences = file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                def sequences = file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 input[0] = channel.of([ [ id: 'sampleA' ], similaritiesA, [] ], [ [ id: 'sampleB' ], similaritiesB, [] ])
                 input[1] = channel.of([ [ id: 'sampleA' ], seedsA ], [ [ id: 'sampleB' ], seedsB ])
                 input[2] = channel.of([ [ id: 'sampleA', pool: 'create' ], sequences ], [ [ id: 'sampleB', pool: 'create' ], sequences ])

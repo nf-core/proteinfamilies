@@ -7,9 +7,9 @@
                         "id": "test_tsv"
                     },
                     [
-                        "clustering_1.faa:md5,83ccfd575c967c9a4411853708a067da",
-                        "clustering_2.faa:md5,5dddab40a2411237fd6b8f27e1af42f1",
-                        "clustering_3.faa:md5,88e2667da0249196089d48106b0fa374"
+                        "clustering_1.faa:md5,e812ca8ea609aff8eff1474cac7c3c78",
+                        "clustering_2.faa:md5,31c0bde4aed09a60aa14cefcebea0e94",
+                        "clustering_3.faa:md5,c2f4faf53ffe6b7d8fe2204116aeae2f"
                     ]
                 ]
             ],
@@ -30,10 +30,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-09-29T16:14:38.317486666",
+        "timestamp": "2026-12-26T16:43:50.280417958",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - tsv - cluster_chunks": {
@@ -44,8 +44,8 @@
                         "id": "test_tsv"
                     },
                     [
-                        "clustering_1.tsv:md5,c089e18085a2639c7c3dc7662b658832",
-                        "clustering_2.tsv:md5,36befa43ad7af4acf822e2106d8d6c8c"
+                        "clustering_1.tsv:md5,035787e843e8a3f01d01bc134899638f",
+                        "clustering_2.tsv:md5,837b23119db1f79b6cf287e22ea86a98"
                     ]
                 ]
             ],
@@ -66,10 +66,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-09-29T16:14:59.316260594",
+        "timestamp": "2026-12-26T16:44:13.651863856",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - tsv - stub": {

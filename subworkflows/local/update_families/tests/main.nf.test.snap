@@ -6,7 +6,7 @@
                     {
                         "id": "test_update"
                     },
-                    "test_update_unassigned.faa.gz:md5,36416f3575426d9a8b57eb8e576ed118"
+                    "test_update_unassigned.faa.gz:md5,b65da0a7482cae2579a8cd9c555865dd"
                 ]
             ],
             [
@@ -15,7 +15,10 @@
                         "id": "test_update"
                     },
                     [
-                        
+                        [
+                            "existing_fam_zero_hits",
+                            "no hits"
+                        ]
                     ]
                 ]
             ],
@@ -27,18 +30,18 @@
                 "existing_fam_zero_hits.hmm.gz: NAME  existing_fam_zero_hits; LENG  72; NSEQ  5; CKSUM 2907342728"
             ],
             [
-                "existing_fam_1.aln: 82b60a44745712b2df843b5c6aa29f84",
-                "existing_fam_2.aln: 7836fb05544b99875a14a3f379d7681a",
-                "existing_fam_3.aln: 13ab7ed3fd17c813d6aa03f3d20ee90f",
-                "existing_fam_4.aln: 67d1966b90db6c96d167b1ca846fb7fc",
+                "existing_fam_1.aln: 4a2ff226f39bb3564ae73721c1623331",
+                "existing_fam_2.aln: e8c18a940eb5903998627b4f1adb5041",
+                "existing_fam_3.aln: 70a980653ef4d056ce2d92a2c1406320",
+                "existing_fam_4.aln: 29f7c6e8ff63211a2159c41f42d5e848",
                 "existing_fam_zero_hits.aln: dc8a37fd9e29fe0d988cbb9e9cbc6a27"
             ],
             [
-                "existing_fam_1.sto.gz: df57e04b998433ba0b4019cb497769c4",
-                "existing_fam_2.sto.gz: dd8d5307549ae4549a37d954d7fe280e",
-                "existing_fam_3.sto.gz: df0c6f067cf9cdeeb9cbc4e82b5a9ee7",
-                "existing_fam_4.sto.gz: d125e9bb4004f3f6c3aca3994cdd1742",
-                "existing_fam_zero_hits.sto.gz: 720bfa8f8ebfb9d2e3df0573a08bf925"
+                "existing_fam_1.sto.gz: 3f244da4185b31806e834896f8853e57",
+                "existing_fam_2.sto.gz: e452cb585eb7cde787099b18ad4f7bc2",
+                "existing_fam_3.sto.gz: bcb5f16c3adf71106c0064d6609b0f79",
+                "existing_fam_4.sto.gz: e45b10bf4388640de1eac908f7d06921",
+                "existing_fam_zero_hits.sto: 7cfcb7663acd19784c3c02237b56de53"
             ],
             [
                 "existing_fam_1: 62",
@@ -48,10 +51,10 @@
                 "existing_fam_zero_hits: 10"
             ]
         ],
-        "timestamp": "2026-10-09T09:52:35.455877236",
+        "timestamp": "2026-12-26T17:12:07.508406696",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "fasta - hmm + seed + full": {
@@ -61,7 +64,7 @@
                     {
                         "id": "test_update"
                     },
-                    "test_update_unassigned.faa.gz:md5,3aabf9a9c9412f110ac8373a22ff95bf"
+                    "test_update_unassigned.faa.gz:md5,b9d8b0d667ff21de0121c44362640618"
                 ]
             ],
             [
@@ -70,7 +73,10 @@
                         "id": "test_update"
                     },
                     [
-                        
+                        [
+                            "existing_fam_zero_hits",
+                            "no hits"
+                        ]
                     ]
                 ]
             ],
@@ -79,21 +85,21 @@
                 "existing_fam_2.hmm.gz: NAME  existing_fam_2; LENG  148; NSEQ  6; CKSUM 2755080585",
                 "existing_fam_3.hmm.gz: NAME  existing_fam_3; LENG  172; NSEQ  15; CKSUM 815713389",
                 "existing_fam_4.hmm.gz: NAME  existing_fam_4; LENG  106; NSEQ  27; CKSUM 2275757557",
-                "existing_fam_zero_hits.hmm.gz: NAME  existing_fam_zero_hits; LENG  72; NSEQ  10; CKSUM 369861990"
+                "existing_fam_zero_hits.hmm.gz: NAME  existing_fam_zero_hits; LENG  72; NSEQ  5; CKSUM 2907342728"
             ],
             [
-                "existing_fam_1.aln: ab0ee635ac0c4b9042cc0abf37a19c56",
-                "existing_fam_2.aln: 5e9bc15e7600132fc98c25d385f4fe3e",
-                "existing_fam_3.aln: ef03d86964c3b011e4e9de17d95eea37",
-                "existing_fam_4.aln: 56e7a0c27513e42507e315bbbbdf042d",
-                "existing_fam_zero_hits.aln: 5b95acffcd6141546c3cd938a97a739a"
+                "existing_fam_1.aln: b999aa043749c4365d58919068f1f9e2",
+                "existing_fam_2.aln: b40fe530392f8f65f157f0901a96cfa3",
+                "existing_fam_3.aln: 4362f1bb047edd4cf75ee4b347642679",
+                "existing_fam_4.aln: 8aa09d37b99560c7078de77a97452ad9",
+                "existing_fam_zero_hits.aln: dc8a37fd9e29fe0d988cbb9e9cbc6a27"
             ],
             [
-                "existing_fam_1.sto.gz: 543a38bf6f18164e1d7d0ebaa0ee20d0",
-                "existing_fam_2.sto.gz: 135083fe1a800dca04a8e4ecd08c3d12",
-                "existing_fam_3.sto.gz: 996e3efaa8e9de91bfb2e2396eea882d",
-                "existing_fam_4.sto.gz: f79edfe056a6f84e601f7c67ee4edbe7",
-                "existing_fam_zero_hits.sto.gz: 85f25686f16da2d55a78e5784d07b460"
+                "existing_fam_1.sto.gz: 405b7e632740e2691d624c9f0f728c06",
+                "existing_fam_2.sto.gz: 1745b98edb661cf9d2566fe32f8ce8b2",
+                "existing_fam_3.sto.gz: a14eb9dd60d2222bed8b198d167093f8",
+                "existing_fam_4.sto.gz: a314971d391063f988dbba0848081f20",
+                "existing_fam_zero_hits.sto: 7cfcb7663acd19784c3c02237b56de53"
             ],
             [
                 "existing_fam_1: 62",
@@ -103,7 +109,7 @@
                 "existing_fam_zero_hits: 10"
             ]
         ],
-        "timestamp": "2026-12-22T14:29:06.957439805",
+        "timestamp": "2026-12-26T17:11:44.350604401",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -116,7 +122,7 @@
                     {
                         "id": "test_update"
                     },
-                    "test_update_unassigned.faa.gz:md5,3aabf9a9c9412f110ac8373a22ff95bf"
+                    "test_update_unassigned.faa.gz:md5,b9d8b0d667ff21de0121c44362640618"
                 ]
             ],
             [
@@ -140,16 +146,16 @@
                 "existing_fam_zero_hits.hmm.gz: NAME  existing_fam_zero_hits; LENG  72; NSEQ  5; CKSUM 2907342728"
             ],
             [
-                "existing_fam_1.aln: dfa5c40157a56b8dcb25743b56194f68",
-                "existing_fam_2.aln: 5e9bc15e7600132fc98c25d385f4fe3e",
-                "existing_fam_3.aln: ef03d86964c3b011e4e9de17d95eea37",
-                "existing_fam_4.aln: 56e7a0c27513e42507e315bbbbdf042d"
+                "existing_fam_1.aln: 87236d399c4a12e0e882531ec49d3092",
+                "existing_fam_2.aln: b40fe530392f8f65f157f0901a96cfa3",
+                "existing_fam_3.aln: 4362f1bb047edd4cf75ee4b347642679",
+                "existing_fam_4.aln: 8aa09d37b99560c7078de77a97452ad9"
             ],
             [
-                "existing_fam_1.sto.gz: 7bcbe4820db067f4ce455af31ceba2a2",
-                "existing_fam_2.sto.gz: 135083fe1a800dca04a8e4ecd08c3d12",
-                "existing_fam_3.sto.gz: 996e3efaa8e9de91bfb2e2396eea882d",
-                "existing_fam_4.sto.gz: f79edfe056a6f84e601f7c67ee4edbe7"
+                "existing_fam_1.sto.gz: 6e515038610c083e869c8c6bfddead51",
+                "existing_fam_2.sto.gz: 1745b98edb661cf9d2566fe32f8ce8b2",
+                "existing_fam_3.sto.gz: a14eb9dd60d2222bed8b198d167093f8",
+                "existing_fam_4.sto.gz: a314971d391063f988dbba0848081f20"
             ],
             [
                 "existing_fam_1: 31",
@@ -158,7 +164,7 @@
                 "existing_fam_4: 56"
             ]
         ],
-        "timestamp": "2026-12-22T14:30:30.918622721",
+        "timestamp": "2026-12-26T17:12:43.802035256",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

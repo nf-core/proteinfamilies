@@ -24,6 +24,7 @@ process FILTER_RECRUITED {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     filter_recruited.py \\
         --domtbl ${domtbl} \\
         --fasta ${fa} \\

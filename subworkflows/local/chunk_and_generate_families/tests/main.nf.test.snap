@@ -7,21 +7,21 @@
                         "id": "test",
                         "chunk": "1"
                     },
-                    "test_1.aln:md5,fa91c7c3eb6c52807d68705cd9677119"
+                    "test_1.aln:md5,a1b65edd8f76cecdb9820736b0b17de7"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "2"
                     },
-                    "test_2.aln:md5,2c93a08c2896bdeb586cf3c0e32b3c8b"
+                    "test_2.aln:md5,9ed492167b964f3de2162c3a65576997"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "3"
                     },
-                    "test_3.aln:md5,1e9d90f104f0e52c32d3276a961fd00a"
+                    "test_3.aln:md5,50618360be42be8504ca78e6663b0565"
                 ]
             ],
             [
@@ -30,21 +30,21 @@
                         "id": "test",
                         "chunk": "1"
                     },
-                    "test_1.sto.gz:md5,ec1b7720ffdff90ea1d05f7fb0606683"
+                    "test_1.sto.gz:md5,4b616e1389916da9ae158b430031f312"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "2"
                     },
-                    "test_2.sto.gz:md5,086418bf1a179830f2861b60d4f81ca2"
+                    "test_2.sto.gz:md5,527da264094d56c607ea43f583f4eb6f"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "3"
                     },
-                    "test_3.sto.gz:md5,034bb006a4dc8a45e5d11111575355bf"
+                    "test_3.sto.gz:md5,94db7d5c13e42ef21b89dc73d768015f"
                 ]
             ],
             [
@@ -53,21 +53,21 @@
                         "id": "test",
                         "chunk": "1"
                     },
-                    "test_1.faa.gz:md5,8c1d38553caff8358fd5f52527a69d69"
+                    "test_1.faa.gz:md5,4570bbef44de75bb782e6c10f2c76830"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "2"
                     },
-                    "test_2.faa.gz:md5,94e09d0447ece89cf85025d7bb8fadc2"
+                    "test_2.faa.gz:md5,c9fe014e644bd9d810827d353252db22"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "3"
                     },
-                    "test_3.faa.gz:md5,40cd2c9c2ff618bb1d0ed29852499db8"
+                    "test_3.faa.gz:md5,7a819e2a93063213240e193eccd51945"
                 ]
             ],
             [
@@ -76,10 +76,10 @@
                 "test_3.hmm.gz"
             ]
         ],
-        "timestamp": "2026-10-09T09:44:10.713293675",
+        "timestamp": "2026-12-26T17:06:41.514066896",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "clusters - iterative": {
@@ -120,14 +120,14 @@
                         "id": "test",
                         "chunk": "1_2"
                     },
-                    "test_1_2.sto.gz:md5,7a061973de19bdd9ac1c613a8fd0a18e"
+                    "test_1_2.sto.gz:md5,d45e998b9ab3933856b772b415f1c590"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "2_1"
                     },
-                    "test_2_1.sto.gz:md5,2497d0be84c8f3b2185cfeaaadae5c9a"
+                    "test_2_1.sto.gz:md5,e897cf07bc17175fb71aa3f6917fb029"
                 ]
             ],
             [
@@ -143,14 +143,14 @@
                         "id": "test",
                         "chunk": "1_2"
                     },
-                    "test_1_2.fasta.gz:md5,4dfdf672e3c7daa3a04ea6a18bc78e1d"
+                    "test_1_2.fasta.gz:md5,8aa971ab28c91e5f0c7508e78bc373ea"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "2_1"
                     },
-                    "test_2_1.fasta.gz:md5,c47c3cae260c8d04739ba40551ee6649"
+                    "test_2_1.fasta.gz:md5,b7d26db03085fc9fbfed811a56126330"
                 ]
             ],
             [
@@ -159,10 +159,10 @@
                 "test_2_1.hmm.gz"
             ]
         ],
-        "timestamp": "2026-09-29T16:19:32.092414111",
+        "timestamp": "2026-12-26T17:18:13.04683909",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

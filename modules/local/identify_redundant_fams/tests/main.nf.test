@@ -11,11 +11,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mqc' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
                 ])
                 input[2] = channel.of([ [ id: 'roles' ], [] ])
                 input[3] = 0.95
@@ -73,11 +73,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mqc' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
                 ])
                 input[2] = channel.of([ [ id: 'roles' ], [ 'mgnifams_test_1', 'mgnifams_test_6', 'mgnifams_test_7' ] ])
                 input[3] = 0.95
@@ -104,11 +104,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mqc' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
                 ])
                 input[2] = channel.of([ [ id: 'roles' ], [ 'mgnifams_test_6' ] ])
                 input[3] = 0.95
@@ -181,11 +181,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mqc' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
                 ])
                 input[2] = channel.of([ [ id: 'roles' ], [ 'mgnifams_test_7' ] ])
                 input[3] = 1.01
@@ -212,11 +212,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mqc' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
                 ])
                 input[2] = channel.of([ [ id: 'roles' ], [ 'mgnifams_test_7' ] ])
                 input[3] = 1.01
@@ -242,11 +242,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'mqc' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_meta_mqc.csv', checkIfExists: true),
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true),
                 ])
                 input[2] = channel.of([ [ id: 'roles' ], [] ])
                 input[3] = 0.95

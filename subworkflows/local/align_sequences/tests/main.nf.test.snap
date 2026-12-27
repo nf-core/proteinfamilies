@@ -25,14 +25,14 @@
                         "id": "test_famsa",
                         "chunk": 1
                     },
-                    "test_famsa_1.aln:md5,61de03fefaa5f2501b65ba44f8a3fd2d"
+                    "test_famsa_1.aln:md5,04d0bd59c0d2a35f8d3ef9f83d639fef"
                 ]
             ]
         ],
-        "timestamp": "2026-06-08T16:35:16.453769313",
+        "timestamp": "2026-12-26T17:05:28.087423243",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     },
     "fasta - famsa - trimmed": {
@@ -43,7 +43,7 @@
                         "id": "test_famsa_trimmed",
                         "chunk": 1
                     },
-                    "test_famsa_trimmed_1.aln:md5,150f40d2d96db303e795779ffb444212"
+                    "test_famsa_trimmed_1.aln:md5,2a7a1fdc734e5eb18fb6daa2af115269"
                 ]
             ],
             [
@@ -52,14 +52,14 @@
                         "id": "test_famsa_trimmed",
                         "chunk": 1
                     },
-                    "test_famsa_trimmed_1.faa:md5,d7353f69141434bbb625dfe547974251"
+                    "test_famsa_trimmed_1.faa:md5,3c6afa65f848e49b83b0ba5db8f82b24"
                 ]
             ]
         ],
-        "timestamp": "2026-10-02T15:33:15.298165955",
+        "timestamp": "2026-12-26T17:06:13.124057173",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "fasta - mafft": {
@@ -70,14 +70,14 @@
                         "id": "test_mafft",
                         "chunk": 1
                     },
-                    "test_mafft_1.fas:md5,61de03fefaa5f2501b65ba44f8a3fd2d"
+                    "test_mafft_1.fas:md5,04d0bd59c0d2a35f8d3ef9f83d639fef"
                 ]
             ]
         ],
-        "timestamp": "2026-06-08T16:35:22.829058424",
+        "timestamp": "2026-12-26T17:05:44.771192121",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     }
 }

@@ -51,4 +51,29 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("-profile test_mgnifam - seed_msa_trimming_max_gap_fraction 0.2 - stub") {
+        // mgnifam takes the lowest share of residues, not the highest share of gaps: 0.2 must become exactly 0.8
+        options "-stub -output-dir $outputDir"
+
+        when {
+            params {
+                outdir                             = "$outputDir"
+                seed_msa_trimming_max_gap_fraction = 0.2
+            }
+        }
+
+        then {
+            def occupancies = [] as Set
+            new File("$launchDir/work").eachFileRecurse(groovy.io.FileType.FILES) { script ->
+                if (script.name == '.command.sh') {
+                    occupancies.addAll((script.text =~ /--min_column_occupancy (\S+)/).collect { match -> match[1] })
+                }
+            }
+            assertAll(
+                { assert workflow.success },
+                { assert occupancies == ['0.8'] as Set }
+            )
+        }
+    }
 }

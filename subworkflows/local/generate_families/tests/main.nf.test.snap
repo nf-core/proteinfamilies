@@ -8,14 +8,14 @@
                         "id": "test",
                         "chunk": "chunk_1"
                     },
-                    "test_chunk_1.aln:md5,150f40d2d96db303e795779ffb444212"
+                    "test_chunk_1.aln:md5,2a7a1fdc734e5eb18fb6daa2af115269"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "chunk_2"
                     },
-                    "test_chunk_2.aln:md5,f76a6aca7e25d6ce98eeca678b0e3ac5"
+                    "test_chunk_2.aln:md5,69293e673ad8bddc4306a863ac728c33"
                 ]
             ],
             [
@@ -24,14 +24,14 @@
                         "id": "test",
                         "chunk": "chunk_1"
                     },
-                    "test_chunk_1.sto.gz:md5,93d4f5b7b89ead091ef68dedd70ca2f5"
+                    "test_chunk_1.sto.gz:md5,186b0130b623c3460750b87b106898a0"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "chunk_2"
                     },
-                    "test_chunk_2.sto.gz:md5,e962e2d7e32fba8685d9670709a6835c"
+                    "test_chunk_2.sto.gz:md5,37b8fa3c1bbc1f968a61626a43ea08d1"
                 ]
             ],
             [
@@ -40,21 +40,21 @@
                         "id": "test",
                         "chunk": "chunk_1"
                     },
-                    "test_chunk_1.faa.gz:md5,5d14fec7a4e06606eda48f8c912323ab"
+                    "test_chunk_1.faa.gz:md5,3a906bd3279906a8f30f32b3c4199d21"
                 ],
                 [
                     {
                         "id": "test",
                         "chunk": "chunk_2"
                     },
-                    "test_chunk_2.faa.gz:md5,7ae62909eb81f92c331b2048a8ac34d3"
+                    "test_chunk_2.faa.gz:md5,c00eb93cdcaeab3dcd9ee0b7ac5ca79a"
                 ]
             ]
         ],
-        "timestamp": "2026-10-09T09:45:01.905133478",
+        "timestamp": "2026-12-26T17:06:57.86796447",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

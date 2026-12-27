@@ -62,12 +62,12 @@
                         "id": "fasta"
                     },
                     [
-                        "mgnifams_test_1.faa:md5,df53aa6a0450be4f1c73c51578ba5323",
-                        "mgnifams_test_3.faa:md5,25bc45d9938415d996e1ff0fef235f78",
-                        "mgnifams_test_4.faa:md5,4f8efff250f1242767d6eaab614b880f",
-                        "mgnifams_test_5.faa:md5,666cf3c54399d0088fd5ad03eec6e575",
-                        "mgnifams_test_6.faa:md5,c3ac1f49721a3d5faa69ec916aab29d2",
-                        "mgnifams_test_7.faa:md5,161d18858155e5185ff3b1900d58cf48"
+                        "mgnifams_test_1.faa:md5,e3b5b4ec1de177db95ad9f9e5c7f2eb3",
+                        "mgnifams_test_3.faa:md5,c743d72a640e797bbe7706790cfd6cad",
+                        "mgnifams_test_4.faa:md5,af4db608743b8b08e17a0f07f128c86d",
+                        "mgnifams_test_5.faa:md5,72c1e549ac5d59d1ce2dc5ed6cd4ebee",
+                        "mgnifams_test_6.faa:md5,92a11104338917b91974047b3f546635",
+                        "mgnifams_test_7.faa:md5,ad7323966c7f1a9f79ab517f9812fa41"
                     ]
                 ]
             ],
@@ -88,10 +88,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-09T09:40:50.105310068",
+        "timestamp": "2026-12-26T17:05:18.556113682",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

@@ -23,6 +23,7 @@ process SPLIT_FAMILY_HITS {
     script:
     def args = task.ext.args ?: ''
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     split_family_hits.py \\
         --fasta ${fasta} \\
         --domtbl ${domtbl} \\
