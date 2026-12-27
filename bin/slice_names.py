@@ -21,11 +21,20 @@ SLICE = re.compile(r"^(.*)/(\d+)-(\d+)$")
 
 def open_text(path: str | os.PathLike) -> TextIO:
     """Open a plain or gzipped (`.gz`) text file for reading."""
-    return (gzip.open if str(path).endswith(".gz") else open)(path, "rt")
+    # descriptions may hold bytes that are not UTF-8
+    return (gzip.open if str(path).endswith(".gz") else open)(path, "rt", errors="replace")
+
+
+def utf8_name(name: str) -> str:
+    """The sequence name as it is; stops if `open_text` replaced a byte of it, as two names could become the same."""
+    if "\ufffd" in name:
+        sys.exit(f"ERROR: the sequence name '{name}' holds bytes that are not UTF-8. Only descriptions can hold such bytes.")
+    return name
 
 
 def region(name: str) -> tuple[str, int, float]:
     """The protein a name belongs to and the residue range it covers (whole protein if no range)."""
+    utf8_name(name)
     match = SLICE.match(name)
     if not match or not match[1]:
         return name, 1, math.inf
@@ -86,7 +95,7 @@ def passing_hits(domtbl: Iterable[str], length_threshold: float, evalue_threshol
             continue  # Skip malformed lines
 
         if passes:
-            yield columns[3], f"{columns[0]}/{env_from}-{env_to}"
+            yield columns[3], f"{utf8_name(columns[0])}/{env_from}-{env_to}"
 
 
 def cut_hits(hits: Iterable[str], sequences: dict[str, str]) -> Iterator[tuple[str, str]]:

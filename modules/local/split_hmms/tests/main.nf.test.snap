@@ -62,7 +62,7 @@
                         },
                         [
                             "fam_a.hmm.gz:md5,4fd512ef4d12dabaec301698c477a8a1",
-                            "fam_b.hmm.gz:md5,4caf3ad5edc202191dbb17123130f917"
+                            "fam_b.hmm.gz:md5,30ead3258f5a52f47ee4c53962813d88"
                         ]
                     ]
                 ],
@@ -80,7 +80,7 @@
                         },
                         [
                             "fam_a.hmm.gz:md5,4fd512ef4d12dabaec301698c477a8a1",
-                            "fam_b.hmm.gz:md5,4caf3ad5edc202191dbb17123130f917"
+                            "fam_b.hmm.gz:md5,30ead3258f5a52f47ee4c53962813d88"
                         ]
                     ]
                 ],
@@ -93,10 +93,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-05T11:49:46.055083102",
+        "timestamp": "2026-12-28T11:36:44.278123252",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - tar.gz with macOS metadata - hmms": {
