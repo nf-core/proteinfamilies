@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- [#232](https://github.com/nf-core/proteinfamilies/issues/232)
+  - `--family_similarity_min_model_coverage` is 0.8 by default (before 0.9), so more similar families are merged. In a benchmark on curated families the accuracy stayed the same and fewer sequences were in two or more families; `--family_similarity_min_model_coverage 0.9` gives the old results. (by @vagkaratzas)
 - [#253](https://github.com/nf-core/proteinfamilies/issues/253)
   - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
 - [#245](https://github.com/nf-core/proteinfamilies/issues/245)

@@ -430,7 +430,7 @@
                 },
                 "family_similarity_min_model_coverage": {
                     "type": "number",
-                    "default": 0.9,
+                    "default": 0.8,
                     "minimum": 0.0,
                     "maximum": 1.0,
                     "description": "hmmsearch minimum length percentage of hit env vs query length, to flag and report similar families (and to optionally merge)",

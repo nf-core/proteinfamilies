@@ -60,7 +60,7 @@ params {
     family_merging: String = 'all' // ['all', 'created_only', 'none']
     merged_family_name: String = 'existing' // ['existing', 'new']
     family_redundancy_min_model_coverage: Float = 1
-    family_similarity_min_model_coverage: Float = 0.9
+    family_similarity_min_model_coverage: Float = 0.8
     // Sequence redundancy
     skip_sequence_redundancy_removal: Boolean
     seq_redundancy_min_seq_identity: Float = 0.9
