@@ -46,7 +46,8 @@ Generate input amino acid sequence statistics with [`SeqFu`](https://github.com/
 6. Optionally (on by default), from the remaining families, remove in-family redundant sequences by strictly clustering with [`MMseqs2`](https://github.com/soedinglab/MMseqs2/), and re-align the cluster representatives into the final full MSAs with [`FAMSA`](https://github.com/refresh-bio/FAMSA/) or [`mafft`](https://github.com/GSLBiotech/mafft/)
 7. If in-family redundancy removal is skipped, reformat the `.sto` full MSAs to `.fas`, for downstream analyses compatibility, with [`HH-suite3`](https://github.com/soedinglab/hh-suite)
 8. Optionally, infer sequence phylogeny, by calculating the maximum parsimonious likelihood estimation trees for the final full MSAs with [`CMAPLE`](https://github.com/iqtree/cmaple)
-9. Present family generation statistics (the same sections for both algorithms and for updates), redundancy removal counts, and the final families with their representatives ([`MultiQC`](http://multiqc.info/))
+9. Optionally, group the final families into clans by the protein residues they share, with [`mgnifam`](https://github.com/vagkaratzas/mgnifam)
+10. Present family generation statistics (the same sections for both algorithms and for updates), redundancy removal counts, and the final families with their representatives ([`MultiQC`](http://multiqc.info/))
 
 The `iterative` family generation algorithm (`mgnifam`) can be used in place of steps 2-4 (alignment, trimming, model building and recruitment).
 It is currently experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2).
@@ -58,7 +59,7 @@ for up to three rounds, or until the family model has converged. For more inform
 1. Pool the input sequences with the members of existing full MSAs, if given, and find which families to update by comparing them against existing family models with [`hmmer`](https://github.com/EddyRivasLab/hmmer/)
 2. Optionally, remove in-family redundant hits by strictly clustering with [`MMseqs2`](https://github.com/soedinglab/MMseqs2/) and keeping cluster representatives
 3. Rebuild each hit family like a new one, following steps 2-4 of [`Create families`](#create-families) with the `standard` algorithm (always used for updates): new seed MSA and HMM, and new full MSA recruited from the same pool. With `--skip_update_refinement`, the existing HMMs are kept and only align their hits into the new full MSAs
-4. Continue with the created families through steps 5-8 of [`Create families`](#create-families); existing families without hits, or whose rebuilt HMM recruits nothing, pass through unchanged
+4. Continue with the created families through steps 5-9 of [`Create families`](#create-families); existing families without hits, or whose rebuilt HMM recruits nothing, pass through unchanged
 5. Input fasta sequences that no updated family holds (including those recruited by a rebuilt HMM) continue in the [`Create families`](#create-families) paragraph above; members of existing full MSAs never do
 
 ### Prepare downstream samplesheet

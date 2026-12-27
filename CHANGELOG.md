@@ -5,6 +5,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v3.1.0dev - [unreleased]
 
+### `Added`
+
+- [#212](https://github.com/nf-core/proteinfamilies/issues/212)
+  - `--run_clans` groups each sample's final families into clans: families that largely cover the same residues of the same proteins. It is off by default and changes no other result. The clans, the similar family pairs and a summary are in `families/<id>/clans/`, and the MultiQC report counts them. (by @vagkaratzas)
+
 ### `Fixed`
 
 - [#256](https://github.com/nf-core/proteinfamilies/issues/256)
