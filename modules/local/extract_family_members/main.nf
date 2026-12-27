@@ -12,23 +12,29 @@ process EXTRACT_FAMILY_MEMBERS {
 
     output:
     tuple val(meta), path("${prefix}.tsv"), emit: tsv
+    tuple val(meta), path("${prefix}_regions.tsv"), emit: regions, optional: true // with --with_regions
     tuple val("${task.process}"), val('python'), eval("python --version 2>&1 | sed 's/Python //'"), emit: versions_python, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     extract_family_members.py \\
+        ${args} \\
         --fasta_folder faa \\
         --num_threads ${task.cpus} \\
         --out_tsv ${prefix}.tsv
     """
 
     stub:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.tsv
+    ${args.contains('--with_regions') ? "touch ${prefix}_regions.tsv" : ''}
     """
 }

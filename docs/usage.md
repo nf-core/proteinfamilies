@@ -154,6 +154,16 @@ mgnifam's remaining options (`--discard_min_starting_membership`, `--max_seed_se
 
 `iterative_clusters_per_chunk` (default 1000) trades parallelism against scheduling overhead: smaller chunks give more tasks, better load balancing and finer-grained `-resume`, at the cost of more per-task startup. With `--save_intermediates`, mgnifam's family roster, metadata, converged, successful and discarded records, its per-family HMM consensus match states (rf), representative sequence fasta, and its log are published under `intermediates/generate_families_iteratively/<id>/`.
 
+## Family clans
+
+With `--run_clans`, the pipeline groups the final families of each sample into clans: families that largely cover the same residues of the same proteins. It works the same for both algorithms and for updated and passed-through families. Families are only grouped, never merged or removed, and the other results stay the same. See [output](output.md#mgnifam-for-clans) for the files.
+
+- A member named `<protein>/<start>-<end>` covers that range; any other member covers its whole sequence. Existing families are compared in the same way, also when their proteins are not in the input FASTA, so a protein needs the same name in both.
+- Existing families passed through without a full MSA have no members, so they are in no clan.
+- Near-identical members removed from a family do not count. Two families that kept different copies then look less similar than they are; `--skip_sequence_redundancy_removal` keeps all members.
+
+The thresholds are options of mgnifam (`--clan_jaccard`, `--min_edge_jaccard`, `--min_edge_containment`) and can be changed through `ext.args` of the process `MGNIFAM_COMPUTECLANS`, as described in [Custom Tool Arguments](#custom-tool-arguments).
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

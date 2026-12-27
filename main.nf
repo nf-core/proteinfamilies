@@ -68,6 +68,8 @@ params {
     seq_redundancy_cov_mode: Integer = 0
     // Phylogeny
     run_phylogenetic_inference: Boolean
+    // Clans
+    run_clans: Boolean
 
     // MultiQC options
     multiqc_config: Path?

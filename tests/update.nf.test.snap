@@ -1,7 +1,7 @@
 {
     "-profile test_update": {
         "content": [
-            504,
+            508,
             {
                 "CALCULATE_CLUSTER_DISTRIBUTION": {
                     "sed": 4.7
@@ -86,6 +86,9 @@
                     "pandas": "2.3.0",
                     "python": "3.13.1"
                 },
+                "MGNIFAM_COMPUTECLANS": {
+                    "mgnifam": "5.0.0"
+                },
                 "MMSEQS_CREATEDB": {
                     "mmseqs": "20.ae60e"
                 },
@@ -162,6 +165,11 @@
                 "clustering/update_hmm_seed_full/update_hmm_seed_full_clustering_distribution_mqc.csv",
                 "families",
                 "families/create_only",
+                "families/create_only/clans",
+                "families/create_only/clans/create_only_clan_edges.csv",
+                "families/create_only/clans/create_only_clans.csv",
+                "families/create_only/clans/create_only_clans.log",
+                "families/create_only/clans/create_only_clans_summary.json",
                 "families/create_only/create_only.lib.gz",
                 "families/create_only/create_only_faa.tar.gz",
                 "families/create_only/create_only_family_names.tsv",
@@ -174,6 +182,11 @@
                 "families/create_only/redundancy/redundant_fam_ids.txt",
                 "families/create_only/redundancy/similar_fam_ids.txt",
                 "families/existing_fam",
+                "families/existing_fam/clans",
+                "families/existing_fam/clans/existing_fam_clan_edges.csv",
+                "families/existing_fam/clans/existing_fam_clans.csv",
+                "families/existing_fam/clans/existing_fam_clans.log",
+                "families/existing_fam/clans/existing_fam_clans_summary.json",
                 "families/existing_fam/existing_fam.lib.gz",
                 "families/existing_fam/existing_fam_faa.tar.gz",
                 "families/existing_fam/existing_fam_family_names.tsv",
@@ -188,6 +201,11 @@
                 "families/existing_fam/redundancy/similar_fam_ids.txt",
                 "families/samplesheet.csv",
                 "families/update_hmm_only",
+                "families/update_hmm_only/clans",
+                "families/update_hmm_only/clans/update_hmm_only_clan_edges.csv",
+                "families/update_hmm_only/clans/update_hmm_only_clans.csv",
+                "families/update_hmm_only/clans/update_hmm_only_clans.log",
+                "families/update_hmm_only/clans/update_hmm_only_clans_summary.json",
                 "families/update_hmm_only/redundancy",
                 "families/update_hmm_only/redundancy/redundant_fam_ids.txt",
                 "families/update_hmm_only/redundancy/similar_fam_ids.txt",
@@ -201,6 +219,11 @@
                 "families/update_hmm_only/update_hmm_only_reps.faa",
                 "families/update_hmm_only/update_hmm_only_seed_msas.tar.gz",
                 "families/update_hmm_seed_full",
+                "families/update_hmm_seed_full/clans",
+                "families/update_hmm_seed_full/clans/update_hmm_seed_full_clan_edges.csv",
+                "families/update_hmm_seed_full/clans/update_hmm_seed_full_clans.csv",
+                "families/update_hmm_seed_full/clans/update_hmm_seed_full_clans.log",
+                "families/update_hmm_seed_full/clans/update_hmm_seed_full_clans_summary.json",
                 "families/update_hmm_seed_full/redundancy",
                 "families/update_hmm_seed_full/redundancy/redundant_fam_ids.txt",
                 "families/update_hmm_seed_full/redundancy/similar_fam_ids.txt",
@@ -222,6 +245,7 @@
                 "multiqc/multiqc_data/multiqc_create_only_cluster_distribution.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
                 "multiqc/multiqc_data/multiqc_existing_fam_cluster_distribution.txt",
+                "multiqc/multiqc_data/multiqc_family-clans-table.txt",
                 "multiqc/multiqc_data/multiqc_family-generation-full-msa-size-plot.txt",
                 "multiqc/multiqc_data/multiqc_family-generation-model-length-change-plot.txt",
                 "multiqc/multiqc_data/multiqc_family-generation-model-length-plot.txt",
@@ -239,6 +263,7 @@
                 "multiqc/multiqc_plots/pdf",
                 "multiqc/multiqc_plots/pdf/create_only_cluster_distribution.pdf",
                 "multiqc/multiqc_plots/pdf/existing_fam_cluster_distribution.pdf",
+                "multiqc/multiqc_plots/pdf/family-clans-table.pdf",
                 "multiqc/multiqc_plots/pdf/family-generation-full-msa-size-plot.pdf",
                 "multiqc/multiqc_plots/pdf/family-generation-model-length-change-plot.pdf",
                 "multiqc/multiqc_plots/pdf/family-generation-model-length-plot.pdf",
@@ -254,6 +279,7 @@
                 "multiqc/multiqc_plots/png",
                 "multiqc/multiqc_plots/png/create_only_cluster_distribution.png",
                 "multiqc/multiqc_plots/png/existing_fam_cluster_distribution.png",
+                "multiqc/multiqc_plots/png/family-clans-table.png",
                 "multiqc/multiqc_plots/png/family-generation-full-msa-size-plot.png",
                 "multiqc/multiqc_plots/png/family-generation-model-length-change-plot.png",
                 "multiqc/multiqc_plots/png/family-generation-model-length-plot.png",
@@ -269,6 +295,7 @@
                 "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_plots/svg/create_only_cluster_distribution.svg",
                 "multiqc/multiqc_plots/svg/existing_fam_cluster_distribution.svg",
+                "multiqc/multiqc_plots/svg/family-clans-table.svg",
                 "multiqc/multiqc_plots/svg/family-generation-full-msa-size-plot.svg",
                 "multiqc/multiqc_plots/svg/family-generation-model-length-change-plot.svg",
                 "multiqc/multiqc_plots/svg/family-generation-model-length-plot.svg",
@@ -368,12 +395,18 @@
                 "qc/update_hmm_seed_full/update_hmm_seed_full_before_mqc.txt"
             ],
             [
+                "create_only_clan_edges.csv:md5,88312786174baf9e9eaf568fbc50ea73",
+                "create_only_clans.csv:md5,747c6f86b7fac84b2cf9cace3553b857",
+                "create_only_clans_summary.json:md5,61bd3b233b92ec30136fec19c7a4a801",
                 "create_only_family_names.tsv:md5,97029aefc8de010c6bc99d4c09184037",
                 "create_only_members.tsv:md5,1da253ec07036e9332a3fbc2b25c2810",
                 "create_only_meta_mqc.csv:md5,0458532d1cde013ad514be50fd8be11b",
                 "create_only_reps.faa:md5,bd471e1b30c58b0974a1e18dcec36876",
                 "redundant_fam_ids.txt:md5,2ca036280b85e2226991b27ba4ab2ba5",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "existing_fam_clan_edges.csv:md5,88312786174baf9e9eaf568fbc50ea73",
+                "existing_fam_clans.csv:md5,747c6f86b7fac84b2cf9cace3553b857",
+                "existing_fam_clans_summary.json:md5,cfc97feb7efb0f4c377fc903739cbc05",
                 "existing_fam_family_names.tsv:md5,00b00d324509a07100f0725ffdf7183e",
                 "existing_fam_members.tsv:md5,af201855a7172f2f685e2d65ada11530",
                 "existing_fam_meta_mqc.csv:md5,117265e8465c79eb29816a3fc2780fe4",
@@ -381,6 +414,9 @@
                 "existing_fam_reps.faa:md5,fd89205a497fbdaeda0ea8fa92ffc3c8",
                 "redundant_fam_ids.txt:md5,457bafaa674e0ee882a939f5d4ffbb7e",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "update_hmm_only_clan_edges.csv:md5,88312786174baf9e9eaf568fbc50ea73",
+                "update_hmm_only_clans.csv:md5,747c6f86b7fac84b2cf9cace3553b857",
+                "update_hmm_only_clans_summary.json:md5,7ec96460111c69964a4c9b90d8217e58",
                 "redundant_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "update_hmm_only_family_names.tsv:md5,d84da1216fcb97a7052237e9a79b68d3",
@@ -388,6 +424,9 @@
                 "update_hmm_only_meta_mqc.csv:md5,831b0b5d3d1d2a73d5a410dd479939a3",
                 "update_hmm_only_passed_through_existing_families.tsv:md5,919b67773a2f3ba80861a2aa7e7e2fda",
                 "update_hmm_only_reps.faa:md5,4a8085cb3e779dc3c33c431afcc43e95",
+                "update_hmm_seed_full_clan_edges.csv:md5,88312786174baf9e9eaf568fbc50ea73",
+                "update_hmm_seed_full_clans.csv:md5,747c6f86b7fac84b2cf9cace3553b857",
+                "update_hmm_seed_full_clans_summary.json:md5,ec74cc6e0d789c1104e29e06773d96e2",
                 "redundant_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "similar_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "update_hmm_seed_full_family_names.tsv:md5,0afa1729ad2aa37868e2d130f3966463",
@@ -398,6 +437,7 @@
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
                 "multiqc_create_only_cluster_distribution.txt:md5,00b2f8c54d7f789dd6343af6408524c8",
                 "multiqc_existing_fam_cluster_distribution.txt:md5,b8b2b5441831daa7dabfc8e6922eece6",
+                "multiqc_family-clans-table.txt:md5,201413e3fea771135d35a31f677f5f6d",
                 "multiqc_family-generation-full-msa-size-plot.txt:md5,b716dc8c44e6fcb13ba963e19c30f3ba",
                 "multiqc_family-generation-model-length-change-plot.txt:md5,427e03748ccf83268582a4b86dfae53f",
                 "multiqc_family-generation-model-length-plot.txt:md5,23fdc7f0f9d1ed66c2f585ca456872b8",
@@ -442,7 +482,7 @@
                 "update_hmm_seed_full.lib.gz: existing_fam_1=2f16fb3f0cb114c94a0ff768bc0b56c3, existing_fam_2=842c217dbab33df293ef2f8e7e1ddc6e, existing_fam_3=879d8c6f570ab79c434de30b211fa7ae, existing_fam_4=6549e9f64b13c975ae120631e86ed997, existing_fam_zero_hits=312c4f6d02fa5050f6164e47ff1871eb, update_hmm_seed_full_1=91509a196cd890e56e9ba671d40fec65"
             ]
         ],
-        "timestamp": "2026-12-27T18:08:18.288408471",
+        "timestamp": "2026-12-27T18:37:23.672387271",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

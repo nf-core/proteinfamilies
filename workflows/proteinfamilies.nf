@@ -22,6 +22,7 @@ include { TAR as TAR_FASTA                                    } from '../modules
 include { CMAPLE                                              } from '../modules/nf-core/cmaple/main'
 include { HHSUITE_REFORMAT as HHSUITE_REFORMAT_PASSED_THROUGH } from '../modules/nf-core/hhsuite/reformat/main'
 include { EXTRACT_FAMILY_MEMBERS                              } from '../modules/local/extract_family_members/main'
+include { MGNIFAM_COMPUTECLANS                                } from '../modules/nf-core/mgnifam/computeclans/main'
 include { EXTRACT_FAMILY_REPS                                 } from '../modules/local/extract_family_reps/main'
 include { GENERATION_STATS as GENERATION_STATS_CREATE         } from '../modules/local/generation_stats/main'
 include { GENERATION_STATS as GENERATION_STATS_UPDATE         } from '../modules/local/generation_stats/main'
@@ -252,6 +253,13 @@ workflow PROTEINFAMILIES {
 
     EXTRACT_FAMILY_REPS( ch_fasta )
 
+    // Group the final families into clans; every member is given as a region, so no FASTA is needed
+    if (params.run_clans) {
+        MGNIFAM_COMPUTECLANS( EXTRACT_FAMILY_MEMBERS.out.regions.map { meta, regions -> [ meta, regions, [] ] } )
+        // A stub run leaves the summary empty
+        ch_multiqc_files = ch_multiqc_files.mix( clansSection( MGNIFAM_COMPUTECLANS.out.summary.filter { _meta, summary -> summary.size() > 0 } ) )
+    }
+
     //
     // Collate and save software versions
     //
@@ -367,6 +375,27 @@ def redundancySection(ch_counts) {
             ]
         ]
         [ "${meta.id}_family_redundancy_mqc.json", groovy.json.JsonOutput.toJson(section) ]
+    }
+}
+
+// One table row per sample: its final families with members, and how many of them are in clans
+def clansSection(ch_summary) {
+    ch_summary.collectFile { meta, summary ->
+        def counts = new groovy.json.JsonSlurper().parseText(summary.text).counts
+        def section = [
+            id: 'family_clans',
+            section_name: 'Family clans',
+            description: 'Final families of each sample grouped into clans: families that largely cover the same residues of the same proteins. Families without members are not counted.',
+            plot_type: 'table',
+            pconfig: [ id: 'family-clans-table', title: 'Family clans' ],
+            headers: [
+                'families': [ title: 'Families', format: '{:,d}' ],
+                'clans': [ title: 'Clans', format: '{:,d}' ],
+                'families_in_clans': [ title: 'Families in clans', format: '{:,d}' ]
+            ],
+            data: [ (meta.id): counts.subMap(['families', 'clans', 'families_in_clans']) ]
+        ]
+        [ "${meta.id}_family_clans_mqc.json", groovy.json.JsonOutput.toJson(section) ]
     }
 }
 

@@ -492,6 +492,20 @@
                     "hidden": true
                 }
             }
+        },
+        "clan_params": {
+            "title": "Parameters for family clans",
+            "type": "object",
+            "description": "Use these parameters to group the final families of each sample into clans.",
+            "fa_icon": "fas fa-sitemap",
+            "properties": {
+                "run_clans": {
+                    "type": "boolean",
+                    "description": "Group each sample's final families into clans with mgnifam.",
+                    "help_text": "Families that largely cover the same residues of the same proteins form a clan. Families are only grouped, never merged or removed. Results are written to `families/<id>/clans/`.",
+                    "fa_icon": "fas fa-question-circle"
+                }
+            }
         }
     },
     "allOf": [
@@ -527,6 +541,9 @@
         },
         {
             "$ref": "#/$defs/phylogeny_params"
+        },
+        {
+            "$ref": "#/$defs/clan_params"
         }
     ]
 }

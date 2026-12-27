@@ -27,6 +27,7 @@ Final results are published at the same paths whatever the parameters; files of 
 │       ├── <id>_family_names.tsv               every created, updated and merged family, with its origin
 │       ├── <id>_merged_families.tsv
 │       ├── <id>_passed_through_existing_families.tsv
+│       ├── clans/                              clans of the final families (with --run_clans)
 │       └── redundancy/                         redundant and similar family ids, similarities, merge pools
 ├── phylogeny/<id>/             family trees (with --run_phylogenetic_inference)
 ├── intermediates/              intermediate files (with --save_intermediates)
@@ -88,6 +89,10 @@ Updating families:
 Phylogenetic tree inference:
 
 - [CMAPLE](#cmaple) - Reconstruct phylogenetic trees from family member sequences
+
+Family clans:
+
+- [mgnifam](#mgnifam-for-clans) to optionally group the final families into clans
 
 Reporting:
 
@@ -591,6 +596,27 @@ Hits on sequences already named `<sequence>/<start>-<end>` (e.g. pooled existing
 With `--run_phylogenetic_inference`, the full MSA treefiles will be calculated for the final protein families with a full MSA (created, updated, and passed through with a provided full MSA; Stockholm ones are reformatted to aligned FASTA first).
 The generated treefiles can be visualized externally with any Newick phylogenetic tree viewer.
 
+### mgnifam for clans
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `families/`
+  - `<id>/`
+    - `clans/`
+      - `<id>_clans.csv`: one row per family in a clan (`clan_id,family_id,is_representative`); header only if no families form a clan
+      - `<id>_clan_edges.csv`: one row per pair of similar families (`family_1,family_2,shared_proteins,protein_jaccard,residue_jaccard,residue_containment`)
+      - `<id>_clans_summary.json`: parameters, counts and clan sizes
+      - `<id>_clans.log`: log of the run
+
+</details>
+
+With `--run_clans`, `mgnifam compute_clans` compares the final families of a sample (created, updated and passed through) by the protein residues that their members in `<id>_members.tsv` cover.
+Two families are linked when at least half of the residues that either of them covers are covered by both (`residue_jaccard` of at least 0.5), and linked families form a clan.
+Families outside any clan are not in `<id>_clans.csv`. `<id>_clan_edges.csv` also lists weaker pairs: a `residue_jaccard` of at least 0.1, or at least half of the smaller family's residues in the other one (`residue_containment` of at least 0.5).
+
+See [Family clans](usage.md#family-clans) for what to keep in mind and how to change the thresholds.
+
 ### Final families
 
 <details markdown="1">
@@ -640,6 +666,7 @@ The pipeline's own sections follow the families through the run:
   - Updated families (always the standard engine, with either algorithm): `Family generation`, one sample per updated input (`<id>_updated`). Family outcomes lists the existing families that passed through unchanged (`no hits`, `no recruits`).
   - With both algorithms in one report (iterative creation plus updates), the general statistics show each section's Families In and % Successful in its own column.
 - **Redundancy removal**: per sample, the families entering family redundancy removal and merging, split into final, removed as redundant and merged away (the source families of the merges that produced a family, minus the merged families built from them).
+- **Family clans** (with `--run_clans`): per sample, the number of final families with members, of clans, and of families in clans.
 - **Family Metadata**: the final families, one row per family (`multiqc_data/multiqc_family_metadata.txt`): Sample, Family Id, Size, Representative Length, Representative Id, Region, Sequence. Region is the representative's `start-end` within its source sequence (`1-<length>` when the representative is a whole sequence).
 
 ### Pipeline information

@@ -36,6 +36,18 @@ output:
         type: file
         description: a TSV file with family id and sequence member id columns
         pattern: "*.tsv"
+  regions:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+    - ${prefix}_regions.tsv:
+        type: file
+        description: |
+          Optional (with `--with_regions`) headerless TSV file with the family id and the region
+          `<protein>/<start>-<end>` of each member, `1-<length>` for whole proteins
+        pattern: "*_regions.tsv"
   versions_python:
     - - ${task.process}:
           type: string
