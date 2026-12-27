@@ -60,6 +60,11 @@
                         "git_sha": "d06ef576fbf8440246d420b7d0d4eb291b6ef034",
                         "installed_by": ["modules"]
                     },
+                    "mgnifam/computeclans": {
+                        "branch": "master",
+                        "git_sha": "645ef60bf113cf9656e229cbe7418cf6f19bf9b8",
+                        "installed_by": ["modules"]
+                    },
                     "mgnifam/generatefamilies": {
                         "branch": "master",
                         "git_sha": "645ef60bf113cf9656e229cbe7418cf6f19bf9b8",
