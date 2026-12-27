@@ -47,6 +47,10 @@ workflow MERGE_FAMILIES {
         .splitCsv( by:1 )
         .combine(ch_seeds_by_family, by: 0)
         .map { meta, components, seedsByFamily ->
+            def missing = components.findAll { component -> !seedsByFamily[component] }
+            if (missing) {
+                error("[nf-core/proteinfamilies] ERROR: Cannot merge families ${components.join(', ')} of sample ${meta.id}: no seed MSA for ${missing.join(', ')}.")
+            }
             def members = components.collect { component -> seedsByFamily[component] }
             def merged  = mergedMeta(meta.id, members.collect { family, _seed -> family }, keep_updated_name)
             [ merged.subMap('id', 'pool'), merged, members.collect { _family, seed -> seed } ]
