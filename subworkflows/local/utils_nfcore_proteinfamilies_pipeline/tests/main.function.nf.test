@@ -49,6 +49,7 @@ nextflow_function {
     [
         [ [ 'Ank', 's_', 's_x1', 't_1' ], 's' ],
         [ [ 's_3' ], 's_r2' ],
+        [ [ 's_3', 's_r2_x' ], 's_r2' ],
         [ [ 's_3', 's_r2_1' ], 's_r3' ]
     ].each { existing, stem ->
         test("nameStem - existing families ${existing.join(', ')}") {
