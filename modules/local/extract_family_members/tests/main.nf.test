@@ -56,7 +56,7 @@ nextflow_process {
     }
 
     test("proteinfamilies - faa - with_regions") {
-        // A slice keeps the range of its name, in order and from 1; any other member spans its length, without gaps
+        // A slice keeps the range of its name, in order and from 1; any other member spans its length, without gaps; one without residues has none
         when {
             params {
                 module_args = '--with_regions'
@@ -64,7 +64,7 @@ nextflow_process {
             process {
                 """
                 def fam = file("fam_1.faa")
-                fam.text = ">seq_a/5-12\\nMKVLLAAG\\n>seq_a/40-31\\nMKVLLAAGMK\\n>seq_b desc\\nMK-V\\nLL.\\n>seq_c/0-4\\nMKVL\\n>seq_d/1-3000000000\\nMKV\\n"
+                fam.text = ">seq_a/5-12\\nMKVLLAAG\\n>seq_a/40-31\\nMKVLLAAGMK\\n>seq_b desc\\nMK-V\\nLL.\\n>seq_c/0-4\\nMKVL\\n>seq_d/1-3000000000\\nMKV\\n>seq_e\\n--.\\n"
                 def shared = file("fam_2.faa")
                 shared.text = ">seq_b\\nMKVLL\\n"
                 input[0] = channel.of([ [ id: 'extract_family_members' ], [ fam, shared ] ])

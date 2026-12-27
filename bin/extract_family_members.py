@@ -76,11 +76,11 @@ def extract_members(filepath: str) -> list[tuple[str, int]]:
 
 
 def member_region(member_id: str, length: int) -> str:
-    """The `<protein>/<start>-<end>` a member covers; without a usable range in its name, all of it."""
+    """The `<protein>/<start>-<end>` a member covers; without a usable range in its name, all of it (empty: nothing)."""
     protein, start, end = ordered_region(member_id)
     start = max(start, 1)  # some names count from 0
     if start > end or end >= 2**31:  # no range in the name, or one that mgnifam refuses
-        return f"{member_id}/1-{length}"
+        return f"{member_id}/1-{length}" if length else ""  # mgnifam refuses 1-0
     return f"{protein}/{start}-{end}"
 
 
@@ -106,7 +106,9 @@ def process_fasta_file(filename: str, fasta_folder: str, tmp_dir: str) -> str:
     with open(tmp_path, "w") as tmp_out, open(f"{tmp_path}.regions", "w") as tmp_regions:
         for mid, length in members:
             tmp_out.write(f"{family_id}\t{mid}\n")
-            tmp_regions.write(f"{family_id}\t{member_region(mid, length)}\n")
+            region = member_region(mid, length)
+            if region:
+                tmp_regions.write(f"{family_id}\t{region}\n")
 
     return tmp_path
 
