@@ -47,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The tables and records of mgnifam in `intermediates/` name families like their files do (`<id>_<chunk>_<n>`, before only `<n>`). (by @vagkaratzas)
 - [#230](https://github.com/nf-core/proteinfamilies/issues/230)
   - The tests use the v3.1 test data, which names slices `<protein>/<start>-<end>`. (by @vagkaratzas)
+- [#219](https://github.com/nf-core/proteinfamilies/issues/219)
+  - An update can reuse its sample `id`: existing families named `<id>_<number>` keep their names, and new ones are named `<id>_r2_<number>`. Before, the run stopped; it still stops if another sample would name its new families the same. (by @vagkaratzas)
+  - New table `families/<id>/<id>_family_names.tsv`: every created, updated and merged family with its origin and, for merged ones, the families it was built from, also those dropped later. (by @vagkaratzas)
+  - Where a family comes from is kept with it and no longer read from its name. Other names and results do not change. (by @vagkaratzas)
 - [#200](https://github.com/nf-core/proteinfamilies/issues/200)
   - Six scripts share the reading of `<protein>/<start>-<end>` names and the extraction of hmmsearch hits, in `bin/slice_names.py`. Outputs do not change. (by @vagkaratzas)
 
