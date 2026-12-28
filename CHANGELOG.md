@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `--iterative_clusters_per_chunk` must be at least 1 (`-1` was accepted and gave no families and no error), and `hmmsearch` no longer writes alignments to its text output, which saves disk space in the work directory. (by @vagkaratzas)
 - [#236](https://github.com/nf-core/proteinfamilies/issues/236)
   - Continuous integration tests a pipeline run that merges families. (by @vagkaratzas)
+  - The full-size test (`-profile test_full`) has a third sample whose families merge, and limits for the processes that had none. (by @vagkaratzas)
 - [#231](https://github.com/nf-core/proteinfamilies/issues/231)
   - Results of `--family_generation_algorithm iterative` change with mgnifam 5.0.0: each domain of a final member must be significant on its own (`--search_evalue_cutoff`), the published HMM is the one that found the members, and the first seed alignment is trimmed at its ends like the later ones. (by @vagkaratzas)
   - `iterative` no longer reads names like `<protein>_<start>_<end>` as slices; use `<protein>/<start>-<end>`. The run stops if a family takes in a sequence whose name starts with `#` or `//`, or ends like a slice that does not match its length, for example because of a `*` at its end. (by @vagkaratzas)
