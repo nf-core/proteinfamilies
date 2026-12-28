@@ -37,10 +37,10 @@
                 "existing_fam_zero_hits.aln: dc8a37fd9e29fe0d988cbb9e9cbc6a27"
             ],
             [
-                "existing_fam_1.sto.gz: 3f244da4185b31806e834896f8853e57",
-                "existing_fam_2.sto.gz: e452cb585eb7cde787099b18ad4f7bc2",
-                "existing_fam_3.sto.gz: bcb5f16c3adf71106c0064d6609b0f79",
-                "existing_fam_4.sto.gz: e45b10bf4388640de1eac908f7d06921",
+                "existing_fam_1.sto.gz: f4f238b8ba5a60ff9e94e95e1b8aca57",
+                "existing_fam_2.sto.gz: 49c06d58346b8bc5cda85f0d4ba99e89",
+                "existing_fam_3.sto.gz: 76d5e4ec06895b15fa57b6f73d3bdd46",
+                "existing_fam_4.sto.gz: d6bfc68c718d6b6bd62eff4ccfccc9f8",
                 "existing_fam_zero_hits.sto: 7cfcb7663acd19784c3c02237b56de53"
             ],
             [
@@ -51,7 +51,7 @@
                 "existing_fam_zero_hits: 10"
             ]
         ],
-        "timestamp": "2026-12-26T17:12:07.508406696",
+        "timestamp": "2026-12-28T10:18:54.973600252",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

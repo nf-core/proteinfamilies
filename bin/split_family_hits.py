@@ -6,6 +6,7 @@
 Assigns searched sequences to existing families using hmmsearch domain hits. Sequences whose
 domain envelope covers at least --length_threshold of the query HMM, with an independent
 E-value of at most --evalue_threshold, are written, cut to that envelope, into per-family FASTA files.
+With --with_scores, each header also gives the bit score of its domain, for extract_family_reps.py.
 """
 
 import sys
@@ -61,14 +62,19 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         type=str,
         help="Name of the output folder with hit fasta files (one file per family, where the filename is the family id).",
     )
+    parser.add_argument(
+        "--with_scores",
+        action="store_true",
+        help="Add the bit score of the domain to each header, as `domain_score=<score>`.",
+    )
     return parser.parse_args(args)
 
 
-def filter_sequences(domtbl: str, length_threshold: float, evalue_threshold: float) -> dict[str, set[str]]:
+def filter_sequences(domtbl: str, length_threshold: float, evalue_threshold: float) -> dict[str, dict[str, float]]:
     """
     Parse an hmmsearch domain table and return hits passing the length and E-value thresholds.
 
-    Returns a dict of query_name (family ID) → set of "seqname/env_from-env_to" strings.
+    Returns a dict of query_name (family ID) → {"seqname/env_from-env_to": bit score of the domain}.
 
     Args:
         domtbl (str): Path to the hmmsearch domain table, optionally gzipped.
@@ -76,12 +82,14 @@ def filter_sequences(domtbl: str, length_threshold: float, evalue_threshold: flo
         evalue_threshold (float): Maximum independent E-value of the domain.
 
     Returns:
-        dict[str, set[str]]: Passing hits grouped by family ID.
+        dict[str, dict[str, float]]: Passing hits grouped by family ID, with their domain scores.
     """
     results = {}
     with open_text(domtbl) as file:
-        for query_name, hit in passing_hits(file, length_threshold, evalue_threshold):
-            results.setdefault(query_name, set()).add(hit)
+        for line in file:
+            for query_name, hit in passing_hits([line], length_threshold, evalue_threshold):
+                hits, score = results.setdefault(query_name, {}), float(line.split()[13])
+                hits[hit] = max(score, hits.get(hit, score))
     return results
 
 
@@ -100,9 +108,10 @@ def parse_fasta(file_path: str) -> dict[str, str]:
 
 
 def write_family_fastas(
-    results: dict[str, set[str]],
+    results: dict[str, dict[str, float]],
     sequences: dict[str, str],
     output_dir: str,
+    with_scores: bool = False,
 ) -> None:
     """
     Write per-family FASTA files with sequences cropped to their hit envelope.
@@ -110,17 +119,23 @@ def write_family_fastas(
     One file is written per family, named <family_id>.faa.
 
     Args:
-        results (dict[str, set[str]]): Passing hits grouped by family ID.
+        results (dict[str, dict[str, float]]): Passing hits grouped by family ID, with their domain scores.
         sequences (dict[str, str]): Input sequences keyed by ID.
         output_dir (str): Directory where per-family FASTA files are written.
+        with_scores (bool): Add the domain score to each header.
     """
     os.makedirs(output_dir, exist_ok=True)
 
     for family, hits in results.items():
-        # Sorted, as sets iterate in a per-run order
+        # Sorted: MMseqs2 keeps other near-identical sequences when the order changes
+        members = {}
+        for hit in sorted(hits):
+            for name, residues in cut_hits([hit], sequences):
+                # Overlapping slices can give the same name: keep one, with the better score
+                members[name] = (residues, max(hits[hit], members.get(name, (residues, hits[hit]))[1]))
         family_records = [
-            SeqRecord(Seq(residues), id=name, description=family)
-            for name, residues in cut_hits(sorted(hits), sequences)
+            SeqRecord(Seq(residues), id=name, description=f"{family} domain_score={score}" if with_scores else family)
+            for name, (residues, score) in members.items()
         ]
 
         # Write the extracted sequences to a FASTA file for the family
@@ -130,7 +145,9 @@ def write_family_fastas(
             print(f"Written {len(family_records)} sequences to {family_fasta_path}")
 
 
-def split_family_hits(fasta: str, domtbl: str, length_threshold: float, evalue_threshold: float, hits: str) -> None:
+def split_family_hits(
+    fasta: str, domtbl: str, length_threshold: float, evalue_threshold: float, hits: str, with_scores: bool = False
+) -> None:
     """
     Write the hits passing the length and E-value thresholds into per-family FASTA files.
 
@@ -140,13 +157,16 @@ def split_family_hits(fasta: str, domtbl: str, length_threshold: float, evalue_t
         length_threshold (float): Minimum envelope coverage ratio relative to query length.
         evalue_threshold (float): Maximum independent E-value of the domain.
         hits (str): Output directory for per-family hit FASTA files.
+        with_scores (bool): Add the domain score to each header.
     """
-    write_family_fastas(filter_sequences(domtbl, length_threshold, evalue_threshold), parse_fasta(fasta), hits)
+    write_family_fastas(
+        filter_sequences(domtbl, length_threshold, evalue_threshold), parse_fasta(fasta), hits, with_scores
+    )
 
 
 def main(args: Sequence[str] | None = None) -> None:
     args = parse_args(args)
-    split_family_hits(args.fasta, args.domtbl, args.length_threshold, args.evalue_threshold, args.hits)
+    split_family_hits(args.fasta, args.domtbl, args.length_threshold, args.evalue_threshold, args.hits, args.with_scores)
 
 
 if __name__ == "__main__":

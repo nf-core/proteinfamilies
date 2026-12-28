@@ -37,6 +37,9 @@ input:
   - - length_threshold:
         type: float
         description: The minimum HMM query hit length percentage to consider for a family hit.
+  - - with_scores:
+        type: boolean
+        description: Add the bit score of each hit's domain to its FASTA header, as `domain_score=<score>`.
 output:
   hits:
     - - meta:
