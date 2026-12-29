@@ -35,7 +35,7 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 | `existing_seed_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with seed MSAs (aligned FASTA, as this pipeline writes them; optionally gzipped), each named after its family's HMM `NAME` (as file name stem).                                                                                                                  |
 | `existing_full_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with full MSAs (aligned FASTA, as this pipeline writes them, or Stockholm; optionally gzipped), each named after its family's HMM `NAME`. Their members are pooled with the input sequences and searched again, so families keep the old members that still hit. |
 
-Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences.
+Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences. Sequence names must be valid UTF-8, or the run stops; descriptions may hold other bytes.
 
 > [!WARNING]
 > With `--family_generation_algorithm iterative`, the range of a slice must match its length: `seqA/10-200` must have 191 residues. Otherwise the run stops when a family takes in that sequence. Two usual causes are a stop codon (`*`) at the end of a slice, and rows of an `existing_full_msas` file that were trimmed without changing their names. The reason is in the `.log` file that mgnifam writes in the work directory of the failed task.
@@ -108,8 +108,8 @@ Each cluster is chunked into its own FASTA file and processed by a chain of tool
 
 ### `iterative`
 
-> [!WARNING]
-> The `iterative` algorithm is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2). Until then, `standard` (the default) is the recommended algorithm.
+> [!NOTE]
+> Both algorithms were [benchmarked on seven random sets of curated families](https://vagkaratzas.github.io/benchmark-proteinfamilies/#results). `iterative` rebuilt them more accurately (mean F1 0.98 against 0.92), above all large, diverse families that `standard` splits. Its price: about 20% of its sequences are in two or more families (2% with `standard`), and it takes about twice the CPU time. Keep `standard` (the default) where families must not overlap, or where close subfamilies must stay apart.
 
 Whole chunks of clusters, `iterative_clusters_per_chunk` at a time, are handed to [mgnifam](https://github.com/vagkaratzas/mgnifam), which builds a family from each cluster by looping: build an HMM, recruit members from the sequence pool, realign the expanded membership, and repeat up to three times or, until the family converges or the cluster is discarded. A single task therefore emits many families.
 

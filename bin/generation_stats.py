@@ -86,7 +86,8 @@ def family_files(folder: str | None) -> dict[str, str]:
 
 
 def open_text(path: str):
-    return gzip.open(path, "rt") if path.endswith(".gz") else open(path)
+    # an existing HMM's DESC line may hold bytes that are not UTF-8
+    return (gzip.open if path.endswith(".gz") else open)(path, "rt", errors="replace")
 
 
 def count_sequences(path: str) -> int:

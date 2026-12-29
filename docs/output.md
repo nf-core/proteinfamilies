@@ -575,7 +575,7 @@ Both run with `--linclust-version 1` (see the `--clustering_tool` parameter help
 Each updated family is rebuilt like a newly created one (see [FAMSA](#famsa-aligner), [mafft](#mafft-aligner), [ClipKIT](#clipkit) and [hmmer](#hmmer)), keeping its family name:
 its (non redundant) hits are aligned into a new seed MSA, optionally trimmed, built into a new HMM, and the new HMM recruits the family's full MSA from the same pool of input sequences and existing members.
 With `--skip_recruiting`, the new seed MSA also serves as the full MSA.
-With `--skip_update_refinement`, families are not rebuilt: the existing HMM is kept and aligns the family's hits into the new full MSA (`intermediates/update_families/full_msa/raw/hmmer_hmmalign/`), and no new seed MSA or HMM is written.
+With `--skip_update_refinement`, families are not rebuilt: the existing HMM is kept and aligns the family's hits into the new full MSA (`intermediates/update_families/full_msa/raw/hmmer_hmmalign/`), and no new seed MSA or HMM is written. The FASTA headers of these families give each member's `domain_score=`, the bit score of its domain against the family's HMM (the full MSA headers too, except with `--skip_sequence_redundancy_removal`); the member with the highest one is the representative.
 The updated families then go through [redundancy removal](#hmmer-for-redundancy-removal) with the created families, so their final seed MSAs, HMMs and full MSAs are published with them (see [Final families](#final-families)).
 Hits on sequences already named `<sequence>/<start>-<end>` (e.g. pooled existing members) are named in the parent sequence's coordinates.
 

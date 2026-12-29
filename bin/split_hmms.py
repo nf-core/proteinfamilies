@@ -30,8 +30,9 @@ def lines(stream: io.BufferedReader, source: str) -> Iterator[str]:
     data = gzip.GzipFile(fileobj=stream) if stream.peek(2)[:2] == b"\x1f\x8b" else stream
     try:
         for line in data:
-            yield line.decode()
-    except (UnicodeDecodeError, gzip.BadGzipFile, EOFError):
+            # descriptions may hold bytes that are not UTF-8, kept as they are
+            yield line.decode(errors="surrogateescape")
+    except (gzip.BadGzipFile, EOFError):
         sys.exit(f"ERROR: {source} is not a plain or gzipped text HMM file.")
 
 
@@ -80,7 +81,7 @@ def main(args: Sequence[str] | None = None) -> None:
             seen[name] = source
             # mtime=0: identical models give identical files across runs
             with gzip.GzipFile(args.outdir / f"{name}.hmm.gz", "wb", mtime=0) as out:
-                out.write("".join(model).encode())
+                out.write("".join(model).encode(errors="surrogateescape"))
     if not seen:
         sys.exit(f"ERROR: no HMMs found in {args.input}.")
 

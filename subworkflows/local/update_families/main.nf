@@ -118,7 +118,8 @@ workflow UPDATE_FAMILIES {
             fasta: [ meta, pool ]
         }
 
-    SPLIT_FAMILY_HITS ( ch_input_for_split_hits.fasta, ch_input_for_split_hits.domtbl, recruit_min_model_coverage )
+    // Without refinement the hits are the final members, so their scores choose the representative
+    SPLIT_FAMILY_HITS ( ch_input_for_split_hits.fasta, ch_input_for_split_hits.domtbl, recruit_min_model_coverage, skip_update_refinement )
 
     ch_hits = SPLIT_FAMILY_HITS.out.hits
         .transpose()

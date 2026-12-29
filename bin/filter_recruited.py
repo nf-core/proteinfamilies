@@ -77,7 +77,7 @@ def filter_sequences(domtbl: str, length_threshold: float, evalue_threshold: flo
     Returns:
         list[str]: Passing hits encoded as ``seqname/env_from-env_to``.
     """
-    with gzip.open(domtbl, "rt", encoding="utf-8") as file:
+    with open_text(domtbl) as file:
         return [hit for _, hit in passing_hits(file, length_threshold, evalue_threshold)]
 
 

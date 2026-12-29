@@ -150,28 +150,35 @@ nextflow_process {
         }
     }
 
-    test("a description with a byte that is not UTF-8 - tsv") {
-        when {
-            process {
-                """
-                def clustering = file('latin.tsv')
-                clustering.setText('"a prot\u00e9ine"\\t"a prot\u00e9ine"\\n', 'ISO-8859-1')
-                def fasta = file('latin.faa')
-                fasta.setText('>a prot\u00e9ine\\nMKV\\n', 'ISO-8859-1')
-                input[0] = channel.of([ [ id: 'latin' ], clustering ])
-                input[1] = channel.of([ [ id: 'latin' ], fasta ])
-                input[2] = 1
-                input[3] = 'tsv'
-                input[4] = 1000
-                """
+    ['fasta', 'tsv'].each { out_format ->
+        test("a description with a byte that is not UTF-8 - ${out_format}") {
+            when {
+                params {
+                    latin_out_format = out_format
+                }
+                process {
+                    """
+                    def clustering = file('latin.tsv')
+                    clustering.setText('"a prot\u00e9ine"\\t"a prot\u00e9ine"\\n', 'ISO-8859-1')
+                    def fasta = file('latin.faa')
+                    fasta.setText('>a prot\u00e9ine\\nMKV\\n', 'ISO-8859-1')
+                    input[0] = channel.of([ [ id: 'latin' ], clustering ])
+                    input[1] = channel.of([ [ id: 'latin' ], fasta ])
+                    input[2] = 1
+                    input[3] = params.latin_out_format
+                    input[4] = 1000
+                    """
+                }
             }
-        }
 
-        then {
-            assertAll(
-                { assert process.success },
-                { assert file(process.out.cluster_chunks[0][1]).text == 'a\ta\n' }
-            )
+            then {
+                // The byte is replaced in the FASTA, as ClipKIT reads UTF-8 only
+                def written = out_format == 'fasta' ? process.out.fasta_chunks : process.out.cluster_chunks
+                assertAll(
+                    { assert process.success },
+                    { assert file(written[0][1]).text == (out_format == 'fasta' ? '>a prot\uFFFDine\nMKV\n' : 'a\ta\n') }
+                )
+            }
         }
     }
 
@@ -247,6 +254,32 @@ nextflow_process {
             assertAll(
                 { assert process.failed },
                 { assert (process.stdout + process.stderr).toString().contains('2 cluster members are not in present.faa: lost_1, lost_2') }
+            )
+        }
+    }
+
+    test("a name with a byte that is not UTF-8 stops the task") {
+        // Two names that differ only in such bytes would become the same
+        when {
+            process {
+                """
+                def clustering = file('latin_name.tsv')
+                clustering.setText('"p\u00e9 x"\\t"p\u00e9 x"\\n"p\u00e9 x"\\t"p\u00e8 x"\\n', 'ISO-8859-1')
+                def fasta = file('latin_name.faa')
+                fasta.setText('>p\u00e9 x\\nMKV\\n>p\u00e8 x\\nMKT\\n', 'ISO-8859-1')
+                input[0] = channel.of([ [ id: 'latin' ], clustering ])
+                input[1] = channel.of([ [ id: 'latin' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("the sequence name 'p\uFFFD' holds bytes that are not UTF-8") }
             )
         }
     }

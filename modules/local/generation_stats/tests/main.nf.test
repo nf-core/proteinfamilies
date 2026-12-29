@@ -40,7 +40,8 @@ nextflow_process {
     }
 
     test("families - faa hmm - update") {
-        // Three existing models: one updated (model 110 -> 120), one without hits, one unaccounted
+        // Three existing models: one updated (model 110 -> 120), one without hits, one unaccounted.
+        // The existing model's description is not UTF-8
         when {
             process {
                 """
@@ -50,7 +51,7 @@ nextflow_process {
                 hmm_1.text = "HMMER3/f [3.4 | Aug 2023]\\nNAME  fam_1\\nLENG  120\\n//\\n"
                 def existing_1 = file("existing/fam_1.hmm")
                 existing_1.parent.mkdirs()
-                existing_1.text = "HMMER3/f [3.4 | Aug 2023]\\nNAME  fam_1\\nLENG  110\\n//\\n"
+                existing_1.setText("HMMER3/f [3.4 | Aug 2023]\\nNAME  fam_1\\nDESC  prot\u00e9ine\\nLENG  110\\n//\\n", 'ISO-8859-1')
                 input[0] = channel.of([ [ id: 'test' ], 3, [ 'no hits': 1 ], [ faa_1 ], [ hmm_1 ], [ existing_1 ] ])
                 input[1] = ''
                 """

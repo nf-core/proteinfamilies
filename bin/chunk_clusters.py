@@ -84,10 +84,12 @@ def collect_clusters(clustering_file: str, threshold: int) -> list[tuple[str, li
             sorted by representative ID.
     """
     clusters = defaultdict(list)
-    # descriptions may hold bytes that are not UTF-8
-    with open(clustering_file, errors="surrogateescape") as f:
+    # descriptions may hold bytes that are not UTF-8, names not: replaced, two could become the same
+    with open(clustering_file, errors="replace") as f:
         for line in f:
             rep, member = read_names(line)
+            if "\ufffd" in member:
+                sys.exit(f"ERROR: the sequence name '{member}' holds bytes that are not UTF-8. Only descriptions can hold such bytes.")
             clusters[rep].append(member)
     kept = [(rep, members) for rep, members in clusters.items() if len(members) >= threshold]
     del clusters
@@ -113,7 +115,8 @@ def load_sequences(fasta_file: str, needed_ids: set[str]) -> dict[str, SeqRecord
         dict[str, Bio.SeqRecord.SeqRecord]: Loaded sequences keyed by record ID.
     """
     sequences = {}
-    with open(fasta_file) as handle:
+    # replaced, not escaped: ClipKIT cannot read an alignment with bytes that are not UTF-8
+    with open(fasta_file, errors="replace") as handle:
         for record in SeqIO.parse(handle, "fasta"):
             if record.id in needed_ids:
                 sequences[record.id] = record

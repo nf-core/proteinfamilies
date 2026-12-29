@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#269](https://github.com/nf-core/proteinfamilies/issues/269)
+  - Sequence and HMM descriptions with bytes that are not UTF-8 no longer stop a run; in sequence descriptions such a byte becomes `�`. An input sequence whose name has such a byte stops the run with a clear error. (by @vagkaratzas)
 - [#256](https://github.com/nf-core/proteinfamilies/issues/256)
   - Families of the `standard` algorithm, updated families and merged families only take domains that are significant on their own: the independent E-value of the domain must be at most `--search_evalue_cutoff`. Before, only the whole sequence was tested, so a protein with one good domain could bring in a second, insignificant one. Results change slightly. (by @vagkaratzas)
 - [#255](https://github.com/nf-core/proteinfamilies/issues/255)
@@ -36,15 +38,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `-resume` no longer repeats most of an update: the removal of redundant sequences wrote its output over the hits of the step before it. (by @vagkaratzas)
 - [#238](https://github.com/nf-core/proteinfamilies/issues/238)
   - Redundancy removal keeps more families: only a family that is kept removes another, so proteins are no longer lost to a family that was itself removed. Families of equal size are decided by the length and ID of their representative, and by name only if these are equal too, so the result depends less on `--iterative_clusters_per_chunk`. (by @vagkaratzas)
+- [#200](https://github.com/nf-core/proteinfamilies/issues/200)
+  - With `--skip_update_refinement`, the representative of an updated family is its best hit (highest bit score of the domain), not its first member by name. Redundancy removal and merging compare these families by it. Their FASTA headers give the score as `domain_score=`, and so do their full MSA headers, except with `--skip_sequence_redundancy_removal`. (by @vagkaratzas)
 
 ### `Changed`
 
+- [#232](https://github.com/nf-core/proteinfamilies/issues/232)
+  - `--family_similarity_min_model_coverage` is 0.8 by default (before 0.9), so more similar families are merged. In a benchmark on curated families the accuracy stayed the same and fewer sequences were in two or more families; `--family_similarity_min_model_coverage 0.9` gives the old results. (by @vagkaratzas)
+  - The `iterative` algorithm is no longer called experimental: the documentation links to its benchmark against `standard`, which stays the default. (by @vagkaratzas)
 - [#253](https://github.com/nf-core/proteinfamilies/issues/253)
   - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
 - [#245](https://github.com/nf-core/proteinfamilies/issues/245)
   - `--iterative_clusters_per_chunk` must be at least 1 (`-1` was accepted and gave no families and no error), and `hmmsearch` no longer writes alignments to its text output, which saves disk space in the work directory. (by @vagkaratzas)
 - [#236](https://github.com/nf-core/proteinfamilies/issues/236)
   - Continuous integration tests a pipeline run that merges families. (by @vagkaratzas)
+  - The full-size test (`-profile test_full`) has a third sample whose families merge, and limits for the processes that had none. (by @vagkaratzas)
 - [#231](https://github.com/nf-core/proteinfamilies/issues/231)
   - Results of `--family_generation_algorithm iterative` change with mgnifam 5.0.0: each domain of a final member must be significant on its own (`--search_evalue_cutoff`), the published HMM is the one that found the members, and the first seed alignment is trimmed at its ends like the later ones. (by @vagkaratzas)
   - `iterative` no longer reads names like `<protein>_<start>_<end>` as slices; use `<protein>/<start>-<end>`. The run stops if a family takes in a sequence whose name starts with `#` or `//`, or ends like a slice that does not match its length, for example because of a `*` at its end. (by @vagkaratzas)
