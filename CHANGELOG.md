@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v3.1.0dev - [unreleased]
+## v3.1.0 - Graviera - [2026/12/29]
 
 ### `Added`
 
@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#238](https://github.com/nf-core/proteinfamilies/issues/238)
   - Redundancy removal keeps more families: only a family that is kept removes another, so proteins are no longer lost to a family that was itself removed. Families of equal size are decided by the length and ID of their representative, and by name only if these are equal too, so the result depends less on `--iterative_clusters_per_chunk`. (by @vagkaratzas)
 - [#200](https://github.com/nf-core/proteinfamilies/issues/200)
-  - With `--skip_update_refinement`, the representative of an updated family is its best hit (highest bit score of the domain), not its first member by name. Redundancy removal and merging compare these families by it. Their FASTA headers give the score as `domain_score=`, and so do their full MSA headers, except with `--skip_sequence_redundancy_removal`. (by @vagkaratzas)
+  - With `--skip_update_refinement`, the representative of an updated family is its best hit (highest bit score of the domain), not its first member by name. Redundancy removal compares these families by it. Their FASTA headers give the score as `domain_score=`, and so do their full MSA headers, except with `--skip_sequence_redundancy_removal`. (by @vagkaratzas)
 
 ### `Changed`
 
