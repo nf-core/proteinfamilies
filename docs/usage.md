@@ -109,7 +109,7 @@ Each cluster is chunked into its own FASTA file and processed by a chain of tool
 ### `iterative`
 
 > [!NOTE]
-> Both algorithms were [benchmarked on seven random sets of curated families](https://vagkaratzas.github.io/benchmark-proteinfamilies/#results). `iterative` rebuilt them more accurately (mean F1 0.98 against 0.92), above all large, diverse families that `standard` splits. Its price: about 20% of its sequences are in two or more families (2% with `standard`), and it takes about twice the CPU time. Keep `standard` (the default) where families must not overlap, or where close subfamilies must stay apart.
+> Both algorithms were [benchmarked on eight random sets of curated families](https://vagkaratzas.github.io/benchmark-proteinfamilies/#results). `iterative` rebuilt them more accurately (mean F1 0.98 against 0.94), above all large, diverse families that `standard` splits. Its price: about 16% of its sequences are in two or more families (4% with `standard`), and it takes about twice the CPU time. Keep `standard` (the default) where families must not overlap, or where close subfamilies must stay apart.
 
 Whole chunks of clusters, `iterative_clusters_per_chunk` at a time, are handed to [mgnifam](https://github.com/vagkaratzas/mgnifam), which builds a family from each cluster by looping: build an HMM, recruit members from the sequence pool, realign the expanded membership, and repeat up to three times or, until the family converges or the cluster is discarded. A single task therefore emits many families.
 

@@ -381,11 +381,11 @@
                 },
                 "recruit_min_model_coverage": {
                     "type": "number",
-                    "default": 0.9,
+                    "default": 0.8,
                     "minimum": 0.0,
                     "maximum": 1.0,
                     "description": "hmmsearch minimum length percentage filter of hit env vs query length",
-                    "help_text": "This length threshold should be quite high to make sure that small, fragmented sequences are not recruited in the family models",
+                    "help_text": "This length threshold should be quite high to make sure that small, fragmented sequences are not recruited in the family models. Keep it at or below `--family_similarity_min_model_coverage`: a merged family takes its members with this threshold, so a higher value can drop members of the families it was built from.",
                     "fa_icon": "fas fa-percentage"
                 }
             }
@@ -434,7 +434,7 @@
                     "minimum": 0.0,
                     "maximum": 1.0,
                     "description": "hmmsearch minimum length percentage of hit env vs query length, to flag and report similar families (and to optionally merge)",
-                    "help_text": "Must be below the family_redundancy_min_model_coverage to be valid.",
+                    "help_text": "Must be below the family_redundancy_min_model_coverage to be valid. Below `--recruit_min_model_coverage`, members of merged families can be lost, because the merged model may be longer than theirs.",
                     "fa_icon": "fas fa-percentage"
                 }
             }

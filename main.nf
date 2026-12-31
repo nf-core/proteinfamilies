@@ -54,7 +54,7 @@ params {
     // Recruiting and search
     skip_recruiting: Boolean
     search_evalue_cutoff: Float = 0.001
-    recruit_min_model_coverage: Float = 0.9
+    recruit_min_model_coverage: Float = 0.8
     // Family redundancy
     family_redundancy_removal: String = 'all' // ['all', 'created_only', 'none']
     family_merging: String = 'all' // ['all', 'created_only', 'none']

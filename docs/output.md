@@ -397,7 +397,7 @@ Unless both `--family_redundancy_removal` and `--family_merging` are set to `non
 - **Redundant** families (representative hits another family's HMM above `--family_redundancy_min_model_coverage`): the smaller family is removed, if the larger one is kept. Of two families of equal size, the one with the longer representative is kept; if the lengths are equal too, the ID of the representative decides.
 - **Similar** families (above `--family_similarity_min_model_coverage`, which must be lower than the redundancy threshold, unless `--family_redundancy_removal none`): their seed alignments are pooled, and each pool is rebuilt into one merged family by the family generation step once more (unless `--family_merging none`).
   - Pooled families are replaced by their merged family; similar families left out of every pool are kept.
-  - A merged family recruits from the sequences its families were built from.
+  - A merged family recruits from the sequences its families were built from, with `--recruit_min_model_coverage`. The model of a merged family can be longer than the models it was built from, so a recruiting threshold above the similarity threshold can drop their members, and even at equal thresholds a few members can be left out.
 
 Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families. They keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families. If existing families are already named `<id>_<number>`, the created ones are named `<id>_r2_<number>` (see [Updating the families of a previous run](usage.md#updating-the-families-of-a-previous-run)).
 
