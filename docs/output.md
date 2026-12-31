@@ -594,6 +594,7 @@ Hits on sequences already named `<sequence>/<start>-<end>` (e.g. pooled existing
 [CMAPLE](https://github.com/iqtree/cmaple) (MAximum Parsimonious Likelihood Estimation) infers phylogenetic trees from multiple sequence alignments, in C/C++.
 
 With `--run_phylogenetic_inference`, the full MSA treefiles will be calculated for the final protein families with a full MSA (created, updated, and passed through with a provided full MSA; Stockholm ones are reformatted to aligned FASTA first).
+CMAPLE is made for closely related sequences, and its normal tree search stops on some divergent families. Such a family is tried once more with `--search FAST`, which places the sequences without optimising the tree; the command at the top of the log file shows which search was used.
 The generated treefiles can be visualized externally with any Newick phylogenetic tree viewer.
 
 ### mgnifam for clans

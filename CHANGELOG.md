@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#273](https://github.com/nf-core/proteinfamilies/pull/273)
+  - `--run_phylogenetic_inference` no longer stops the run when CMAPLE cannot finish its tree search on a divergent family: the family is tried again with `--search FAST`, which gives a less optimised tree. (by @vagkaratzas)
 - [#269](https://github.com/nf-core/proteinfamilies/issues/269)
   - Sequence and HMM descriptions with bytes that are not UTF-8 no longer stop a run; in sequence descriptions such a byte becomes `�`. An input sequence whose name has such a byte stops the run with a clear error. (by @vagkaratzas)
 - [#256](https://github.com/nf-core/proteinfamilies/issues/256)
