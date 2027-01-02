@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process CHUNK_CLUSTERS"
     script "../main.nf"
     process "CHUNK_CLUSTERS"
+    config "./nextflow.config"
 
     test("proteinfamilies - tsv") {
 
@@ -11,11 +12,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test_tsv' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test_fasta' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[2] = 5
                 input[3] = 'fasta'
@@ -44,11 +45,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test_tsv' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test_fasta' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[2] = 5
                 input[3] = 'fasta'
@@ -73,11 +74,11 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test_tsv' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/clustering.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/clustering.tsv', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'test_fasta' ], // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[2] = 5
                 input[3] = 'tsv'
@@ -98,4 +99,188 @@ nextflow_process {
         }
     }
 
+    ['fasta', 'tsv'].each { out_format ->
+        test("database-style names, clustered by mmseqs - ${out_format}") {
+            // Names must be the ones of the FASTA; one description holds a tab, one holds quotes
+
+            setup {
+                run("MMSEQS_FASTA_CLUSTER") {
+                    script "../../../../subworkflows/nf-core/mmseqs_fasta_cluster/main.nf"
+                    workflow {
+                        """
+                        def fasta = file('names.faa')
+                        fasta.text = [
+                            'sp|P11111|AAA_HUMAN',
+                            'sp|P22222|BBB_HUMAN Protein with\\ta tab',
+                            'tr|P33333|CCC_HUMAN Protein "quoted" twice "',
+                            'plain_name'
+                        ].collect { header -> ">" + header + "\\nMKVLAAGIVGLCAKAYLELGHKVTVLEKRDRVGG\\n" }.join()
+                        input[0] = channel.of([ [ id: 'names' ], fasta ])
+                        input[1] = 'linclust'
+                        """
+                    }
+                }
+            }
+
+            when {
+                params {
+                    names_out_format = out_format
+                }
+                process {
+                    """
+                    input[0] = MMSEQS_FASTA_CLUSTER.out.clusters
+                    input[1] = MMSEQS_FASTA_CLUSTER.out.seqs
+                    input[2] = 4
+                    input[3] = params.names_out_format
+                    input[4] = 1000
+                    """
+                }
+            }
+
+            then {
+                def names = ['plain_name', 'sp|P11111|AAA_HUMAN', 'sp|P22222|BBB_HUMAN', 'tr|P33333|CCC_HUMAN']
+                def written = out_format == 'fasta' ?
+                    path(process.out.fasta_chunks[0][1]).readLines().findAll { line -> line.startsWith('>') }.collect { line -> line.substring(1).split()[0] } :
+                    path(process.out.cluster_chunks[0][1]).readLines().collect { line -> line.split('\t')[1] }
+                assertAll(
+                    { assert process.success },
+                    { assert written.toSorted() == names }
+                )
+            }
+        }
+    }
+
+    ['fasta', 'tsv'].each { out_format ->
+        test("a description with a byte that is not UTF-8 - ${out_format}") {
+            when {
+                params {
+                    latin_out_format = out_format
+                }
+                process {
+                    """
+                    def clustering = file('latin.tsv')
+                    clustering.setText('"a prot\u00e9ine"\\t"a prot\u00e9ine"\\n', 'ISO-8859-1')
+                    def fasta = file('latin.faa')
+                    fasta.setText('>a prot\u00e9ine\\nMKV\\n', 'ISO-8859-1')
+                    input[0] = channel.of([ [ id: 'latin' ], clustering ])
+                    input[1] = channel.of([ [ id: 'latin' ], fasta ])
+                    input[2] = 1
+                    input[3] = params.latin_out_format
+                    input[4] = 1000
+                    """
+                }
+            }
+
+            then {
+                // The byte is replaced in the FASTA, as ClipKIT reads UTF-8 only
+                def written = out_format == 'fasta' ? process.out.fasta_chunks : process.out.cluster_chunks
+                assertAll(
+                    { assert process.success },
+                    { assert file(written[0][1]).text == (out_format == 'fasta' ? '>a prot\uFFFDine\nMKV\n' : 'a\ta\n') }
+                )
+            }
+        }
+    }
+
+    test("a plain FASTA with .gz inside its name") {
+        when {
+            process {
+                """
+                def clustering = file('plain.tsv')
+                clustering.text = 'a\\ta\\n'
+                def fasta = file('plain.gz.faa')
+                fasta.text = '>a\\nMKV\\n'
+                input[0] = channel.of([ [ id: 'plain' ], clustering ])
+                input[1] = channel.of([ [ id: 'plain' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.fasta_chunks[0][1]).text == '>a\nMKV\n' }
+            )
+        }
+    }
+
+    test("a cluster file that cannot be written stops the task") {
+        // The clustering file has the longest name a file can have, so the longer output names fail
+        when {
+            process {
+                """
+                def clustering = file('c' * 251 + '.tsv')
+                clustering.text = 'a\\ta\\na\\tb\\n'
+                def fasta = file('two.faa')
+                fasta.text = '>a\\nMKV\\n>b\\nMKL\\n'
+                input[0] = channel.of([ [ id: 'long' ], clustering ])
+                input[1] = channel.of([ [ id: 'long' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('File name too long') }
+            )
+        }
+    }
+
+    test("cluster members that are not in the FASTA stop the task") {
+        when {
+            process {
+                """
+                def clustering = file('missing.tsv')
+                clustering.text = 'a\\ta\\na\\tlost_2\\na\\tlost_1\\n'
+                def fasta = file('present.faa')
+                fasta.text = '>a\\nMKV\\n'
+                input[0] = channel.of([ [ id: 'missing' ], clustering ])
+                input[1] = channel.of([ [ id: 'missing' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).toString().contains('2 cluster members are not in present.faa: lost_1, lost_2') }
+            )
+        }
+    }
+
+    test("a name with a byte that is not UTF-8 stops the task") {
+        // Two names that differ only in such bytes would become the same
+        when {
+            process {
+                """
+                def clustering = file('latin_name.tsv')
+                clustering.setText('"p\u00e9 x"\\t"p\u00e9 x"\\n"p\u00e9 x"\\t"p\u00e8 x"\\n', 'ISO-8859-1')
+                def fasta = file('latin_name.faa')
+                fasta.setText('>p\u00e9 x\\nMKV\\n>p\u00e8 x\\nMKT\\n', 'ISO-8859-1')
+                input[0] = channel.of([ [ id: 'latin' ], clustering ])
+                input[1] = channel.of([ [ id: 'latin' ], fasta ])
+                input[2] = 1
+                input[3] = 'fasta'
+                input[4] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("the sequence name 'p\uFFFD' holds bytes that are not UTF-8") }
+            )
+        }
+    }
 }

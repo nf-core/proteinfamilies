@@ -301,13 +301,14 @@
                     "type": "string",
                     "default": "standard",
                     "description": "Choose the algorithm that turns clusters into family models. Either 'standard', aligning each cluster and building one HMM per task, or 'iterative', letting mgnifam loop HMM building, recruitment and realignment per cluster.",
-                    "help_text": "The 'standard' algorithm chains FAMSA/MAFFT, ClipKIT, hmmbuild, hmmsearch and hmmalign, and recruits members in a single pass. The 'iterative' algorithm runs mgnifam, which uses pyfamsa, pytrimal and pyhmmer internally and repeats recruitment and realignment up to 3 iterations, or until each family converges or is discarded. Not all alignment and recruitment parameters of the standard algorithm apply to the iterative one; see the usage documentation for the full mapping. `iterative` is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2).",
+                    "help_text": "The 'standard' algorithm chains FAMSA/MAFFT, ClipKIT, hmmbuild, hmmsearch and hmmalign, and recruits members in a single pass. The 'iterative' algorithm runs mgnifam, which uses pyfamsa, pytrimal and pyhmmer internally and repeats recruitment and realignment up to 3 iterations, or until each family converges or is discarded. Not all alignment and recruitment parameters of the standard algorithm apply to the iterative one; see the usage documentation for the full mapping. In a benchmark on curated families, `iterative` was more accurate, but its families overlap more and it takes about twice the CPU time (https://vagkaratzas.github.io/benchmark-proteinfamilies/#results).",
                     "fa_icon": "fas fa-code-branch",
                     "enum": ["standard", "iterative"]
                 },
                 "iterative_clusters_per_chunk": {
                     "type": "integer",
                     "default": 1000,
+                    "minimum": 1,
                     "description": "Number of clusters handed to each family generation task by the 'iterative' algorithm.",
                     "help_text": "Only used when family_generation_algorithm is 'iterative', which generates many families per task. Smaller chunks parallelise better and resume at a finer granularity, at the cost of more tasks. The 'standard' algorithm always processes a single cluster per task.",
                     "fa_icon": "fas fa-layer-group"
@@ -352,7 +353,8 @@
                     "default": 0.5,
                     "minimum": 0.0,
                     "maximum": 1.0,
-                    "description": "Multiple Sequence Alignment (MSA) positions with gappiness greater than this threshold will be trimmed",
+                    "description": "Multiple Sequence Alignment (MSA) positions with at least this share of gaps will be trimmed",
+                    "help_text": "With 0, the `standard` algorithm trims every position, so nothing is left of the alignment; set `--skip_seed_msa_trimming` to keep it whole. The `iterative` algorithm trims only the ends of an alignment, and 0 leaves the alignment whole there.",
                     "fa_icon": "fas fa-filter"
                 }
             }
@@ -373,16 +375,17 @@
                 "search_evalue_cutoff": {
                     "type": "number",
                     "default": 0.001,
-                    "description": "hmmsearch e-value cutoff threshold for reported results",
+                    "description": "Maximum E-value for a whole sequence and for each of its domains",
+                    "help_text": "The search reports sequences up to this E-value. To join a family, each domain must also have an independent E-value (i-Evalue) up to this value. The `iterative` algorithm tests the domains only for the final members of a family, not in the rounds before.",
                     "fa_icon": "fas fa-filter"
                 },
                 "recruit_min_model_coverage": {
                     "type": "number",
-                    "default": 0.9,
+                    "default": 0.8,
                     "minimum": 0.0,
                     "maximum": 1.0,
                     "description": "hmmsearch minimum length percentage filter of hit env vs query length",
-                    "help_text": "This length threshold should be quite high to make sure that small, fragmented sequences are not recruited in the family models",
+                    "help_text": "This length threshold should be quite high to make sure that small, fragmented sequences are not recruited in the family models. Keep it at or below `--family_similarity_min_model_coverage`: a merged family takes its members with this threshold, so a higher value can drop members of the families it was built from.",
                     "fa_icon": "fas fa-percentage"
                 }
             }
@@ -427,11 +430,11 @@
                 },
                 "family_similarity_min_model_coverage": {
                     "type": "number",
-                    "default": 0.9,
+                    "default": 0.8,
                     "minimum": 0.0,
                     "maximum": 1.0,
                     "description": "hmmsearch minimum length percentage of hit env vs query length, to flag and report similar families (and to optionally merge)",
-                    "help_text": "Must be below the family_redundancy_min_model_coverage to be valid.",
+                    "help_text": "Must be below the family_redundancy_min_model_coverage to be valid. Below `--recruit_min_model_coverage`, members of merged families can be lost, because the merged model may be longer than theirs.",
                     "fa_icon": "fas fa-percentage"
                 }
             }
@@ -489,6 +492,20 @@
                     "hidden": true
                 }
             }
+        },
+        "clan_params": {
+            "title": "Parameters for family clans",
+            "type": "object",
+            "description": "Use these parameters to group the final families of each sample into clans.",
+            "fa_icon": "fas fa-sitemap",
+            "properties": {
+                "run_clans": {
+                    "type": "boolean",
+                    "description": "Group each sample's final families into clans with mgnifam.",
+                    "help_text": "Families that largely cover the same residues of the same proteins form a clan. Families are only grouped, never merged or removed. Results are written to `families/<id>/clans/`.",
+                    "fa_icon": "fas fa-question-circle"
+                }
+            }
         }
     },
     "allOf": [
@@ -524,6 +541,9 @@
         },
         {
             "$ref": "#/$defs/phylogeny_params"
+        },
+        {
+            "$ref": "#/$defs/clan_params"
         }
     ]
 }

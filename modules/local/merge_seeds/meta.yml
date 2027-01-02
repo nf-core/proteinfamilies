@@ -45,10 +45,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - "${prefix}.fas":
+      - "${prefix}.afa":
           type: file
-          description: Merged seed MSA file
-          pattern: "*.fas"
+          description: FASTA of the merged seed MSA sequences, without gaps
+          pattern: "*.afa"
   clusters:
     - - meta:
           type: map

@@ -54,13 +54,13 @@ params {
     // Recruiting and search
     skip_recruiting: Boolean
     search_evalue_cutoff: Float = 0.001
-    recruit_min_model_coverage: Float = 0.9
+    recruit_min_model_coverage: Float = 0.8
     // Family redundancy
     family_redundancy_removal: String = 'all' // ['all', 'created_only', 'none']
     family_merging: String = 'all' // ['all', 'created_only', 'none']
     merged_family_name: String = 'existing' // ['existing', 'new']
     family_redundancy_min_model_coverage: Float = 1
-    family_similarity_min_model_coverage: Float = 0.9
+    family_similarity_min_model_coverage: Float = 0.8
     // Sequence redundancy
     skip_sequence_redundancy_removal: Boolean
     seq_redundancy_min_seq_identity: Float = 0.9
@@ -68,6 +68,8 @@ params {
     seq_redundancy_cov_mode: Integer = 0
     // Phylogeny
     run_phylogenetic_inference: Boolean
+    // Clans
+    run_clans: Boolean
 
     // MultiQC options
     multiqc_config: Path?
@@ -120,6 +122,7 @@ workflow NFCORE_PROTEINFAMILIES {
     family_reps             = PROTEINFAMILIES.out.family_reps
     passed_through_families = PROTEINFAMILIES.out.passed_through_families
     merged_families         = PROTEINFAMILIES.out.merged_families
+    family_names            = PROTEINFAMILIES.out.family_names
     multiqc_report          = PROTEINFAMILIES.out.multiqc_report // channel: /path/to/multiqc_report.html
 }
 /*
@@ -176,6 +179,7 @@ workflow {
     family_reps                  = protein_reps_samplesheet
     passed_through_families      = NFCORE_PROTEINFAMILIES.out.passed_through_families
     merged_families              = NFCORE_PROTEINFAMILIES.out.merged_families
+    family_names                 = NFCORE_PROTEINFAMILIES.out.family_names
 }
 
 output {
@@ -187,6 +191,11 @@ output {
 
     merged_families {
         path { report -> "families/${report.name - '_merged_families.tsv'}/" }
+        mode params.publish_dir_mode
+    }
+
+    family_names {
+        path { report -> "families/${report.name - '_family_names.tsv'}/" }
         mode params.publish_dir_mode
     }
 

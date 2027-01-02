@@ -9,7 +9,7 @@ process REMOVE_REDUNDANT_SEQS {
 
     input:
     tuple val(meta) , path(clustering)
-    tuple val(meta2), path(sequences)
+    tuple val(meta2), path(sequences, stageAs: "input/*") // the output can have the same name
 
     output:
     tuple val(meta), path("${prefix}.faa"), emit: fasta
@@ -20,17 +20,11 @@ process REMOVE_REDUNDANT_SEQS {
     task.ext.when == null || task.ext.when
 
     script:
-    def is_compressed = sequences.getName().endsWith(".gz") ? true : false
-    def fasta_name    = sequences.name.replace(".gz", "")
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    if [ "$is_compressed" == "true" ]; then
-        gzip -c -d $sequences > $fasta_name
-    fi
-
     remove_redundant_seqs.py \\
         --clustering ${clustering} \\
-        --sequences ${fasta_name} \\
+        --sequences ${sequences} \\
         --out_fasta ${prefix}.faa
     """
 

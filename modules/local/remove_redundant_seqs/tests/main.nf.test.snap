@@ -7,7 +7,7 @@
                         "id": "test_tsv",
                         "family": "test_tsv_1"
                     },
-                    "test_tsv_1.faa:md5,e06dfa1241372e7fe8aa9f8c20c8f8a9"
+                    "test_tsv_1.faa:md5,542f35c867995b762bd50642ea6e7f13"
                 ]
             ],
             {
@@ -27,10 +27,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-05T18:09:44.278278401",
+        "timestamp": "2026-12-26T17:01:44.537551608",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - tsv - stub": {

@@ -7,7 +7,7 @@
                         "id": "test_similarities",
                         "merged_id": "1_2"
                     },
-                    "1_2.fas:md5,19ae8f20eee8455d7f0f8e0a0dcfba93"
+                    "1_2.afa:md5,0dc533e1d7104b0685f4a2ef6011d412"
                 ]
             ],
             {
@@ -20,10 +20,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-08T10:58:38.9924806",
+        "timestamp": "2026-12-26T16:58:28.021610858",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - aln - stub": {
@@ -35,7 +35,7 @@
                             "id": "test_similarities",
                             "merged_id": "1_2"
                         },
-                        "1_2.fas:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "1_2.afa:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "1": [
@@ -69,7 +69,7 @@
                             "id": "test_similarities",
                             "merged_id": "1_2"
                         },
-                        "1_2.fas:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "1_2.afa:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_python": [
@@ -95,7 +95,7 @@
                         "id": "test_similarities",
                         "merged_id": "gz_test_1_2"
                     },
-                    "gz_test_1_2.fas:md5,6719e1c32f6f5eadf8c1af2dd283d53f"
+                    "gz_test_1_2.afa:md5,6dc16bdccfc306a6c034d4209f3d7911"
                 ]
             ],
             [
@@ -125,7 +125,7 @@
                         "id": "test_similarities",
                         "merged_id": "all_gap_1_2"
                     },
-                    "all_gap_1_2.fas:md5,7428156e5c01347fe7c1a1f71245c3f8"
+                    "all_gap_1_2.afa:md5,c5568bad42965c5f356a1b7cbea80196"
                 ]
             ]
         ],

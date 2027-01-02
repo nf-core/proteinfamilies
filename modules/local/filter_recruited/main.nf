@@ -8,7 +8,8 @@ process FILTER_RECRUITED {
         'community.wave.seqera.io/library/biopython:1.85--6f761292fa9881b4' }"
 
     input:
-    tuple val(meta), path(domtbl), path(fa)
+    // Staged in a subfolder: an output of the same name would overwrite the user's file through its link
+    tuple val(meta), path(domtbl), path(fa, stageAs: "input/*")
     val(length_threshold)
 
     output:
@@ -20,13 +21,16 @@ process FILTER_RECRUITED {
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     filter_recruited.py \\
         --domtbl ${domtbl} \\
         --fasta ${fa} \\
         --length_threshold ${length_threshold} \\
-        --out_fasta ${prefix}.faa.gz
+        --out_fasta ${prefix}.faa.gz \\
+        ${args}
     """
 
     stub:

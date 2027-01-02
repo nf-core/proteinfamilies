@@ -37,7 +37,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true),
                     []
                 ])
                 """
@@ -53,6 +53,72 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - fasta named like the output - families") {
+        // The task must not write through the link to the input file
+        when {
+            process {
+                """
+                def fasta = file("$launchDir/same_unassigned.faa.gz")
+                fasta.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>p\\nACDEFGHIKL\\n>q\\nMNPQRSTVWY\\n' } }
+                def fam1 = file('same_fam1.faa')
+                fam1.text = '>p/3-8 fam1\\nDEFGHI\\n'
+                input[0] = channel.of([ [ id: 'same' ], fasta, [ fam1 ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("$launchDir/same_unassigned.faa.gz").linesGzip == ['>p', 'ACDEFGHIKL', '>q', 'MNPQRSTVWY'] },
+                { assert path(process.out.fasta[0][1]).fileName.toString() == 'same_unassigned.faa.gz' },
+                { assert path(process.out.fasta[0][1]).linesGzip == ['>q', 'MNPQRSTVWY'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - fasta - every sequence in a family") {
+
+        when {
+            process {
+                """
+                def fasta = file('all_assigned.faa')
+                fasta.setText('>p prot\u00e9ine\\nACDEFGHIKL\\n>q\\nMNPQRSTV\\n', 'ISO-8859-1') // the description is not UTF-8
+                def fam1 = file('all_fam1.faa')
+                fam1.text = '>p/3-8 fam1\\nDEFGHI\\n>q fam1\\nMNPQRSTV\\n'
+                input[0] = channel.of([ [ id: 'test' ], fasta, [ fam1 ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.fasta.size() == 0 }
+            )
+        }
+    }
+
+    test("proteinfamilies - a name with a byte that is not UTF-8 stops the task") {
+        // Two names that differ only in such bytes would become the same
+        when {
+            process {
+                """
+                def fasta = file('latin.faa')
+                fasta.setText('>p\u00e9 x\\nACDEFGHIKL\\n', 'ISO-8859-1')
+                input[0] = channel.of([ [ id: 'latin' ], fasta, [] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("the sequence name 'p\uFFFD' holds bytes that are not UTF-8") }
+            )
+        }
+    }
+
     test("proteinfamilies - fasta - families - stub") {
 
         options "-stub"
@@ -62,7 +128,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true),
                     []
                 ])
                 """

@@ -11,6 +11,9 @@ nextflow_pipeline {
 
         when {
             params {
+                // The profile's samplesheet with one sample named 'existing_fam', like its existing families
+                // 'existing_fam_<n>': a reused id, so its new families are named 'existing_fam_r2_<n>'
+                input  = "$projectDir/tests/fixtures/samplesheet_update.csv"
                 outdir = "$outputDir"
             }
         }

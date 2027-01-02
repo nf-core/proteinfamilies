@@ -11,6 +11,9 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                // Similar families stay apart, so that some form clans; the update test removes the same ones
+                family_redundancy_removal = 'none'
+                family_merging            = 'none'
             }
         }
 
@@ -45,7 +48,9 @@ nextflow_pipeline {
                     // All files with stable contents
                     stable_content,
                     archive_members,
-                    library_models
+                    library_models,
+                    // Clans with their families
+                    path("$outputDir/families/mgnifams_test/clans/mgnifams_test_clans.csv").readLines()
                 ).match() }
             )
         }

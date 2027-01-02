@@ -51,6 +51,20 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
+def read_names(line: str) -> list[str]:
+    """
+    Return the representative and member names of a clustering TSV row, i.e. the first
+    word of each column, as in the FASTA.
+    """
+    line = line.rstrip("\n")
+    if line.startswith('"') and '"\t"' in line:
+        # whole headers in quotes (--full-header); they can hold tabs and quotes themselves
+        headers = line[1:-1].split('"\t"')
+    else:
+        headers = line.split("\t")
+    return [header.split()[0] for header in headers]
+
+
 def collect_clusters(clustering_file: str, threshold: int) -> list[tuple[str, list[str]]]:
     """
     Read an MMSeqs2 TSV (col 0 = representative, col 1 = member) and return clusters at or
@@ -70,9 +84,12 @@ def collect_clusters(clustering_file: str, threshold: int) -> list[tuple[str, li
             sorted by representative ID.
     """
     clusters = defaultdict(list)
-    with open(clustering_file) as f:
+    # descriptions may hold bytes that are not UTF-8, names not: replaced, two could become the same
+    with open(clustering_file, errors="replace") as f:
         for line in f:
-            rep, member = line.rstrip("\n").split("\t")
+            rep, member = read_names(line)
+            if "\ufffd" in member:
+                sys.exit(f"ERROR: the sequence name '{member}' holds bytes that are not UTF-8. Only descriptions can hold such bytes.")
             clusters[rep].append(member)
     kept = [(rep, members) for rep, members in clusters.items() if len(members) >= threshold]
     del clusters
@@ -98,7 +115,8 @@ def load_sequences(fasta_file: str, needed_ids: set[str]) -> dict[str, SeqRecord
         dict[str, Bio.SeqRecord.SeqRecord]: Loaded sequences keyed by record ID.
     """
     sequences = {}
-    with open(fasta_file) as handle:
+    # replaced, not escaped: ClipKIT cannot read an alignment with bytes that are not UTF-8
+    with open(fasta_file, errors="replace") as handle:
         for record in SeqIO.parse(handle, "fasta"):
             if record.id in needed_ids:
                 sequences[record.id] = record
@@ -130,8 +148,7 @@ def write_cluster(
     output_file = os.path.join(out_folder, f"{prefix}_{chunk_num}.faa")
     with open(output_file, "w") as out_handle:
         for member in members:
-            if member in sequences:
-                SeqIO.write(sequences[member], out_handle, "fasta")
+            SeqIO.write(sequences[member], out_handle, "fasta")
     return output_file
 
 
@@ -186,6 +203,10 @@ def main(args: Sequence[str] | None = None) -> None:
 
     # Step 3: Load only sequences of clusters above threshold
     sequences = load_sequences(args.sequences, needed_ids)
+    # The clusters come from this FASTA, so a missing member means that the names do not match
+    missing = sorted(needed_ids - sequences.keys())
+    if missing:
+        sys.exit(f"ERROR: {len(missing)} cluster members are not in {args.sequences}: {', '.join(missing[:5])}")
     print("Required sequences loaded.")
 
     # Step 4: Parallel output writing
@@ -193,6 +214,8 @@ def main(args: Sequence[str] | None = None) -> None:
         futures = []
         for chunk_num, (_, members) in enumerate(clusters, 1):
             futures.append(executor.submit(write_cluster, prefix, chunk_num, members, sequences, args.out_folder))
+        for future in futures:
+            future.result()  # raises what the thread raised
 
     print(f"Done. {len(clusters)} clusters written to {args.out_folder}")
 

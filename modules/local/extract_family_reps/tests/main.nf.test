@@ -13,8 +13,8 @@ nextflow_process {
                 input[0] = channel.of([
                     [ id: 'extract_family_reps' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.faa', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.faa', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.faa', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.faa', checkIfExists: true)
                     ]
                 ])
                 """
@@ -40,7 +40,7 @@ nextflow_process {
                 """
                 def faas = (1..2).collect { n ->
                     def f = file("run.v2_\${n}.faa")
-                    file(params.pipelines_testdata_base_path + "test_data/modules/mgnifams_test_\${n}.faa", checkIfExists: true).copyTo(f)
+                    file(params.pipelines_testdata_base_path + "test_data/v3.1/modules/mgnifams_test_\${n}.faa", checkIfExists: true).copyTo(f)
                     f
                 }
                 input[0] = channel.of([ [ id: 'extract_family_reps' ], faas ])
@@ -57,7 +57,8 @@ nextflow_process {
     }
 
     test("proteinfamilies - faa - representative region") {
-        // A sliced representative keeps its name's coordinates, a whole one spans its full length
+        // A sliced representative keeps its name's coordinates, a whole one spans its full length.
+        // With domain scores in the headers, the best one is the representative, not the first
         when {
             process {
                 """
@@ -65,7 +66,9 @@ nextflow_process {
                 sliced.text = ">seq_a/5-12\\nMK-VLLAAG\\n>seq_b\\nMKVLL\\n"
                 def whole = file("fam_2.faa")
                 whole.text = ">seq_c\\nMKTAYIAK\\n"
-                input[0] = channel.of([ [ id: 'extract_family_reps' ], [ sliced, whole ] ])
+                def scored = file("fam_3.faa")
+                scored.text = ">seq_d/1-5 fam_3 domain_score=9.5\\nMKVLL\\n>seq_e/3-8 fam_3 domain_score=70.5\\nMKT\\nAYI\\n>seq_f fam_3 domain_score=70.5\\nMKTA\\n"
+                input[0] = channel.of([ [ id: 'extract_family_reps' ], [ sliced, whole, scored ] ])
                 """
             }
         }
@@ -73,7 +76,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert path(process.out.map[0][1]).readLines().findAll { l -> !l.startsWith('#') }.drop(1).collect { l -> l.tokenize(',')[5].replace('"', '') } == ['5-12', '1-8'] }
+                { assert path(process.out.map[0][1]).readLines().findAll { l -> !l.startsWith('#') }.drop(1).collect { l -> l.replace('"', '').tokenize(',')[2..6].join(' ') } == ['2 8 seq_a/5-12 5-12 MKVLLAAG', '1 8 seq_c 1-8 MKTAYIAK', '3 6 seq_e/3-8 3-8 MKTAYI'] }
             )
         }
     }
@@ -115,8 +118,8 @@ nextflow_process {
                 input[0] = channel.of([
                     [ id: 'extract_family_reps' ],
                     [
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_1.faa', checkIfExists: true),
-                        file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test_2.faa', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_1.faa', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test_2.faa', checkIfExists: true)
                     ]
                 ])
                 """

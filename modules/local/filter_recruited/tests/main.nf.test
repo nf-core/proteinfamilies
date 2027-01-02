@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process FILTER_RECRUITED"
     script "../main.nf"
     process "FILTER_RECRUITED"
+    config "./nextflow.config"
 
     test("proteinfamilies - hmmsearch - fasta") {
 
@@ -10,9 +11,9 @@ nextflow_process {
             process {
                 """
                 input[0] = channel.of([
-                    [ id: 'filtering', chunk: 1 ],  // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/chunk.domtbl.gz', checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    [ id: 'filtering', family: 'filtering_1' ],  // meta map
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/chunk.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = 0.8
                 """
@@ -84,6 +85,86 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - hmmsearch - fasta - insignificant domain") {
+        // Both domains of p are long enough, and p passes as a whole sequence, but the second
+        // domain is not significant by its own i-Evalue; q sits exactly on the cutoff
+        when {
+            process {
+                """
+                def fasta = file('weak.faa')
+                fasta.text = '>p\\nACDEFGHIKLMNPQRSTVWY\\n>q\\nMNPQRSTVWY\\n'
+                def domtbl = file('weak.domtbl.gz')
+                domtbl.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << [
+                    'p - 20 fam1 - 5 1e-30 90.0 0.0 1 2 1e-10 1e-10 50.0 0.0 1 5 1 5 1 5 0.99 -',
+                    'p - 20 fam1 - 5 1e-30 90.0 0.0 2 2 0.0009 4.2 2.0 0.0 1 5 11 15 11 15 0.99 -',
+                    'q - 10 fam1 - 5 1e-10 50.0 0.0 1 1 0.0001 0.001 50.0 0.0 1 5 1 10 1 10 0.99 -'
+                ].join('\\n') + '\\n' } }
+                input[0] = channel.of([ [ id: 'weak' ], domtbl, fasta ])
+                input[1] = 0.9
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.fasta[0][1]).linesGzip == ['>p/1-5', 'ACDEF', '>q', 'MNPQRSTVWY'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - hmmsearch - fasta named like the output") {
+        // The task must not write through the link to the input file. The description is not UTF-8
+        when {
+            process {
+                """
+                def fasta = file("$launchDir/same_1.faa.gz")
+                fasta.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter { w -> w << '>p\\nACDEFGHIKL\\n>q\\nMNPQRSTVWY\\n' } }
+                def domtbl = file('same.domtbl.gz')
+                domtbl.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter('ISO-8859-1') { w -> w <<
+                    'p - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 3 8 3 8 0.99 prot\u00e9ine\\n'
+                } }
+                input[0] = channel.of([ [ id: 'same', family: 'same_1' ], domtbl, fasta ])
+                input[1] = 0.9
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("$launchDir/same_1.faa.gz").linesGzip == ['>p', 'ACDEFGHIKL', '>q', 'MNPQRSTVWY'] },
+                { assert path(process.out.fasta[0][1]).fileName.toString() == 'same_1.faa.gz' },
+                { assert path(process.out.fasta[0][1]).linesGzip == ['>p/3-8', 'DEFGHI'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - hmmsearch - a name with a byte that is not UTF-8 stops the task") {
+        // Two names that differ only in such bytes would become the same
+        when {
+            process {
+                """
+                def fasta = file('latin.faa')
+                fasta.setText('>p\u00e8 x\\nACDEFGHIKL\\n>p\u00e9 x\\nMNPQRSTVWY\\n', 'ISO-8859-1')
+                def domtbl = file('latin.domtbl.gz')
+                domtbl.withOutputStream { os -> new java.util.zip.GZIPOutputStream(os).withWriter('ISO-8859-1') { w -> w <<
+                    'p\u00e8 - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 3 8 3 8 0.99 x\\n'
+                } }
+                input[0] = channel.of([ [ id: 'latin', family: 'latin_1' ], domtbl, fasta ])
+                input[1] = 0.9
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("the sequence name 'p\uFFFD' holds bytes that are not UTF-8") }
+            )
+        }
+    }
+
     test("proteinfamilies - hmmsearch - fasta - stub") {
 
         options "-stub"
@@ -92,9 +173,9 @@ nextflow_process {
             process {
                 """
                 input[0] = channel.of([
-                    [ id: 'filtering', chunk: 1 ],  // meta map
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/chunk.domtbl.gz', checkIfExists: true),
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    [ id: 'filtering', family: 'filtering_1' ],  // meta map
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/chunk.domtbl.gz', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = 0.8
                 """

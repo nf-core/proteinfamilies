@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process SPLIT_FAMILY_HITS"
     script "../main.nf"
     process "SPLIT_FAMILY_HITS"
+    config "./nextflow.config"
 
     test("proteinfamilies - fasta") {
 
@@ -11,13 +12,14 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'fasta' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true)
                 ])
                 input[2] = 0.9
+                input[3] = false
                 """
             }
         }
@@ -35,7 +37,8 @@ nextflow_process {
 
     test("proteinfamilies - fasta - sliced input names") {
         // p is already a slice (p/101-110), so its hit [3, 8] is named in p's parent coordinates;
-        // q is hit full-length, so it keeps its name; r has no hit
+        // q is hit full-length, so it keeps its name. r leads the table as a sequence (110 bits), but the best
+        // single domain is q's: each header gives the score of its own domain, and the names stay sorted
         when {
             process {
                 """
@@ -43,13 +46,15 @@ nextflow_process {
                 fasta.text = '>p/101-110\\nACDEFGHIKL\\n>q\\nMNPQRSTVWY\\n>r\\nAAAAAAAAAA\\n'
                 def domtbl = file('edge.domtbl')
                 domtbl.text = [
-                    'p/101-110 - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 3 8 3 8 0.99 -',
-                    'q - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 1 10 1 10 0.99 -',
-                    'r - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 2 9 2 9 0.99 -'
+                    'r - 10 fam1 - 5 1e-30 110.0 0.0 1 2 1e-10 1e-10 50.0 0.0 1 5 2 9 2 9 0.99 -',
+                    'r - 10 fam1 - 5 1e-30 110.0 0.0 2 2 1e-10 1e-10 60.0 0.0 1 5 1 5 1 5 0.99 -',
+                    'q - 10 fam1 - 5 1e-20 70.5 0.0 1 1 1e-20 1e-20 70.5 0.0 1 5 1 10 1 10 0.99 -',
+                    'p/101-110 - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 3 8 3 8 0.99 -'
                 ].join('\\n') + '\\n'
                 input[0] = channel.of([ [ id: 'edge' ], fasta ])
                 input[1] = channel.of([ [ id: 'edge' ], domtbl ])
                 input[2] = 0.9
+                input[3] = true
                 """
             }
         }
@@ -57,14 +62,14 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert path(process.out.hits[0][1]).readLines() == ['>p/103-108 fam1', 'DEFGHI', '>q fam1', 'MNPQRSTVWY', '>r/2-9 fam1', 'AAAAAAAA'] }
+                { assert path(process.out.hits[0][1]).readLines() == ['>p/103-108 fam1 domain_score=50.0', 'DEFGHI', '>q fam1 domain_score=70.5', 'MNPQRSTVWY', '>r/1-5 fam1 domain_score=60.0', 'AAAAA', '>r/2-9 fam1 domain_score=50.0', 'AAAAAAAA'] }
             )
         }
     }
 
     test("proteinfamilies - fasta - overlapping slices") {
         // s/1-10 and s/6-15 are overlapping slices of one protein, both hit on their shared
-        // residues 6-10: both give s/6-10, written once
+        // residues 6-10: both give s/6-10, written once with the better score
         when {
             process {
                 """
@@ -73,11 +78,12 @@ nextflow_process {
                 def domtbl = file('overlap.domtbl')
                 domtbl.text = [
                     's/1-10 - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 6 10 6 10 0.99 -',
-                    's/6-15 - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 50.0 0.0 1 5 1 5 1 5 0.99 -'
+                    's/6-15 - 10 fam1 - 5 1e-10 50.0 0.0 1 1 1e-10 1e-10 52.0 0.0 1 5 1 5 1 5 0.99 -'
                 ].join('\\n') + '\\n'
                 input[0] = channel.of([ [ id: 'overlap' ], fasta ])
                 input[1] = channel.of([ [ id: 'overlap' ], domtbl ])
                 input[2] = 0.9
+                input[3] = true
                 """
             }
         }
@@ -85,7 +91,37 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert path(process.out.hits[0][1]).readLines() == ['>s/6-10 fam1', 'GHIKL'] }
+                { assert path(process.out.hits[0][1]).readLines() == ['>s/6-10 fam1 domain_score=52.0', 'GHIKL'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - fasta - insignificant domain") {
+        // Both domains of p are long enough, and p passes as a whole sequence, but the second
+        // domain is not significant by its own i-Evalue; q sits exactly on the cutoff
+        when {
+            process {
+                """
+                def fasta = file('weak.faa')
+                fasta.text = '>p\\nACDEFGHIKLMNPQRSTVWY\\n>q\\nMNPQRSTVWY\\n'
+                def domtbl = file('weak.domtbl')
+                domtbl.text = [
+                    'p - 20 fam1 - 5 1e-30 90.0 0.0 1 2 1e-10 1e-10 50.0 0.0 1 5 1 5 1 5 0.99 -',
+                    'p - 20 fam1 - 5 1e-30 90.0 0.0 2 2 0.0009 4.2 2.0 0.0 1 5 11 15 11 15 0.99 -',
+                    'q - 10 fam1 - 5 1e-10 50.0 0.0 1 1 0.0001 0.001 50.0 0.0 1 5 1 10 1 10 0.99 -'
+                ].join('\\n') + '\\n'
+                input[0] = channel.of([ [ id: 'weak' ], fasta ])
+                input[1] = channel.of([ [ id: 'weak' ], domtbl ])
+                input[2] = 0.9
+                input[3] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.hits[0][1]).readLines() == ['>p/1-5 fam1', 'ACDEF', '>q fam1', 'MNPQRSTVWY'] }
             )
         }
     }
@@ -99,13 +135,14 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'fasta' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_input_small.faa', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_input_small.faa', checkIfExists: true)
                 ])
                 input[1] = channel.of([
                     [ id: 'domtbl' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/modules/mgnifams_test.domtbl.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/modules/mgnifams_test.domtbl.gz', checkIfExists: true)
                 ])
                 input[2] = 0.9
+                input[3] = false
                 """
             }
         }

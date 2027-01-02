@@ -11,6 +11,7 @@ process SPLIT_FAMILY_HITS {
     tuple val(meta) , path(fasta)
     tuple val(meta2), path(domtbl)
     val(length_threshold)
+    val(with_scores) // add each hit's domain score to its header, for EXTRACT_FAMILY_REPS
 
     output:
     tuple val(meta), path("hits/*")    , emit: hits, optional: true // none when no family is hit
@@ -21,12 +22,17 @@ process SPLIT_FAMILY_HITS {
     task.ext.when == null || task.ext.when
 
     script:
+    def args = task.ext.args ?: ''
+    def scores = with_scores ? '--with_scores' : ''
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     split_family_hits.py \\
         --fasta ${fasta} \\
         --domtbl ${domtbl} \\
         --length_threshold ${length_threshold} \\
-        --hits hits
+        --hits hits \\
+        ${scores} \\
+        ${args}
     """
 
     stub:

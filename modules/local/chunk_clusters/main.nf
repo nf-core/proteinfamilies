@@ -27,7 +27,7 @@ process CHUNK_CLUSTERS {
     // The tsv format only ever reads sequence names out of the clustering file,
     // so the sequence pool is left compressed and untouched.
     def is_compressed = sequences.getName().endsWith(".gz") && out_format == "fasta" ? true : false
-    def fasta_name    = sequences.name.replace(".gz", "")
+    def fasta_name    = is_compressed ? sequences.baseName : sequences.name
     """
     if [ "$is_compressed" == "true" ]; then
         gzip -c -d $sequences > $fasta_name

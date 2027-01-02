@@ -3,6 +3,78 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v3.1.0 - Graviera - [2027/01/02]
+
+### `Added`
+
+- [#212](https://github.com/nf-core/proteinfamilies/issues/212)
+  - `--run_clans` groups each sample's final families into clans: families that largely cover the same residues of the same proteins. It is off by default and changes no other result. The clans, the similar family pairs and a summary are in `families/<id>/clans/`, and the MultiQC report counts them. (by @vagkaratzas)
+
+### `Fixed`
+
+- [#273](https://github.com/nf-core/proteinfamilies/pull/273)
+  - `--run_phylogenetic_inference` no longer stops the run when CMAPLE cannot finish its tree search on a divergent family: the family is tried again with `--search FAST`, which gives a less optimised tree. (by @vagkaratzas)
+- [#269](https://github.com/nf-core/proteinfamilies/issues/269)
+  - Sequence and HMM descriptions with bytes that are not UTF-8 no longer stop a run; in sequence descriptions such a byte becomes `�`. An input sequence whose name has such a byte stops the run with a clear error. (by @vagkaratzas)
+- [#256](https://github.com/nf-core/proteinfamilies/issues/256)
+  - Families of the `standard` algorithm, updated families and merged families only take domains that are significant on their own: the independent E-value of the domain must be at most `--search_evalue_cutoff`. Before, only the whole sequence was tested, so a protein with one good domain could bring in a second, insignificant one. Results change slightly. (by @vagkaratzas)
+- [#255](https://github.com/nf-core/proteinfamilies/issues/255)
+  - With `--skip_recruiting`, an update no longer makes new families from sequences that hit an updated family but were dropped as near-duplicates. (by @vagkaratzas)
+- [#254](https://github.com/nf-core/proteinfamilies/issues/254)
+  - A `>` inside a sequence description, such as `3'->5' exoribonuclease`, no longer stops the `standard` algorithm or gives wrong records when families are merged or updated. (by @vagkaratzas)
+- [#253](https://github.com/nf-core/proteinfamilies/issues/253)
+  - Sequences with UniProt, NCBI or PDB names (`sp|P12345|NAME`, also `tr|`, `gb|`, `ref|`, `gi|`, `pdb|` and `lcl|`) are clustered correctly. Before, `standard` stopped in the alignment step and `iterative` finished without families. (by @vagkaratzas)
+- [#252](https://github.com/nf-core/proteinfamilies/issues/252)
+  - An input FASTA named like an output (`<id>_<n>.faa.gz`, `<id>_unassigned.faa.gz` or `<id>_pool.faa`) is no longer overwritten in runs with `--skip_preprocessing`. (by @vagkaratzas)
+- [#244](https://github.com/nf-core/proteinfamilies/issues/244)
+  - Family names such as `001`, `1e5` or `NA` are read as text in redundancy removal and family merging, and a sample whose families have no hits among each other no longer stops the run. (by @vagkaratzas)
+- [#243](https://github.com/nf-core/proteinfamilies/issues/243)
+  - Merging families works with `--alignment_tool mafft`, and with `--skip_seed_msa_trimming --skip_recruiting` the FASTA files of merged families no longer contain alignment gaps. (by @vagkaratzas)
+- [#242](https://github.com/nf-core/proteinfamilies/issues/242)
+  - `--seed_msa_trimming_max_gap_fraction` means the same in both algorithms: `iterative` used it as the lowest share of residues instead of the highest share of gaps. Only values other than the default 0.5 were affected. (by @vagkaratzas)
+- [#241](https://github.com/nf-core/proteinfamilies/issues/241)
+  - The pipeline stops when a cluster file cannot be written, instead of finishing without that cluster. `standard` and the removal of redundant sequences also stop when cluster members are not in the FASTA. (by @vagkaratzas)
+- [#240](https://github.com/nf-core/proteinfamilies/issues/240)
+  - An update no longer fails when every input sequence of a sample already belongs to one of its families; the sample keeps its updated families and creates none. (by @vagkaratzas)
+- [#239](https://github.com/nf-core/proteinfamilies/issues/239)
+  - `-resume` no longer repeats most of an update: the removal of redundant sequences wrote its output over the hits of the step before it. (by @vagkaratzas)
+- [#238](https://github.com/nf-core/proteinfamilies/issues/238)
+  - Redundancy removal keeps more families: only a family that is kept removes another, so proteins are no longer lost to a family that was itself removed. Families of equal size are decided by the length and ID of their representative, and by name only if these are equal too, so the result depends less on `--iterative_clusters_per_chunk`. (by @vagkaratzas)
+- [#200](https://github.com/nf-core/proteinfamilies/issues/200)
+  - With `--skip_update_refinement`, the representative of an updated family is its best hit (highest bit score of the domain), not its first member by name. Redundancy removal compares these families by it. Their FASTA headers give the score as `domain_score=`, and so do their full MSA headers, except with `--skip_sequence_redundancy_removal`. (by @vagkaratzas)
+
+### `Changed`
+
+- [#232](https://github.com/nf-core/proteinfamilies/issues/232)
+  - `--family_similarity_min_model_coverage` and `--recruit_min_model_coverage` are 0.8 by default (before 0.9), in both algorithms: more similar families are merged, and shorter hits can join a family. In a benchmark on curated families, `standard` recovered more sequences (92% against 89%) with a higher mean F1 (0.94 against 0.92); `iterative` was as accurate, with fewer sequences in two or more families. Lowering only the first one loses members of merged families. To get the old thresholds, set both to 0.9. (by @vagkaratzas, loss of members spotted by @kroy3)
+  - The `iterative` algorithm is no longer called experimental: the documentation links to its benchmark against `standard`, which stays the default. (by @vagkaratzas)
+- [#253](https://github.com/nf-core/proteinfamilies/issues/253)
+  - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
+- [#245](https://github.com/nf-core/proteinfamilies/issues/245)
+  - `--iterative_clusters_per_chunk` must be at least 1 (`-1` was accepted and gave no families and no error), and `hmmsearch` no longer writes alignments to its text output, which saves disk space in the work directory. (by @vagkaratzas)
+- [#236](https://github.com/nf-core/proteinfamilies/issues/236)
+  - Continuous integration tests a pipeline run that merges families. (by @vagkaratzas)
+  - The full-size test (`-profile test_full`) has a third sample whose families merge, groups the families into clans, and has limits for the processes that had none. (by @vagkaratzas)
+- [#231](https://github.com/nf-core/proteinfamilies/issues/231)
+  - Results of `--family_generation_algorithm iterative` change with mgnifam 5.0.0: each domain of a final member must be significant on its own (`--search_evalue_cutoff`), the published HMM is the one that found the members, and the first seed alignment is trimmed at its ends like the later ones. (by @vagkaratzas)
+  - `iterative` no longer reads names like `<protein>_<start>_<end>` as slices; use `<protein>/<start>-<end>`. The run stops if a family takes in a sequence whose name starts with `#` or `//`, or ends like a slice that does not match its length, for example because of a `*` at its end. (by @vagkaratzas)
+  - The representative of an `iterative` family is no longer a fragment or much longer than the model when a better member exists, and `U`, `O` or `J` in a sequence no longer stops the run. Some families differed from run to run; now they do not. (by @vagkaratzas)
+  - The tables and records of mgnifam in `intermediates/` name families like their files do (`<id>_<chunk>_<n>`, before only `<n>`). (by @vagkaratzas)
+- [#230](https://github.com/nf-core/proteinfamilies/issues/230)
+  - The tests use the v3.1 test data, which names slices `<protein>/<start>-<end>`. (by @vagkaratzas)
+- [#219](https://github.com/nf-core/proteinfamilies/issues/219)
+  - An update can reuse its sample `id`: existing families named `<id>_<number>` keep their names, and new ones are named `<id>_r2_<number>`. Before, the run stopped; it still stops if another sample would name its new families the same. (by @vagkaratzas)
+  - New table `families/<id>/<id>_family_names.tsv`: every created, updated and merged family with its origin and, for merged ones, the families it was built from, also those dropped later. (by @vagkaratzas)
+  - Where a family comes from is kept with it and no longer read from its name. Other names and results do not change. (by @vagkaratzas)
+- [#200](https://github.com/nf-core/proteinfamilies/issues/200)
+  - Six scripts share the reading of `<protein>/<start>-<end>` names and the extraction of hmmsearch hits, in `bin/slice_names.py`. Outputs do not change. (by @vagkaratzas)
+
+### `Dependencies`
+
+| Tool    | Previous version | New version |
+| ------- | ---------------- | ----------- |
+| mgnifam | 4.1.0            | 5.0.0       |
+
 ## v3.0.1 - Feta - [2026/12/20]
 
 ### `Fixed`

@@ -5,9 +5,9 @@
                 [
                     {
                         "id": "filtering",
-                        "chunk": 1
+                        "family": "filtering_1"
                     },
-                    "filtering_1.faa.gz:md5,ccf5eb969a8751fe21a8fec277f30953"
+                    "filtering_1.faa.gz:md5,3fecd479eb634259a089096f3afd9217"
                 ]
             ],
             {
@@ -27,10 +27,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-09T09:39:12.853544801",
+        "timestamp": "2026-12-27T00:29:41.870097455",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     },
     "proteinfamilies - hmmsearch - fasta - stub": {
@@ -40,7 +40,7 @@
                     [
                         {
                             "id": "filtering",
-                            "chunk": 1
+                            "family": "filtering_1"
                         },
                         "filtering_1.faa.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
@@ -63,7 +63,7 @@
                     [
                         {
                             "id": "filtering",
-                            "chunk": 1
+                            "family": "filtering_1"
                         },
                         "filtering_1.faa.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
@@ -84,10 +84,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-09T09:39:50.07212281",
+        "timestamp": "2026-12-27T00:30:52.285092761",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

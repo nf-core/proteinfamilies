@@ -8,7 +8,8 @@ process POOL_EXISTING_MEMBERS {
         'community.wave.seqera.io/library/python:3.13.1--d00663700fcc8bcf' }"
 
     input:
-    tuple val(meta), path(fasta), path(msas)
+    // Staged in a subfolder: an output of the same name would overwrite the user's file through its link
+    tuple val(meta), path(fasta, stageAs: "input/*"), path(msas)
 
     output:
     tuple val(meta), path("${prefix}.faa"), emit: fasta
@@ -21,6 +22,7 @@ process POOL_EXISTING_MEMBERS {
     script:
     prefix = task.ext.prefix ?: "${meta.id}_pool"
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     pool_existing_members.py \\
         --fasta ${fasta} \\
         --msas ${msas} \\

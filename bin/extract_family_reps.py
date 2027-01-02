@@ -3,19 +3,25 @@
 ## Originally written by Evangelos Karatzas and released under the MIT license.
 ## See git repository (https://github.com/nf-core/proteinfamilies) for full license text.
 """
-Selects the first sequence in each per-family FASTA as the family representative.
+Selects the family representative of each per-family FASTA: the sequence with the highest
+`domain_score=` in its header, or the first one if no header has a score.
 Writes a MultiQC-compatible metadata CSV and a FASTA of representative sequences.
 """
 
 import sys
 import os
-import gzip
 import argparse
 import csv
+import math
 import re
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from typing import Sequence
+
+from slice_names import SLICE, open_text
+
+# Written by split_family_hits.py --with_scores
+SCORE = re.compile(r"\sdomain_score=(-?[\d.]+)\s*$")
 
 
 def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
@@ -59,41 +65,37 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-# A representative cut from a longer sequence is named '<name>/<start>-<end>' (1-based, inclusive)
-SLICE_PATTERN = re.compile(r"/(\d+)-(\d+)$")
-
-
 def representative_region(header: str, length: int) -> str:
     """
     Region of the representative within its source sequence: the slice coordinates in its name,
     or the whole sequence ('1-<length>') when it is not a slice.
     """
-    match = SLICE_PATTERN.search(header)
-    return f"{match.group(1)}-{match.group(2)}" if match else f"1-{length}"
+    match = SLICE.match(header)
+    return f"{match[2]}-{match[3]}" if match else f"1-{length}"
 
 
 def extract_data(filepath: str) -> tuple[str | None, str | None, int]:
     """
-    Extract the first sequence and total number of entries from a FASTA file.
+    Extract the representative sequence and total number of entries from a FASTA file.
 
     Args:
         filepath (str): Path to the FASTA (.faa or .faa.gz) file.
 
     Returns:
         tuple: (header, sequence, size), where:
-            header (str): ID of the first sequence.
+            header (str): ID of the representative: the best domain score, else the first sequence.
             sequence (str): Amino acid sequence with gaps and dots removed — the input
                             may be an MSA, so the representative must be ungapped for
                             downstream FASTA use.
             size (int): Total number of sequences in the file.
     """
-    open_func = gzip.open if filepath.endswith(".gz") else open
     header = None
     seq_lines = []
     size = 0
-    collecting = True  # collect sequence until second header
+    best = -math.inf
+    collecting = False
 
-    with open_func(filepath, "rt") as f:
+    with open_text(filepath) as f:
         for line in f:
             line = line.strip()
             if not line:
@@ -101,12 +103,12 @@ def extract_data(filepath: str) -> tuple[str | None, str | None, int]:
 
             if line.startswith(">"):
                 size += 1
-                if header is None:
-                    header = line[1:].strip().split()[0]
-                elif collecting:
-                    # we’ve seen second header → stop collecting
-                    collecting = False
-            elif collecting and header is not None:
+                match = SCORE.search(line)
+                score = float(match[1]) if match else -math.inf
+                collecting = header is None or score > best
+                if collecting:
+                    header, best, seq_lines = line[1:].strip().split()[0], score, []
+            elif collecting:
                 seq_lines.append(line)
 
     sequence = "".join(seq_lines).replace("-", "").replace(".", "").upper() if seq_lines else None

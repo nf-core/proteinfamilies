@@ -29,13 +29,16 @@ CONTROL_REP3,amino_acid_sequences_extra.faa.gz,existing_hmms.tar.gz,existing_see
 
 | Column               | Description                                                                                                                                                                                                                                                                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                 | Custom sample name. Only letters, digits, dots (`.`), underscores (`_`) and dashes (`-`) are allowed, since the sample name is used to build output paths and to parse family names back out of them.                                                                                                                               |
+| `id`                 | Custom sample name. Only letters, digits, dots (`.`), underscores (`_`) and dashes (`-`) are allowed, since the sample name is used to build output paths and family names.                                                                                                                                                         |
 | `fasta`              | Full path to amino acid fasta file. Allowed extensions are ".faa", ".fasta", ".fa" and ".fas", with or without a following ".gz" for gzipped files.                                                                                                                                                                                 |
 | `existing_hmms`      | (Optional) Full path to a ".tar.gz" archive of HMM files, or to one HMM library (".hmm", ".hmm.gz", ".lib" or ".lib.gz", e.g. this pipeline's `<id>.lib.gz`). A sample with existing HMMs is updated: its sequences are searched against these families, and only the sequences without hits go on to create new families.          |
 | `existing_seed_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with seed MSAs (aligned FASTA, as this pipeline writes them; optionally gzipped), each named after its family's HMM `NAME` (as file name stem).                                                                                                                  |
 | `existing_full_msas` | (Optional, needs `existing_hmms`) Full path to a ".tar.gz" archive with full MSAs (aligned FASTA, as this pipeline writes them, or Stockholm; optionally gzipped), each named after its family's HMM `NAME`. Their members are pooled with the input sequences and searched again, so families keep the old members that still hit. |
 
-Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences.
+Family members cut from an input sequence are named `<sequence>/<start>-<end>` (Pfam convention). An input sequence that already has such a name is taken as a slice of `<sequence>`, and its members are named in the coordinates of `<sequence>`: a hit on residues 3-180 of `seqA/10-200` becomes `seqA/12-189`. Any other name is taken as a full protein, and the pipeline never changes the names of input sequences. Sequence names must be valid UTF-8, or the run stops; descriptions may hold other bytes.
+
+> [!WARNING]
+> With `--family_generation_algorithm iterative`, the range of a slice must match its length: `seqA/10-200` must have 191 residues. Otherwise the run stops when a family takes in that sequence. Two usual causes are a stop codon (`*`) at the end of a slice, and rows of an `existing_full_msas` file that were trimmed without changing their names. The reason is in the `.log` file that mgnifam writes in the work directory of the failed task.
 
 ### Updating existing families
 
@@ -47,7 +50,7 @@ Family members cut from an input sequence are named `<sequence>/<start>-<end>` (
 - Not every family needs an MSA, but every MSA file needs a family.
 
 > [!WARNING]
-> hmmsearch reports hits by HMM `NAME`, while MSAs are matched to their family by file name. The pipeline stops if two models share a `NAME`, if two MSA files give the same family, or if an MSA file is not named after an existing HMM `NAME`. It also stops if an existing family is named like the families this run creates for the sample (`<id>_<number>...`, e.g. after a previous run with the same `id`): use a new `id` for the update run, such as `<id>_r2`.
+> hmmsearch reports hits by HMM `NAME`, while MSAs are matched to their family by file name. The pipeline stops if two models share a `NAME`, if two MSA files give the same family, or if an MSA file is not named after an existing HMM `NAME`.
 > HMM and MSA archives written by nf-core/proteinfamilies already follow these rules and can be used as they are.
 
 #### How an update runs
@@ -61,7 +64,7 @@ Family members cut from an input sequence are named `<sequence>/<start>-<end>` (
    - the seed MSA is built into a new HMM;
    - the new HMM recruits the new full MSA from the same pool (with `--skip_recruiting`, the new seed MSA serves as the full MSA).
 3. **Pass through.** Families without any hit, or whose rebuilt HMM recruits nothing, pass through as given (their existing HMM, seed and full MSA). They are listed with the reason in `families/<id>/<id>_passed_through_existing_families.tsv`.
-4. **Create.** Input sequences that end up in no updated family go to family creation (a sample without any hit sends all of them). Members of existing full MSAs that no family holds anymore are dropped and never create new families.
+4. **Create.** Input sequences that end up in no updated family go to family creation (a sample without any hit sends all of them). With `--skip_recruiting`, hits that were dropped as near-duplicates count as members of their family. Members of existing full MSAs that no family holds anymore are dropped and never create new families.
 
 With `--skip_update_refinement`, families are not rebuilt in step 2. The existing HMMs are kept instead: each one aligns its hits into the new full MSA (hmmalign), and its `existing_seed_msas` file, if given, passes through unchanged.
 
@@ -86,12 +89,14 @@ Updated families go through redundancy removal together with the families create
 
 #### Updating the families of a previous run
 
-Every run writes each sample's final families to `families/<id>/`: the HMM library `<id>.lib.gz` and the archives `<id>_{seed_msas,full_msas,faa}.tar.gz` (see [output](output.md#final-families)). To update them later, give the library and the two MSA archives in the existing columns (the FASTA archive is not needed, as the full MSAs hold the same members), with the new sequences in `fasta` and a new `id` (the families created for `<id>` are named `<id>_<number>`, so reusing it would clash):
+Every run writes each sample's final families to `families/<id>/`: the HMM library `<id>.lib.gz` and the archives `<id>_{seed_msas,full_msas,faa}.tar.gz` (see [output](output.md#final-families)). To update them later, give the library and the two MSA archives in the existing columns (the FASTA archive is not needed, as the full MSAs hold the same members), with the new sequences in `fasta` and preferably a new `id`:
 
 ```csv title="samplesheet.csv"
 id,fasta,existing_hmms,existing_seed_msas,existing_full_msas
 s1_r2,new_sequences.faa.gz,results/families/s1/s1.lib.gz,results/families/s1/s1_seed_msas.tar.gz,results/families/s1/s1_full_msas.tar.gz
 ```
+
+The `id` can also stay the same. New families are normally named `<id>_<number>`; if existing families already have such names, the new ones are named `<id>_r2_<number>` instead (`<id>_r3_<number>` if those are taken too, and so on), and the existing families keep theirs. The pipeline stops if another sample of the samplesheet would name its new families the same, such as a new sample `s1_r2` next to a reused `s1`.
 
 ## Family generation algorithms
 
@@ -103,26 +108,26 @@ Each cluster is chunked into its own FASTA file and processed by a chain of tool
 
 ### `iterative`
 
-> [!WARNING]
-> The `iterative` algorithm is experimental: not yet benchmarked against the `standard` algorithm, with either MMseqs2 clustering version (`--linclust-version 1` or Linclust2). Until then, `standard` (the default) is the recommended algorithm.
+> [!NOTE]
+> Both algorithms were [benchmarked on eight random sets of curated families](https://vagkaratzas.github.io/benchmark-proteinfamilies/#results). `iterative` rebuilt them more accurately (mean F1 0.98 against 0.94), above all large, diverse families that `standard` splits. Its price: about 16% of its sequences are in two or more families (4% with `standard`), and it takes about twice the CPU time. Keep `standard` (the default) where families must not overlap, or where close subfamilies must stay apart.
 
 Whole chunks of clusters, `iterative_clusters_per_chunk` at a time, are handed to [mgnifam](https://github.com/vagkaratzas/mgnifam), which builds a family from each cluster by looping: build an HMM, recruit members from the sequence pool, realign the expanded membership, and repeat up to three times or, until the family converges or the cluster is discarded. A single task therefore emits many families.
 
 mgnifam performs each step in-process with its own libraries rather than by calling the pipeline's tools:
 
-| Step               | Library                                          |
-| ------------------ | ------------------------------------------------ |
-| Alignment          | [pyfamsa](https://github.com/althonos/pyfamsa)   |
-| Trimming           | [pytrimal](https://github.com/althonos/pytrimal) |
-| HMM build & search | [pyhmmer](https://github.com/althonos/pyhmmer)   |
+| Step                | Library                                          |
+| ------------------- | ------------------------------------------------ |
+| Alignment           | [pyfamsa](https://github.com/althonos/pyfamsa)   |
+| Redundant sequences | [pytrimal](https://github.com/althonos/pytrimal) |
+| HMM build & search  | [pyhmmer](https://github.com/althonos/pyhmmer)   |
 
 Because of that, the parameters below are honoured only by the `standard` algorithm. They are ignored when the `iterative` path creates or merges families, which always behaves as stated:
 
 | Parameter                     | Behaviour of the `iterative` algorithm                                                             |
 | ----------------------------- | -------------------------------------------------------------------------------------------------- |
 | `alignment_tool`              | Always FAMSA, through pyfamsa                                                                      |
-| `skip_seed_msa_trimming`      | Trimming is always applied, through pytrimal                                                       |
-| `seed_msa_trimming_ends_only` | ClipKIT is not used; pytrimal trims by column gap occupancy (`seed_msa_trimming_max_gap_fraction`) |
+| `skip_seed_msa_trimming`      | Trimming is always applied                                                                         |
+| `seed_msa_trimming_ends_only` | ClipKIT is not used; only ends are trimmed, by gap fraction (`seed_msa_trimming_max_gap_fraction`) |
 | `skip_recruiting`             | Recruitment is always performed, and repeated until convergence                                    |
 
 > [!NOTE]
@@ -136,13 +141,28 @@ The parameters both algorithms share are mapped onto their mgnifam equivalents:
 | `min_seq_length`                     | `--discard_min_rep_length`        |
 | `max_seq_length`                     | `--discard_max_rep_length`        |
 | `seq_redundancy_min_seq_identity`    | `--max_seq_identity`              |
-| `seed_msa_trimming_max_gap_fraction` | `--max_gap_occupancy`             |
+| `seed_msa_trimming_max_gap_fraction` | `--min_column_occupancy`          |
 | `search_evalue_cutoff`               | `--recruit_evalue_cutoff`         |
 | `recruit_min_model_coverage`         | `--recruit_hit_length_percentage` |
+
+mgnifam counts residues and not gaps, so `--min_column_occupancy` gets 1 minus `seed_msa_trimming_max_gap_fraction`: 0.2 becomes `--min_column_occupancy 0.8`. Two edges to know:
+
+- A column at an end is kept only if its share of residues is above that value, so a column with exactly `seed_msa_trimming_max_gap_fraction` gaps is dropped, as in the `standard` algorithm.
+- With a gap fraction of 0 no column can be above 1, and mgnifam then leaves the alignment whole. In the `standard` algorithm, 0 trims every column: use `--skip_seed_msa_trimming` to keep the alignment whole.
 
 mgnifam's remaining options (`--discard_min_starting_membership`, `--max_seed_seqs`, `--batch_size`, `--prefetch_targets`) keep their tool defaults and can be set through `ext.args`, as described in [Custom Tool Arguments](#custom-tool-arguments).
 
 `iterative_clusters_per_chunk` (default 1000) trades parallelism against scheduling overhead: smaller chunks give more tasks, better load balancing and finer-grained `-resume`, at the cost of more per-task startup. With `--save_intermediates`, mgnifam's family roster, metadata, converged, successful and discarded records, its per-family HMM consensus match states (rf), representative sequence fasta, and its log are published under `intermediates/generate_families_iteratively/<id>/`.
+
+## Family clans
+
+With `--run_clans`, the pipeline groups the final families of each sample into clans: families that largely cover the same residues of the same proteins. It works the same for both algorithms and for updated and passed-through families. Families are only grouped, never merged or removed, and the other results stay the same. See [output](output.md#mgnifam-for-clans) for the files.
+
+- A member named `<protein>/<start>-<end>` covers that range; any other member covers its whole sequence. Existing families are compared in the same way, also when their proteins are not in the input FASTA, so a protein needs the same name in both.
+- Existing families passed through without a full MSA have no members, so they are in no clan.
+- Near-identical members removed from a family do not count. Two families that kept different copies then look less similar than they are; `--skip_sequence_redundancy_removal` keeps all members.
+
+The thresholds are options of mgnifam (`--clan_jaccard`, `--min_edge_jaccard`, `--min_edge_containment`) and can be changed through `ext.args` of the process `MGNIFAM_COMPUTECLANS`, as described in [Custom Tool Arguments](#custom-tool-arguments).
 
 ## Running the pipeline
 

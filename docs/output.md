@@ -24,8 +24,10 @@ Final results are published at the same paths whatever the parameters; files of 
 │       ├── <id>_members.tsv                    family members
 │       ├── <id>_reps.faa                       family representatives
 │       ├── <id>_meta_mqc.csv                   family metadata for MultiQC
+│       ├── <id>_family_names.tsv               every created, updated and merged family, with its origin
 │       ├── <id>_merged_families.tsv
 │       ├── <id>_passed_through_existing_families.tsv
+│       ├── clans/                              clans of the final families (with --run_clans)
 │       └── redundancy/                         redundant and similar family ids, similarities, merge pools
 ├── phylogeny/<id>/             family trees (with --run_phylogenetic_inference)
 ├── intermediates/              intermediate files (with --save_intermediates)
@@ -38,7 +40,7 @@ A file is published when it has content, so some are absent for some samples:
 - `<id>.lib.gz` needs at least one final family (every final family has an HMM). It is absent only for a sample with no final families (e.g. every cluster below `--clustering_min_cluster_size` and no families to update).
 - `<id>_full_msas.tar.gz` needs at least one final family with a full MSA; `<id>_seed_msas.tar.gz` at least one with a seed MSA.
 - `<id>_faa.tar.gz`, `<id>_members.tsv`, `<id>_reps.faa` and `<id>_meta_mqc.csv` need at least one final family with a FASTA (that is, with a full MSA). A sample whose only final families are HMM-only pass-throughs gets the library only and is not listed in `families/samplesheet.csv`.
-- `<id>_merged_families.tsv` is written only when a merge produced a family, `<id>_passed_through_existing_families.tsv` only for samples with families to update.
+- `<id>_family_names.tsv` is written for samples with a created or updated family, `<id>_merged_families.tsv` only when a merge produced a family, `<id>_passed_through_existing_families.tsv` only for samples with families to update.
 - `redundancy/redundant_fam_ids.txt` and `redundancy/similar_fam_ids.txt` are written unless both `--family_redundancy_removal` and `--family_merging` are `none` (they may be empty); `redundancy/similarities.csv` only when similar family pairs are found; `redundancy/pooled_components.txt` when similar families are pooled for merging (it may be empty when every pool is dropped). A pool whose merge produces no family is listed there only, and its families stay.
 
 The archives and the library have the shape of the samplesheet's `existing_hmms`, `existing_seed_msas` and `existing_full_msas` columns, so a later run can update these families with new sequences (see [Updating existing families](usage.md#updating-existing-families)). To browse an archive, extract it with `tar -xzf <archive>`.
@@ -87,6 +89,10 @@ Updating families:
 Phylogenetic tree inference:
 
 - [CMAPLE](#cmaple) - Reconstruct phylogenetic trees from family member sequences
+
+Family clans:
+
+- [mgnifam](#mgnifam-for-clans) to optionally group the final families into clans
 
 Reporting:
 
@@ -139,7 +145,7 @@ The `seqkit` module is used for initial preprocessing of the input amino acid se
 
 - `clustering/`
   - `<id>/`
-    - `<id>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+    - `<id>.tsv`: tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members (whole FASTA headers, each in double quotes)
     - `<id>_clustering_distribution_mqc.csv`: CSV file with initial clustering metadata, from each sample, to print with MultiQC (column headers: Id,Cluster Size,Number of Clusters)
 - `intermediates/mmseqs/initial_clustering/`
   - `mmseqs_createdb/`
@@ -159,6 +165,7 @@ The `seqkit` module is used for initial preprocessing of the input amino acid se
 </details>
 
 The `clustering/<id>/<id>.tsv` contains the mmseqs clustering of sequences, which will then be filtered by size and split into chunks for further parallel processing.
+Each column holds the whole FASTA header in double quotes, e.g. `"sp|P12345|NAME Protein name"`. The first word is the sequence name.
 The `chunked_fasta` intermediate folder contains these fasta files of sequences for each cluster (`chunked_tsv` holds the cluster chunks of the iterative algorithm instead).
 These chunks act as input to produce downstream families in the next steps of the pipeline.
 The original mmseqs db and the clustered mmseqs db are intermediates, not further utilised in this pipeline.
@@ -261,7 +268,6 @@ Results are stored in the `intermediates/seed_msa/raw` folder. Full MSAs are nev
   - `hmmsearch/`
     - `<id>/`
       - `<id>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
-      - `<id>_*.txt.gz`: (optional) hmmsearch execution log
 - `intermediates/hmm/`
   - `filtered/`
     - `<id>/`
@@ -289,7 +295,6 @@ Results are stored in the `intermediates/seed_msa/raw` folder. Full MSAs are nev
       - `hmmsearch/`
         - `<id>/`
           - `<id>_*.domtbl.gz`: (optional) hmmsearch results along parameters info
-          - `<id>_*.txt.gz`: (optional) hmmsearch execution log
     - `hmm/`
       - `raw/`
         - `hmmer_hmmbuild/`
@@ -362,7 +367,7 @@ Only produced when `--family_generation_algorithm iterative` is set, in place of
 
 </details>
 
-Each file is named after the chunk of clusters it came from and the family's position within it, so `<id>_2_5` is the fifth family of the sample's second chunk.
+Each file is named after the chunk of clusters it came from and the family's position within it, so `<id>_2_5` is the fifth family of the sample's second chunk. The roster, the metadata and the converged records use the same names.
 
 The discarded records are the main way to tell why a cluster produced no family: mgnifam drops clusters whose representative falls outside the length bounds, or whose starting membership does not survive recruitment.
 
@@ -383,17 +388,18 @@ The converged records indicate which of the families optimized their model withi
       - `similarities.csv`: CSV file containing pairwise family similarities above user-defined threshold
       - `pooled_components.txt`: comma separated clusters of similar family ids, each merged into one family if the merge produces one
     - `<id>_merged_families.tsv`: each merged family (`merged_family`) with the comma separated families it replaces (`members`); written for samples with a merge that produced a family. With `--family_generation_algorithm iterative`, the families built from a merge are named `<merged_family>_<n>`
+    - `<id>_family_names.tsv`: every family that was created, updated or merged for the sample, also those that these steps dropped, with its name (`family`), its `origin` (`created`, `updated` or `merged`) and, for a merged family, the comma separated families it was built from (`members`). A merged family that keeps the name of an updated family is listed next to it, so that name appears twice. Families passed through unchanged are not listed
 
 </details>
 
 Unless both `--family_redundancy_removal` and `--family_merging` are set to `none`, `hmmer/hmmsearch` matches each family representative sequence against the other family HMMs:
 
-- **Redundant** families (representative hits another family's HMM above `--family_redundancy_min_model_coverage`): the smaller family is removed.
+- **Redundant** families (representative hits another family's HMM above `--family_redundancy_min_model_coverage`): the smaller family is removed, if the larger one is kept. Of two families of equal size, the one with the longer representative is kept; if the lengths are equal too, the ID of the representative decides.
 - **Similar** families (above `--family_similarity_min_model_coverage`, which must be lower than the redundancy threshold, unless `--family_redundancy_removal none`): their seed alignments are pooled, and each pool is rebuilt into one merged family by the family generation step once more (unless `--family_merging none`).
   - Pooled families are replaced by their merged family; similar families left out of every pool are kept.
-  - A merged family recruits from the sequences its families were built from.
+  - A merged family recruits from the sequences its families were built from, with `--recruit_min_model_coverage`. The model of a merged family can be longer than the models it was built from, so a recruiting threshold above the similarity threshold can drop their members, and even at equal thresholds a few members can be left out.
 
-Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families. They keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families.
+Updated families (samples with `existing_hmms`) go through these steps together with the sample's created families. They keep their names (the existing HMM `NAME`) in every output from here on, next to the created `<id>_*` families. If existing families are already named `<id>_<number>`, the created ones are named `<id>_r2_<number>` (see [Updating the families of a previous run](usage.md#updating-the-families-of-a-previous-run)).
 
 - An updated family is never flagged as redundant: a created family redundant with it is removed, and two redundant updated families are both kept. With `--family_redundancy_removal created_only`, updated families bypass the redundancy check.
 - A merge holds at most one updated family. When created families link several updated families, those updated families are left out and the created families are pooled among themselves.
@@ -413,7 +419,7 @@ The hmmsearch results of this step and the pooled seed MSAs of merges are not pu
   - `redundancy_clustering/`
     - `mmseqs_createtsv/`
       - `<id>/`
-        - `<id>_*.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+        - `<id>_*.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members (whole FASTA headers, each in double quotes)
 - `intermediates/fasta/`
   - `non_redundant_sequences_filtered/`
     - `<id>/`
@@ -522,7 +528,7 @@ Families with hits are rebuilt (see [Rebuilding updated families](#rebuilding-up
   - `update_families/`
     - `mmseqs_createtsv/`
       - `<id>/`
-        - `<family_id>.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members
+        - `<family_id>.tsv`: (optional) tab-separated table containing 2 columns; the first one with the cluster representative sequences, and the second with the cluster members (whole FASTA headers, each in double quotes)
 
 </details>
 
@@ -569,7 +575,7 @@ Both run with `--linclust-version 1` (see the `--clustering_tool` parameter help
 Each updated family is rebuilt like a newly created one (see [FAMSA](#famsa-aligner), [mafft](#mafft-aligner), [ClipKIT](#clipkit) and [hmmer](#hmmer)), keeping its family name:
 its (non redundant) hits are aligned into a new seed MSA, optionally trimmed, built into a new HMM, and the new HMM recruits the family's full MSA from the same pool of input sequences and existing members.
 With `--skip_recruiting`, the new seed MSA also serves as the full MSA.
-With `--skip_update_refinement`, families are not rebuilt: the existing HMM is kept and aligns the family's hits into the new full MSA (`intermediates/update_families/full_msa/raw/hmmer_hmmalign/`), and no new seed MSA or HMM is written.
+With `--skip_update_refinement`, families are not rebuilt: the existing HMM is kept and aligns the family's hits into the new full MSA (`intermediates/update_families/full_msa/raw/hmmer_hmmalign/`), and no new seed MSA or HMM is written. The FASTA headers of these families give each member's `domain_score=`, the bit score of its domain against the family's HMM (the full MSA headers too, except with `--skip_sequence_redundancy_removal`); the member with the highest one is the representative.
 The updated families then go through [redundancy removal](#hmmer-for-redundancy-removal) with the created families, so their final seed MSAs, HMMs and full MSAs are published with them (see [Final families](#final-families)).
 Hits on sequences already named `<sequence>/<start>-<end>` (e.g. pooled existing members) are named in the parent sequence's coordinates.
 
@@ -588,7 +594,29 @@ Hits on sequences already named `<sequence>/<start>-<end>` (e.g. pooled existing
 [CMAPLE](https://github.com/iqtree/cmaple) (MAximum Parsimonious Likelihood Estimation) infers phylogenetic trees from multiple sequence alignments, in C/C++.
 
 With `--run_phylogenetic_inference`, the full MSA treefiles will be calculated for the final protein families with a full MSA (created, updated, and passed through with a provided full MSA; Stockholm ones are reformatted to aligned FASTA first).
+CMAPLE is made for closely related sequences, and its normal tree search stops on some divergent families. Such a family is tried once more with `--search FAST`, which places the sequences without optimising the tree; the command at the top of the log file shows which search was used.
 The generated treefiles can be visualized externally with any Newick phylogenetic tree viewer.
+
+### mgnifam for clans
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `families/`
+  - `<id>/`
+    - `clans/`
+      - `<id>_clans.csv`: one row per family in a clan (`clan_id,family_id,is_representative`); header only if no families form a clan
+      - `<id>_clan_edges.csv`: one row per pair of similar families (`family_1,family_2,shared_proteins,protein_jaccard,residue_jaccard,residue_containment`)
+      - `<id>_clans_summary.json`: parameters, counts and clan sizes
+      - `<id>_clans.log`: log of the run
+
+</details>
+
+With `--run_clans`, `mgnifam compute_clans` compares the final families of a sample (created, updated and passed through) by the protein residues that their members in `<id>_members.tsv` cover.
+Two families are linked when at least half of the residues that either of them covers are covered by both (`residue_jaccard` of at least 0.5), and linked families form a clan.
+Families outside any clan are not in `<id>_clans.csv`. `<id>_clan_edges.csv` also lists weaker pairs: a `residue_jaccard` of at least 0.1, or at least half of the smaller family's residues in the other one (`residue_containment` of at least 0.5).
+
+See [Family clans](usage.md#family-clans) for what to keep in mind and how to change the thresholds.
 
 ### Final families
 
@@ -605,7 +633,7 @@ The generated treefiles can be visualized externally with any Newick phylogeneti
     - `<id>_members.tsv`: 2-column TSV file with family ids and all sequence member ids
     - `<id>_reps.faa`: fasta file of all family representative sequences (one sequence per family)
     - `<id>_meta_mqc.csv`: CSV file with metadata to print with MultiQC (column headers: Sample Name,Family Id,Size,Representative Length,Representative Id,Region,Sequence)
-    - `<id>_merged_families.tsv`, `<id>_passed_through_existing_families.tsv`, `redundancy/`: see [hmmer for redundancy removal](#hmmer-for-redundancy-removal) and [hmmer for updating families](#hmmer-for-updating-families)
+    - `<id>_family_names.tsv`, `<id>_merged_families.tsv`, `<id>_passed_through_existing_families.tsv`, `redundancy/`: see [hmmer for redundancy removal](#hmmer-for-redundancy-removal) and [hmmer for updating families](#hmmer-for-updating-families)
 
 </details>
 
@@ -639,6 +667,7 @@ The pipeline's own sections follow the families through the run:
   - Updated families (always the standard engine, with either algorithm): `Family generation`, one sample per updated input (`<id>_updated`). Family outcomes lists the existing families that passed through unchanged (`no hits`, `no recruits`).
   - With both algorithms in one report (iterative creation plus updates), the general statistics show each section's Families In and % Successful in its own column.
 - **Redundancy removal**: per sample, the families entering family redundancy removal and merging, split into final, removed as redundant and merged away (the source families of the merges that produced a family, minus the merged families built from them).
+- **Family clans** (with `--run_clans`): per sample, the number of final families with members, of clans, and of families in clans.
 - **Family Metadata**: the final families, one row per family (`multiqc_data/multiqc_family_metadata.txt`): Sample, Family Id, Size, Representative Length, Representative Id, Region, Sequence. Region is the representative's `start-end` within its source sequence (`1-<length>` when the representative is a whole sequence).
 
 ### Pipeline information

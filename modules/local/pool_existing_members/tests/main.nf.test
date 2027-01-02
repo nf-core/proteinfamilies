@@ -11,7 +11,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/v3/existing_full_msas.tar.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/existing_full_msas.tar.gz', checkIfExists: true)
                 ])
                 """
             }
@@ -25,7 +25,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true)
                 ])
                 .join(UNTAR.out.untar)
                 """
@@ -71,6 +71,74 @@ nextflow_process {
         }
     }
 
+    test("proteinfamilies - fasta named like the output - full msas") {
+        // The task must not write through the link to the input file
+        when {
+            process {
+                """
+                def fasta = file("$launchDir/same_pool.faa")
+                fasta.text = '>p\\nACDEFGHIKL\\n'
+                def aln = file('same_fam1.aln')
+                aln.text = '>q\\nMN-PQ\\n'
+                input[0] = channel.of([ [ id: 'same' ], fasta, [ aln ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path("$launchDir/same_pool.faa").readLines() == ['>p', 'ACDEFGHIKL'] },
+                { assert path(process.out.fasta[0][1]).fileName.toString() == 'same_pool.faa' },
+                { assert path(process.out.fasta[0][1]).readLines() == ['>p', 'ACDEFGHIKL', '>q', 'MNPQ'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - '>' in a description") {
+        // Only a '>' at a line start begins a record. The descriptions are not UTF-8
+        when {
+            process {
+                """
+                def fasta = file('arrow.faa')
+                fasta.setText('>p prot\u00e9ine\\nACDEFGHIKL\\n', 'ISO-8859-1')
+                def aln = file('arrow_fam1.aln')
+                aln.setText(">q 3'->5' exoribonucl\u00e9ase\\nMN-PQ\\n>r\\nMNAPQ\\n", 'ISO-8859-1')
+                input[0] = channel.of([ [ id: 'arrow' ], fasta, [ aln ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.fasta[0][1]).readLines() == ['>p prot\uFFFDine', 'ACDEFGHIKL', '>q', 'MNPQ', '>r', 'MNAPQ'] }
+            )
+        }
+    }
+
+    test("proteinfamilies - a name with a byte that is not UTF-8 stops the task") {
+        // Two names that differ only in such bytes would become the same
+        when {
+            process {
+                """
+                def fasta = file('latin.faa')
+                fasta.setText('>p\u00e8 x\\nACDEFGHIKL\\n', 'ISO-8859-1')
+                def aln = file('latin_fam1.aln')
+                aln.setText('>p\u00e9 x\\nMN-PQ\\n', 'ISO-8859-1')
+                input[0] = channel.of([ [ id: 'latin' ], fasta, [ aln ] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("the sequence name 'p\uFFFD' holds bytes that are not UTF-8") }
+            )
+        }
+    }
+
     test("proteinfamilies - fasta - full msas - stub") {
 
         options "-stub"
@@ -80,7 +148,7 @@ nextflow_process {
                 """
                 input[0] = channel.of([
                     [ id: 'test' ],
-                    file(params.pipelines_testdata_base_path + 'test_data/mgnifams_extra.faa.gz', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + 'test_data/v3.1/mgnifams_extra.faa.gz', checkIfExists: true)
                 ])
                 .join(UNTAR.out.untar)
                 """

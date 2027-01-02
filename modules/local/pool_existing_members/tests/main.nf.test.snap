@@ -68,7 +68,7 @@
                         {
                             "id": "test"
                         },
-                        "test_pool.faa:md5,791db9f885a8618cb2cd542fcb2d5476"
+                        "test_pool.faa:md5,90db4d9300fc355fd9d7be68cdc8dee5"
                     ]
                 ],
                 "1": [
@@ -77,11 +77,11 @@
                             "id": "test"
                         },
                         [
-                            "existing_fam_1.faa.gz:md5,111e789564e33dab4386279b6e897db8",
-                            "existing_fam_2.faa.gz:md5,72063a974356e134ef41cef6d6a5b8ce",
-                            "existing_fam_3.faa.gz:md5,7801df7087937a4417329055c666039b",
-                            "existing_fam_4.faa.gz:md5,79bbbfb99b478d113f6084087ad54f91",
-                            "existing_fam_zero_hits.faa.gz:md5,609808c6370e8a98642b7e5c35a145a9"
+                            "existing_fam_1.faa.gz:md5,a4d977366bdd1438e508a8d9633bb0d9",
+                            "existing_fam_2.faa.gz:md5,9a406f66a1f6d7a61d98a677986e8a82",
+                            "existing_fam_3.faa.gz:md5,1cc01b0dd1bb7a9df1a00506f2eef273",
+                            "existing_fam_4.faa.gz:md5,6cdb08a10a0739c26cb327372edba84e",
+                            "existing_fam_zero_hits.faa.gz:md5,68e7d3fab817f6ca17e9d7bb6654bae3"
                         ]
                     ]
                 ],
@@ -97,7 +97,7 @@
                         {
                             "id": "test"
                         },
-                        "test_pool.faa:md5,791db9f885a8618cb2cd542fcb2d5476"
+                        "test_pool.faa:md5,90db4d9300fc355fd9d7be68cdc8dee5"
                     ]
                 ],
                 "members": [
@@ -106,11 +106,11 @@
                             "id": "test"
                         },
                         [
-                            "existing_fam_1.faa.gz:md5,111e789564e33dab4386279b6e897db8",
-                            "existing_fam_2.faa.gz:md5,72063a974356e134ef41cef6d6a5b8ce",
-                            "existing_fam_3.faa.gz:md5,7801df7087937a4417329055c666039b",
-                            "existing_fam_4.faa.gz:md5,79bbbfb99b478d113f6084087ad54f91",
-                            "existing_fam_zero_hits.faa.gz:md5,609808c6370e8a98642b7e5c35a145a9"
+                            "existing_fam_1.faa.gz:md5,a4d977366bdd1438e508a8d9633bb0d9",
+                            "existing_fam_2.faa.gz:md5,9a406f66a1f6d7a61d98a677986e8a82",
+                            "existing_fam_3.faa.gz:md5,1cc01b0dd1bb7a9df1a00506f2eef273",
+                            "existing_fam_4.faa.gz:md5,6cdb08a10a0739c26cb327372edba84e",
+                            "existing_fam_zero_hits.faa.gz:md5,68e7d3fab817f6ca17e9d7bb6654bae3"
                         ]
                     ]
                 ],
@@ -123,10 +123,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-09T09:40:06.008340118",
+        "timestamp": "2026-12-26T16:58:51.677588966",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

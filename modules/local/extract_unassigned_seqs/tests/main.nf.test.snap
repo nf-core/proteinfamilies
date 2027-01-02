@@ -89,7 +89,7 @@
                         {
                             "id": "test"
                         },
-                        "test_unassigned.faa.gz:md5,4d715a9da9b6571b46bed6174e025f11"
+                        "test_unassigned.faa.gz:md5,a537d8e22fbca927cec8941c01c0c86c"
                     ]
                 ],
                 "1": [
@@ -104,7 +104,7 @@
                         {
                             "id": "test"
                         },
-                        "test_unassigned.faa.gz:md5,4d715a9da9b6571b46bed6174e025f11"
+                        "test_unassigned.faa.gz:md5,a537d8e22fbca927cec8941c01c0c86c"
                     ]
                 ],
                 "versions_python": [
@@ -116,10 +116,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-09T09:38:43.302663593",
+        "timestamp": "2026-12-26T16:49:31.997959576",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.7"
         }
     }
 }

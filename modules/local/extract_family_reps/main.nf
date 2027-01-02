@@ -22,6 +22,7 @@ process EXTRACT_FAMILY_REPS {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
+    # Named here for -resume to notice a change in the imported slice_names.py
     extract_family_reps.py \\
         ${args} \\
         --fasta_folder faa \\
