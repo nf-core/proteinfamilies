@@ -46,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Changed`
 
 - [#232](https://github.com/nf-core/proteinfamilies/issues/232)
-  - `--family_similarity_min_model_coverage` and `--recruit_min_model_coverage` are 0.8 by default (before 0.9), in both algorithms: more similar families are merged, and shorter hits can join a family. In a benchmark on curated families, `standard` recovered more sequences (92% against 89%) with a higher mean F1 (0.94 against 0.92); `iterative` was as accurate, with fewer sequences in two or more families. Lowering only the first one loses members of merged families. To get the old results, set both to 0.9. (by @vagkaratzas, loss of members spotted by @kroy3)
+  - `--family_similarity_min_model_coverage` and `--recruit_min_model_coverage` are 0.8 by default (before 0.9), in both algorithms: more similar families are merged, and shorter hits can join a family. In a benchmark on curated families, `standard` recovered more sequences (92% against 89%) with a higher mean F1 (0.94 against 0.92); `iterative` was as accurate, with fewer sequences in two or more families. Lowering only the first one loses members of merged families. To get the old thresholds, set both to 0.9. (by @vagkaratzas, loss of members spotted by @kroy3)
   - The `iterative` algorithm is no longer called experimental: the documentation links to its benchmark against `standard`, which stays the default. (by @vagkaratzas)
 - [#253](https://github.com/nf-core/proteinfamilies/issues/253)
   - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
