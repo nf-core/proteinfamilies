@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- [#273](https://github.com/nf-core/proteinfamilies/pull/273)
+  - `--run_phylogenetic_inference` no longer stops the run when CMAPLE cannot finish its tree search on a divergent family: the family is tried again with `--search FAST`, which gives a less optimised tree. (by @vagkaratzas)
 - [#269](https://github.com/nf-core/proteinfamilies/issues/269)
   - Sequence and HMM descriptions with bytes that are not UTF-8 no longer stop a run; in sequence descriptions such a byte becomes `�`. An input sequence whose name has such a byte stops the run with a clear error. (by @vagkaratzas)
 - [#256](https://github.com/nf-core/proteinfamilies/issues/256)
@@ -44,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Changed`
 
 - [#232](https://github.com/nf-core/proteinfamilies/issues/232)
-  - `--family_similarity_min_model_coverage` is 0.8 by default (before 0.9), so more similar families are merged. In a benchmark on curated families the accuracy stayed the same and fewer sequences were in two or more families; `--family_similarity_min_model_coverage 0.9` gives the old results. (by @vagkaratzas)
+  - `--family_similarity_min_model_coverage` and `--recruit_min_model_coverage` are 0.8 by default (before 0.9), in both algorithms: more similar families are merged, and shorter hits can join a family. In a benchmark on curated families, `standard` recovered more sequences (92% against 89%) with a higher mean F1 (0.94 against 0.92); `iterative` was as accurate, with fewer sequences in two or more families. Lowering only the first one loses members of merged families. To get the old results, set both to 0.9. (by @vagkaratzas, loss of members spotted by @kroy3)
   - The `iterative` algorithm is no longer called experimental: the documentation links to its benchmark against `standard`, which stays the default. (by @vagkaratzas)
 - [#253](https://github.com/nf-core/proteinfamilies/issues/253)
   - The clustering tables (`clustering/<id>/<id>.tsv`) hold whole FASTA headers in double quotes instead of sequence names; the first word is the name. (by @vagkaratzas)
@@ -52,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `--iterative_clusters_per_chunk` must be at least 1 (`-1` was accepted and gave no families and no error), and `hmmsearch` no longer writes alignments to its text output, which saves disk space in the work directory. (by @vagkaratzas)
 - [#236](https://github.com/nf-core/proteinfamilies/issues/236)
   - Continuous integration tests a pipeline run that merges families. (by @vagkaratzas)
-  - The full-size test (`-profile test_full`) has a third sample whose families merge, and limits for the processes that had none. (by @vagkaratzas)
+  - The full-size test (`-profile test_full`) has a third sample whose families merge, groups the families into clans, and has limits for the processes that had none. (by @vagkaratzas)
 - [#231](https://github.com/nf-core/proteinfamilies/issues/231)
   - Results of `--family_generation_algorithm iterative` change with mgnifam 5.0.0: each domain of a final member must be significant on its own (`--search_evalue_cutoff`), the published HMM is the one that found the members, and the first seed alignment is trimmed at its ends like the later ones. (by @vagkaratzas)
   - `iterative` no longer reads names like `<protein>_<start>_<end>` as slices; use `<protein>/<start>-<end>`. The run stops if a family takes in a sequence whose name starts with `#` or `//`, or ends like a slice that does not match its length, for example because of a `*` at its end. (by @vagkaratzas)

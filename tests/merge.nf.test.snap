@@ -209,16 +209,16 @@
             ],
             [
                 "mgnifams_test_family_names.tsv:md5,a5e321aba8832c6b9dae931f4e4f8192",
-                "mgnifams_test_members.tsv:md5,d3611599cee8aa3c814e2e3d47a54085",
+                "mgnifams_test_members.tsv:md5,629cc9b5199104770db98306579dc97c",
                 "mgnifams_test_merged_families.tsv:md5,e1888242ae8f47cd63498567ebf850d2",
-                "mgnifams_test_meta_mqc.csv:md5,cc36e75afd79acc62b2915e2d2d668ef",
+                "mgnifams_test_meta_mqc.csv:md5,b72137bd92d3846d7bac401239c6a805",
                 "mgnifams_test_reps.faa:md5,27366454da4928806751d0432d17cec7",
                 "pooled_components.txt:md5,d31c9a1324568ffbffc540201c8a500c",
                 "redundant_fam_ids.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "similar_fam_ids.txt:md5,c46c4e60b4e0bef622312cde313f0bbf",
                 "similarities.csv:md5,a44ec9a665b3487f1395159f8808ef37",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_family-generation-full-msa-size-plot.txt:md5,7e765cde4317064a56839c7bab7ac4f1",
+                "multiqc_family-generation-full-msa-size-plot.txt:md5,bad9b8128682785c3da687fee3035843",
                 "multiqc_family-generation-model-length-plot.txt:md5,0ae1e86ed89f80c9c8cf59b67b095381",
                 "multiqc_family-generation-outcomes-plot.txt:md5,6913d90cba8c3ad1df6f6496476cb67d",
                 "multiqc_family-redundancy-plot.txt:md5,910837e5aa5edd09da4dcea9ec0f4c7c",
@@ -244,7 +244,7 @@
                 "mgnifams_test_4_7\tmgnifams_test_4,mgnifams_test_7"
             ]
         ],
-        "timestamp": "2026-12-27T01:03:58.201860468",
+        "timestamp": "2027-01-01T00:15:18.323098522",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
